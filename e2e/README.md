@@ -6,6 +6,8 @@ npx playwright install chromium  # On Linux CI: npx playwright install --with-de
 npm run test:e2e
 ```
 
+[Lefthook](https://lefthook.dev) runs these tests, lint and the unit tests before each `git push` (`lefthook.yml`; `npm install` sets up the hook). Pull requests do not run the browser tests on GitHub. A release does, after the merge and before it publishes.
+
 Playwright starts Vite on `127.0.0.1:4173`. Two Chromium projects exercise a touch-enabled mobile viewport and a desktop viewport. `npm run test:e2e:ui` opens the interactive runner; `npx playwright show-report` opens the most recent report.
 
 Tests create an isolated real vault and complete onboarding through visible controls. They use synthetic data and a fixed browser date (21 November 2026). The default time zone is `Europe/Berlin`. The onboarding tests run in `America/Los_Angeles` to catch dates shifting to the previous day. Tests do not bypass authentication, write plaintext fixtures to IndexedDB, or change production security settings.
