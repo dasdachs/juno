@@ -1,5 +1,5 @@
-import { db } from './db';
 import {
+  db,
   initCrypto,
   sealWithPassword,
   openWithPassword,
@@ -13,7 +13,7 @@ import {
   scrubCycleIfDeleted,
   isUnlocked,
   isVaultKeyCurrent,
-} from './crypto';
+} from '../vault';
 import { assertValidPayload, MAX_IMPORT_FILE_SIZE, type VaultPayload } from './payloadValidation';
 import { reconcilePeriodHistory } from './periodHistory';
 import type { HealthRecord, CycleData, UserProfile } from './types';

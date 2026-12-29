@@ -1,14 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { registerDialog } from '../lib/dialogHistory';
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
+import { focusableItems, trapTab } from './focusTrap';
 
 /**
  * Modal dialog behaviour shared by every sheet: Escape or Back to close, focus moved
@@ -41,13 +33,8 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusableItems = () =>
-      Array.from(
-        dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []
-      );
-
     // Move focus into the dialog so keyboard and screen reader users land here.
-    const items = focusableItems();
+    const items = focusableItems(dialogRef.current);
     const requested = items.find(item => item.dataset.focusKey && item.dataset.focusKey === initialFocusRef.current);
     (requested ?? items[0] ?? dialogRef.current)?.focus();
     const unregister = registerDialog(() => onCloseRef.current());
@@ -59,27 +46,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(
         return;
       }
 
-      if (event.key !== 'Tab') return;
-
-      const items = focusableItems();
-      if (items.length === 0) {
-        event.preventDefault();
-        dialogRef.current?.focus();
-        return;
-      }
-
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      const insideDialog = dialogRef.current?.contains(active) ?? false;
-
-      if (event.shiftKey && (active === first || !insideDialog)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !insideDialog)) {
-        event.preventDefault();
-        first.focus();
-      }
+      if (event.key === 'Tab') trapTab(event, dialogRef.current);
     };
 
     document.addEventListener('keydown', handleKeyDown);

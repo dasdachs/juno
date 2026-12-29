@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
-import { getSettings, updateSettings } from '../lib/db';
 import {
   inferDateFormatStyle,
   formatLongDate,
   formatShortDate,
   type DateFormatStyle,
 } from '../lib/dateFormat';
+import type { SettingsService } from '../services/types';
 
 interface DateFormatContextValue {
   dateFormat: DateFormatStyle;
@@ -16,25 +16,30 @@ interface DateFormatContextValue {
 
 const DateFormatContext = createContext<DateFormatContextValue | null>(null);
 
-export function DateFormatProvider({ children }: { children: ReactNode }) {
+interface DateFormatProviderProps {
+  settings: SettingsService;
+  children: ReactNode;
+}
+
+export function DateFormatProvider({ settings, children }: DateFormatProviderProps) {
   const [dateFormat, setDateFormatState] = useState(inferDateFormatStyle);
 
   useEffect(() => {
-    getSettings().then((settings) => {
-      if (settings.dateFormat) {
-        setDateFormatState(settings.dateFormat);
+    settings.get().then((stored) => {
+      if (stored.dateFormat) {
+        setDateFormatState(stored.dateFormat);
       } else {
         const inferred = inferDateFormatStyle();
         setDateFormatState(inferred);
-        void updateSettings({ dateFormat: inferred });
+        void settings.update({ dateFormat: inferred });
       }
     });
-  }, []);
+  }, [settings]);
 
   const setDateFormat = useCallback(async (style: DateFormatStyle) => {
     setDateFormatState(style);
-    await updateSettings({ dateFormat: style });
-  }, []);
+    await settings.update({ dateFormat: style });
+  }, [settings]);
 
   const formatLong = useCallback(
     (date: Date | number, withWeekday = false) => formatLongDate(date, dateFormat, withWeekday),

@@ -1,151 +1,107 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useVault } from './VaultContext';
+import { SETTINGS, fakeServices, flush, providers, stubReload } from '../test/fakeServices';
 
-type Listener = (e: 'rotated' | 'wiped' | 'settings') => void;
-const listeners = new Set<Listener>();
+const MINUTE = 60_000;
 
-vi.mock('../lib/vaultEvents', () => ({
-  onVaultEvent: vi.fn((l: Listener) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
-  }),
-  emitLocal: vi.fn(),
-  announce: vi.fn(),
-}));
+async function open(overrides: Parameters<typeof fakeServices>[0] = {}) {
+  const { services, emit } = fakeServices(overrides);
+  const { result } = renderHook(() => useVault(), { wrapper: providers(services) });
+  await flush();
+  return { vault: services.vault, emit, result };
+}
 
-vi.mock('../lib/crypto', () => ({
-  initCrypto: vi.fn(() => Promise.resolve()),
-  isUnlocked: vi.fn(() => true),
-  lock: vi.fn(),
-  unlock: vi.fn(() => Promise.resolve(true)),
-  createVault: vi.fn(() => Promise.resolve()),
-  changePassword: vi.fn(() => Promise.resolve(true)),
-}));
+function setHidden(hidden: boolean) {
+  Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
 
-vi.mock('../lib/db', () => ({
-  hasExistingVault: vi.fn(() => Promise.resolve(true)),
-  discardVaultKey: vi.fn(() => Promise.resolve()),
-  getSettings: vi.fn(() =>
-    Promise.resolve({
-      id: 'primary',
-      sessionTimeout: 24 * 60 * 60 * 1000,
-      autoLockOnHidden: true,
-      autoLockGracePeriod: 30000,
-    })
-  ),
-}));
-
-import { VaultProvider, useVault } from './VaultContext';
-import * as crypto from '../lib/crypto';
-import { discardVaultKey, getSettings, hasExistingVault } from '../lib/db';
-
-const wrapper = ({ children }: { children: ReactNode }) => <VaultProvider>{children}</VaultProvider>;
-const emit = (e: 'rotated' | 'wiped' | 'settings') =>
-  act(() => {
-    [...listeners].forEach((l) => l(e));
-  });
-
-describe('VaultProvider vault events', () => {
-  const originalLocation = window.location;
-  const reload = vi.fn();
-
+describe('VaultProvider locking', () => {
+  let location: ReturnType<typeof stubReload>;
   beforeEach(() => {
-    vi.clearAllMocks();
-    listeners.clear();
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: { ...originalLocation, reload },
-    });
+    vi.useFakeTimers();
+    location = stubReload();
   });
-
   afterEach(() => {
-    Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    vi.useRealTimers();
+    location.restore();
+    setHidden(false);
   });
 
-  async function unlockedHook() {
-    const hook = renderHook(() => useVault(), { wrapper });
-    await waitFor(() => {
-      expect(hook.result.current.isLoading).toBe(false);
-      expect(hook.result.current.isVaultUnlocked).toBe(true);
-    });
-    vi.mocked(crypto.lock).mockClear();
-    return hook;
-  }
-
-  it("locks on 'rotated' without reloading", async () => {
-    const { result, unmount } = await unlockedHook();
-    emit('rotated');
-    expect(crypto.lock).toHaveBeenCalled();
-    expect(result.current.isVaultUnlocked).toBe(false);
-    expect(reload).not.toHaveBeenCalled();
-    unmount();
-  });
-
-  it("locks and reloads on 'wiped'", async () => {
-    const { result, unmount } = await unlockedHook();
-    emit('wiped');
-    expect(crypto.lock).toHaveBeenCalled();
-    expect(result.current.isVaultUnlocked).toBe(false);
-    expect(reload).toHaveBeenCalledTimes(1);
-    unmount();
-  });
-
-  it('locks immediately on pagehide when background locking is enabled', async () => {
-    const { result } = await unlockedHook();
-    act(() => { window.dispatchEvent(new Event('pagehide')); });
-    expect(crypto.lock).toHaveBeenCalledOnce();
-    expect(result.current.isVaultUnlocked).toBe(false);
-  });
-
-  it('applies a change to background locking without ending the session', async () => {
-    const { result, unmount } = await unlockedHook();
-    const settings = await getSettings();
-    vi.mocked(getSettings).mockResolvedValueOnce({ ...settings, autoLockOnHidden: false });
-    await act(async () => {
-      listeners.forEach(listener => listener('settings'));
-    });
-    act(() => { window.dispatchEvent(new Event('pagehide')); });
-    expect(crypto.lock).not.toHaveBeenCalled();
+  it('locks after the idle timeout, which activity restarts', async () => {
+    const { vault, result } = await open();
+    await flush(4 * MINUTE);
+    act(() => void window.dispatchEvent(new Event('keydown')));
+    await flush(4 * MINUTE);
     expect(result.current.isVaultUnlocked).toBe(true);
-    expect(reload).not.toHaveBeenCalled();
-    unmount();
+    await flush(MINUTE);
+    expect(vault.lock).toHaveBeenCalled();
+    expect(result.current.isVaultUnlocked).toBe(false);
+  });
+
+  it('locks once hidden for the grace period, but not if it returns in time', async () => {
+    const { result } = await open();
+    act(() => setHidden(true));
+    await flush(29_000);
+    act(() => setHidden(false));
+    await flush(MINUTE);
+    expect(result.current.isVaultUnlocked).toBe(true);
+
+    act(() => setHidden(true));
+    await flush(30_000);
+    expect(result.current.isVaultUnlocked).toBe(false);
+  });
+
+  it('stays open while hidden or put away when the setting is off', async () => {
+    const get = vi.fn().mockResolvedValue({ ...SETTINGS, autoLockOnHidden: false });
+    const { vault, result } = await open({ settings: { get } });
+    act(() => setHidden(true));
+    await flush(MINUTE);
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(vault.lock).not.toHaveBeenCalled();
+    expect(result.current.isVaultUnlocked).toBe(true);
+  });
+
+  it('locks synchronously on pagehide', async () => {
+    const { vault } = await open();
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+      expect(vault.lock).toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    ['rotated', 0],
+    ['wiped', 1],
+  ] as const)("locks when another tab reports '%s'", async (event, reloads) => {
+    const { vault, emit, result } = await open();
+    act(() => emit(event));
+    expect(vault.lock).toHaveBeenCalled();
+    expect(result.current.isVaultUnlocked).toBe(false);
+    expect(location.reload).toHaveBeenCalledTimes(reloads);
   });
 });
 
-describe('creating a vault', () => {
-  async function lockedHook() {
-    vi.clearAllMocks();
-    vi.mocked(crypto.isUnlocked).mockReturnValueOnce(false);
-    vi.mocked(hasExistingVault).mockResolvedValueOnce(false);
-    const hook = renderHook(() => useVault(), { wrapper });
-    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
-    return hook;
-  }
+describe('VaultProvider creating a vault', () => {
+  const locked = { isUnlocked: () => false };
 
-  it('fills the vault before opening it', async () => {
-    const { result } = await lockedHook();
-    vi.mocked(hasExistingVault).mockResolvedValueOnce(false);
-    const fill = vi.fn(async () => { expect(result.current.isVaultUnlocked).toBe(false); });
-    await act(() => result.current.createNewVault('pw', fill));
-    expect(fill).toHaveBeenCalledOnce();
-    expect(result.current.isVaultUnlocked).toBe(true);
+  it('never replaces a vault that already exists', async () => {
+    const { vault, result } = await open({ vault: locked });
+    await act(() =>
+      expect(result.current.createNewVault('pw')).rejects.toThrow(/already has a vault/)
+    );
+    expect(vault.create).not.toHaveBeenCalled();
   });
 
-  it('leaves no vault behind when filling it fails', async () => {
-    const { result } = await lockedHook();
-    vi.mocked(hasExistingVault).mockResolvedValueOnce(false);
-    await act(() => expect(
-      result.current.createNewVault('pw', () => Promise.reject(new Error('disk full')))
-    ).rejects.toThrow('disk full'));
-    expect(crypto.lock).toHaveBeenCalled();
-    expect(discardVaultKey).toHaveBeenCalledOnce();
+  it('discards the key and stays shut when filling the vault fails', async () => {
+    const exists = vi.fn().mockResolvedValue(false);
+    const { vault, result } = await open({ vault: { ...locked, exists } });
+    const fill = () => Promise.reject(new Error('disk full'));
+    await act(() => expect(result.current.createNewVault('pw', fill)).rejects.toThrow('disk full'));
+    expect(vault.create).toHaveBeenCalled();
+    expect(vault.lock).toHaveBeenCalled();
+    expect(vault.discard).toHaveBeenCalled();
     expect(result.current).toMatchObject({ hasVault: false, isVaultUnlocked: false });
-  });
-
-  it('never replaces a vault another tab has created meanwhile', async () => {
-    const { result } = await lockedHook();
-    await act(() => expect(result.current.createNewVault('pw')).rejects.toThrow(/already has a vault/));
-    expect(crypto.createVault).not.toHaveBeenCalled();
   });
 });

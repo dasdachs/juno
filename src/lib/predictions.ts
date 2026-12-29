@@ -1,6 +1,9 @@
 import { addDays, differenceInCalendarDays } from 'date-fns';
 import type { CycleData, CyclePrediction, UserProfile } from './types';
 
+/** A start supplied at setup or restored, rather than built from daily logs. */
+export const isSuppliedStart = (cycle: CycleData) => !cycle.derived?.start;
+
 // ============================================
 // CONSTANTS
 // ============================================

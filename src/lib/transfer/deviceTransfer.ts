@@ -1,4 +1,4 @@
-import { openBytesWithPassword, sealBytesWithPassword, verifyPassword } from '../crypto';
+import { openBytesWithPassword, sealBytesWithPassword, verifyPassword } from '../../vault';
 import { readVault } from '../exportImport';
 import { checkPasswordStrength } from '../passwordPolicy';
 import { assertValidPayload, MAX_IMPORT_FILE_SIZE, type VaultPayload } from '../payloadValidation';

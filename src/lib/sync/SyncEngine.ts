@@ -1,6 +1,7 @@
-import sodium from 'libsodium-wrappers-sumo';
-import { db, getSettings, updateSettings } from '../db';
 import {
+  db,
+  getSettings,
+  updateSettings,
   initCrypto,
   decryptRecord,
   decryptCycleData,
@@ -15,8 +16,10 @@ import {
   scrubCycleIfDeleted,
   sealWithPassword,
   openWithPassword,
+  fromUtf8,
+  utf8,
   type PasswordSealed,
-} from '../crypto';
+} from '../../vault';
 import { readVault } from '../exportImport';
 import { assertValidPayload } from '../payloadValidation';
 import { reconcilePeriodHistory } from '../periodHistory';
@@ -82,7 +85,7 @@ export class SyncEngine {
 
     // Encrypt the whole payload under the passphrase (Argon2id + secretbox)
     const sealed = await sealWithPassword(JSON.stringify(payload), passphrase);
-    const blob = new Uint8Array(sodium.from_string(JSON.stringify(sealed)));
+    const blob = utf8(JSON.stringify(sealed));
 
     const deviceId = await this.getDeviceId();
     const metadata: SyncMetadata = {
@@ -125,7 +128,7 @@ export class SyncEngine {
     // Decrypt payload
     let payload: SyncPayload;
     try {
-      const sealed = JSON.parse(sodium.to_string(result.data)) as PasswordSealed;
+      const sealed = JSON.parse(fromUtf8(result.data)) as PasswordSealed;
       payload = JSON.parse(await openWithPassword(sealed, passphrase)) as SyncPayload;
     } catch {
       throw new Error('Incorrect sync passphrase or corrupted sync file');

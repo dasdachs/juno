@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { exportData } from '../../lib/exportImport';
+import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 
 /** State and submit logic for creating a passphrase-sealed backup. */
 export function useExportData(onClose: () => void) {
+  const { backup } = useServices();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -26,11 +27,8 @@ export function useExportData(onClose: () => void) {
 
     setIsExporting(true);
     try {
-      let unreadable = 0;
-      const blob = await exportData(password, (count) => {
-        unreadable = count;
-      });
-      const url = URL.createObjectURL(blob);
+      const { file, unreadable } = await backup.create(password);
+      const url = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url;
       const dateStr = new Date().toISOString().split('T')[0];

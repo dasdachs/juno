@@ -1,5 +1,5 @@
 import { parse, eachDayOfInterval } from 'date-fns';
-import { addRecords, updateRecord } from '../../lib/recordWrites';
+import { useServices } from '../../services/ServicesContext';
 import { useToast } from '../../contexts/ToastContext';
 import { startOfDay } from '../../lib/predictions';
 import type { FlowIntensity, PeriodData } from '../../lib/types';
@@ -23,6 +23,7 @@ const FUTURE_MESSAGE = "Periods can't be logged for future dates.";
 /** Persists a period entry: an update, a single day, or one record per day of a range. */
 export function usePeriodSave(draft: PeriodDraft) {
   const { showToast } = useToast();
+  const { records } = useServices();
 
   return async (): Promise<boolean | void> => {
     const { existingId, flowIntensity, notes, mode } = draft;
@@ -33,13 +34,13 @@ export function usePeriodSave(draft: PeriodDraft) {
     const today = startOfDay(Date.now());
 
     if (existingId) {
-      await updateRecord(existingId, { data: dataFor(normalizedDate) });
+      await records.update(existingId, { data: dataFor(normalizedDate) });
     } else if (mode === 'single') {
       if (normalizedDate > today) {
         showToast(FUTURE_MESSAGE, 'error');
         return false;
       }
-      await addRecords([{ type: 'period', data: dataFor(normalizedDate), tags: [] }]);
+      await records.add([{ type: 'period', data: dataFor(normalizedDate), tags: [] }]);
     } else {
       // Parse with date-fns so the range is interpreted in local time.
       const start = parse(draft.startDate, 'yyyy-MM-dd', new Date());
@@ -54,7 +55,7 @@ export function usePeriodSave(draft: PeriodDraft) {
       }
       const days = eachDayOfInterval({ start, end });
       if (days.length > LONG_RANGE_DAYS && !draft.confirmLongRange(days.length)) return false;
-      await addRecords(days.map(day => ({
+      await records.add(days.map(day => ({
         type: 'period', data: dataFor(day.getTime()), tags: [],
       })));
     }

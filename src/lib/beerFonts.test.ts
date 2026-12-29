@@ -9,14 +9,10 @@ const beerCss = readFileSync(
 );
 
 describe('stripRemoteFonts', () => {
-  const stripped = stripRemoteFonts(beerCss);
-
-  it('leaves no remote URL in the BeerCSS bundle', () => {
+  it('leaves only the local icon font and no remote URL in the BeerCSS bundle', () => {
+    const stripped = stripRemoteFonts(beerCss);
     expect(beerCss).toMatch(/https?:\/\//); // guards the test itself
     expect(stripped).not.toMatch(/https?:\/\//);
-  });
-
-  it('keeps only the locally bundled outlined icon font', () => {
     const faces = stripped.match(/@font-face\{[^}]*\}/g) ?? [];
     expect(faces).toHaveLength(1);
     expect(faces[0]).toContain('Material Symbols Outlined');

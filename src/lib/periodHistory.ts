@@ -1,14 +1,15 @@
 import { differenceInCalendarDays } from 'date-fns';
-import { db } from './db';
-import { decryptCycleData, decryptRecord, encryptCycleData, generateId, toCycleTombstone } from './crypto';
+import {
+  db,
+  decryptCycleData,
+  decryptRecord,
+  encryptCycleData,
+  generateId,
+  toCycleTombstone,
+} from '../vault';
+import { PeriodDayConflict } from './errors';
 import { startOfDay } from './predictions';
 import type { CycleData } from './types';
-
-export class PeriodDayConflict extends Error {
-  constructor() {
-    super('A period is already logged on one of these days. Edit that entry or choose different dates.');
-  }
-}
 
 // Remove only previous calculations. A date match alone cannot distinguish
 // an old log from a cycle entered at setup or supplied in a backup.

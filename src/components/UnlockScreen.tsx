@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useVault } from '../contexts/VaultContext';
 import { Card } from './ui';
 import { CantUnlock } from './unlock/CantUnlock';
 import { FirstRunOptions } from './unlock/FirstRunOptions';
@@ -10,7 +10,7 @@ import { UnlockFooter } from './unlock/UnlockFooter';
 import { UnlockIntro, type SetupMode } from './unlock/UnlockIntro';
 
 export function UnlockScreen() {
-  const { hasVault } = useAuth();
+  const { hasVault } = useVault();
   const [chosenMode, setMode] = useState<SetupMode>('create');
   const mode = hasVault ? 'unlock' : chosenMode;
   const backToStart = () => setMode('create');

@@ -1,13 +1,13 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useVault } from '../../contexts/VaultContext';
 import { useToast } from '../../contexts/ToastContext';
-import { importPayload } from '../../lib/exportImport';
-import { openTransfer } from '../../lib/transfer/deviceTransfer';
+import { useServices } from '../../services/ServicesContext';
 import { TransferReceiver } from '../../lib/transfer/frames';
 
 /** Collects scanned codes, then creates this device's vault from what they held. */
 export function usePairDevice() {
-  const { createNewVault } = useAuth();
+  const { createNewVault } = useVault();
+  const { transfer, backup } = useServices();
   const { showToast } = useToast();
   const [receiver] = useState(() => new TransferReceiver());
   const [data, setData] = useState<Uint8Array | null>(null);
@@ -30,8 +30,8 @@ export function usePairDevice() {
     setIsLoading(true);
     try {
       // Open first: a wrong password must not leave an empty vault.
-      const payload = await openTransfer(data, password);
-      await createNewVault(password, () => importPayload(payload, 'replace'));
+      const payload = await transfer.open(data, password);
+      await createNewVault(password, () => backup.restore(payload, 'replace'));
       showToast('This device is ready');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'This device could not be set up');

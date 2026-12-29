@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { importData } from '../../lib/exportImport';
+import { useServices } from '../../services/ServicesContext';
 import { useBackupFile } from './useBackupFile';
 
 /** State and submit logic for restoring a passphrase-sealed backup. */
 export function useImportData(onClose: () => void, onSuccess: () => void) {
+  const { backup: backups } = useServices();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [strategy, setStrategy] = useState<'replace' | 'merge'>('merge');
@@ -20,7 +21,8 @@ export function useImportData(onClose: () => void, onSuccess: () => void) {
     setIsImporting(true);
 
     try {
-      const result = await importData(fileContent, password, strategy);
+      const payload = await backups.open(fileContent, password);
+      const result = await backups.restore(payload, strategy);
 
       // Success
       alert(

@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
-import { deletePeriodStart, movePeriodStart, PeriodStartConflict } from '../../lib/periodStart';
+import { PeriodStartConflict } from '../../lib/errors';
+import { useServices } from '../../services/ServicesContext';
 import type { CycleData } from '../../lib/types';
 import { useDraftGuard } from '../logging/useDraftGuard';
 
 /** State and save/delete handlers behind `PeriodStartForm`. */
 export function usePeriodStartForm(start: CycleData, onClose: () => void, onComplete: (date: number) => void) {
   const { showToast } = useToast();
+  const { cycles } = useServices();
   const [date, setDate] = useState(format(start.startDate, 'yyyy-MM-dd'));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const guard = useDraftGuard([date], onClose);
@@ -32,9 +34,9 @@ export function usePeriodStartForm(start: CycleData, onClose: () => void, onComp
 
   const handleSave = () => {
     const day = parseISO(date).getTime();
-    return run(() => movePeriodStart(start.id, day), 'Period start updated', day);
+    return run(() => cycles.moveStart(start.id, day), 'Period start updated', day);
   };
-  const handleDelete = () => run(() => deletePeriodStart(start.id), 'Period start deleted', start.startDate);
+  const handleDelete = () => run(() => cycles.removeStart(start.id), 'Period start deleted', start.startDate);
 
   return { date, setDate, isSubmitting, guard, handleSave, handleDelete };
 }

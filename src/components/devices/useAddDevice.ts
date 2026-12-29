@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { prepareTransfer } from '../../lib/transfer/deviceTransfer';
+import { useServices } from '../../services/ServicesContext';
+import type { TransferService } from '../../services/types';
 
-export type Transfer = Awaited<ReturnType<typeof prepareTransfer>>;
+export type Transfer = Awaited<ReturnType<TransferService['prepare']>>;
 
 /** Steps on the device that already has data: open Juno there, confirm, send. */
 export function useAddDevice() {
+  const { transfer: transfers } = useServices();
   const [step, setStep] = useState<'open' | 'password' | 'send'>('open');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +19,7 @@ export function useAddDevice() {
     setError('');
     setIsPreparing(true);
     try {
-      setTransfer(await prepareTransfer(password));
+      setTransfer(await transfers.prepare(password));
       setPassword('');
       setStep('send');
     } catch (err) {

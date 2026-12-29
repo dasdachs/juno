@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
-import { clearAllData } from '../../lib/db';
+import { useVault } from '../../contexts/VaultContext';
+import { useServices } from '../../services/ServicesContext';
 
 /** State and logic for the type-DELETE-to-confirm wipe of the whole vault. */
 export function useDeleteAllData() {
-  const { lock } = useAuth();
+  const { lock } = useVault();
+  const { vault } = useServices();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleteError, setDeleteError] = useState('');
@@ -14,7 +15,7 @@ export function useDeleteAllData() {
 
     lock();
     try {
-      await clearAllData();
+      await vault.erase();
     } catch {
       setDeleteError('Your data could not be deleted. Close other Juno tabs and try again.');
       return;

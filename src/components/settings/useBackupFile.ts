@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { parseManifest, type ExportManifest } from '../../lib/exportImport';
+import type { ExportManifest } from '../../lib/exportImport';
+import { useServices } from '../../services/ServicesContext';
 
 /** The chosen backup file, its raw content and its parsed manifest. */
 export function useBackupFile(setError: (message: string) => void) {
+  const { backup } = useServices();
   const [file, setFile] = useState<File | null>(null);
   const [fileContent, setFileContent] = useState<string | null>(null);
   const [manifest, setManifest] = useState<ExportManifest | null>(null);
@@ -18,7 +20,7 @@ export function useBackupFile(setError: (message: string) => void) {
     try {
       const content = await selectedFile.text();
       setFileContent(content);
-      const parsedManifest = parseManifest(content);
+      const parsedManifest = backup.readManifest(content);
       setManifest(parsedManifest);
     } catch {
       setError('Invalid backup file');

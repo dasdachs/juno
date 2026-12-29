@@ -119,10 +119,6 @@
 │   │   ├── useProfile.ts        # User profile management
 │   │   └── useRecords.ts        # Health record CRUD
 │   ├── lib/
-│   │   ├── crypto.ts            # Encryption/decryption logic
-│   │   ├── crypto.test.ts       # Crypto unit tests
-│   │   ├── db.ts                # IndexedDB schema and operations
-│   │   ├── db.test.ts           # Database unit tests
 │   │   ├── predictions.ts       # Cycle prediction algorithms
 │   │   └── types.ts             # TypeScript type definitions
 │   ├── pages/
@@ -134,6 +130,12 @@
 │   │   └── index.ts
 │   ├── test/
 │   │   └── setup.ts             # Vitest configuration
+│   ├── vault/                   # Encrypted vault; import only from its index.ts
+│   │   ├── primitives.ts        # Key derivation, item encryption, sealing
+│   │   ├── session.ts           # Vault key in memory, unlock, key rotation
+│   │   ├── tombstones.ts        # Content-free deletion markers
+│   │   ├── db.ts                # IndexedDB schema and settings
+│   │   └── events.ts            # Lock and wipe messages between tabs
 │   ├── App.tsx                  # Root component with routing
 │   ├── main.tsx                 # App entry point
 │   ├── index.css                # Global styles
@@ -215,7 +217,7 @@ interface EncryptedRecord {
 }
 ```
 
-### Database Schema (`/src/lib/db.ts`)
+### Database Schema (`/src/vault/db.ts`)
 
 **IndexedDB Database:** `JunoVault`
 
@@ -435,14 +437,14 @@ const prediction = predictNextCycle({ cycles, profile });
 
 ### Test Files
 
-**`/src/lib/crypto.test.ts`** (226 lines)
+**`/src/vault/crypto.test.ts`** (226 lines)
 - `initCrypto()` - Initialization tests
 - `createVault()`, `unlock()`, `lock()` - Vault lifecycle
 - `encryptRecord()`, `decryptRecord()` - Record encryption
 - `changePassword()` - Password changes with data preservation
 - `generateId()` - ID generation uniqueness
 
-**`/src/lib/db.test.ts`** (194 lines)
+**`/src/vault/db.test.ts`** (194 lines)
 - Database structure tests
 - CRUD operations on all tables
 - Query by category/filters

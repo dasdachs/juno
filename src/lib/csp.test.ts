@@ -36,12 +36,9 @@ const sources: Array<[string, () => string]> = [
 ];
 
 describe.each(sources)('CSP in %s', (_name, load) => {
-  it('img-src allows no remote origins', () => {
+  it('allows no remote images or connections', () => {
     const tokens = directive(load(), 'img-src').split(/\s+/);
     expect(new Set(tokens)).toEqual(new Set(["'self'", 'data:', 'blob:']));
-  });
-
-  it("connect-src is exactly 'self'", () => {
     expect(directive(load(), 'connect-src')).toBe("'self'");
   });
 });
