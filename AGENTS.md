@@ -1,30 +1,17 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Build & Development Commands
-
-```bash
-npm run dev          # Start Vite dev server with HMR
-npm run build        # TypeScript compile + Vite production build
-npm run lint         # ESLint
-npm run test         # Vitest in watch mode
-npm run test:run     # Vitest single run
-npm run test:coverage # Vitest with coverage report
-```
-
-## Architecture Overview
+# Juno
 
 Juno is a privacy-focused period tracking PWA. All user data is encrypted client-side and stored in IndexedDB—no server communication.
 
-### Core Security Model
+## Core Security Model
 
 **Vault boundary** (`src/vault/`):
+
 - The rest of the app imports only from `src/vault` (its `index.ts`); ESLint rejects deep imports, and direct use of libsodium or Dexie outside it
 - `primitives.ts` is pure (no storage or key state); `session.ts` holds the vault key; `tombstones.ts`, `db.ts` and `events.ts` complete it
 - The vault imports only `types`, `logger` and `dateFormat` from `src/lib`. Backup, sync, transfer and period history stay in `src/lib` and use the public API
 
 **Encryption Layer** (`src/vault/primitives.ts`, `src/vault/session.ts`):
+
 - Uses libsodium (Argon2id + XSalsa20-Poly1305 via `crypto_secretbox`)
 - Password → master key → vault key derivation
 - Vault key held in memory only while unlocked; cleared via `sodium.memzero()` on lock
@@ -33,11 +20,13 @@ Juno is a privacy-focused period tracking PWA. All user data is encrypted client
 - Format v3: per-item key = keyed BLAKE2b over context + full ID; plaintext padded to 256-byte blocks; v2 rows are re-encrypted on unlock
 - One damaged row must never block writes or erase data: read tables with `readRows`; period history keeps cycles whose logs are unreadable. Transactions that rebuild it include `keyStore`, for the stale-key check
 - Deletions leave content-free tombstones (records and cycles); backups and sync files are passphrase-sealed (`sealWithPassword`)
+- Biometric unlock (opt-in): `keyStore` row `device` holds the vault key wrapped under a passkey's PRF secret (`src/lib/passkey.ts`). A password change deletes it. Turning it on asks for the password first
 - Changing the password rotates the vault key and re-encrypts every row; other tabs are told to lock via `src/vault/events.ts`
 - No remote resources: the avatar is an embedded `data:` image, and CSP `img-src` has no `https:`
 - See `docs/reviews/SECURITY_REVIEW_2026-11-10.md` for the latest audit and open items
 
 **Database** (`src/vault/db.ts`):
+
 - Dexie wrapper over IndexedDB (database name: `JunoVault`)
 - Tables: `records`, `keyStore`, `settings`, `userProfile`, `cycles`
 - Encrypted wrappers: `EncryptedRecord`, `EncryptedCycleData`, `EncryptedUserProfile`
@@ -72,7 +61,7 @@ Each record stores encrypted JSON containing typed data (`PeriodData`, `Intimacy
 
 ### Key React Patterns
 
-- **Contexts**: `VaultContext` holds vault state; `useIdleLock` and `useHiddenLock` lock it
+- **Contexts**: `VaultContext` holds vault state; `autoLock.ts` locks it, by the clock because phones suspend timers
 - **Hooks**: `useProfile`, `useCycles`, `useRecords`, `usePredictions`, `usePWAUpdate`
 - **Pages**: Calendar (default), Insights, History, Settings, Profile
 - **Components**: Calendar grid, logging forms (Period, Mood, Symptom, Intimacy, Note), common pickers
@@ -89,6 +78,7 @@ Each record stores encrypted JSON containing typed data (`PeriodData`, `Intimacy
 ### PWA Configuration
 
 Options live in `vite.pwa.ts` (`vite-plugin-pwa`):
+
 - `registerType: 'prompt'`: a new version waits until the user accepts it in `UpdateNotification`. Do not add `skipWaiting`; the reload locks the vault and drops drafts
 - `src/hooks/usePWAUpdate.ts` is the only place that registers the service worker; it also checks for updates hourly and when the app returns to the foreground
 - The precache holds the whole app; no runtime caching
