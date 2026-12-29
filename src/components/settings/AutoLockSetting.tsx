@@ -2,10 +2,11 @@ import { Chip, Icon, Switch } from '../ui';
 import type { LockSettings } from './useLockSettings';
 
 const GRACE_PERIODS = [
-  { label: '10s', value: 10000 },
   { label: '30s', value: 30000 },
   { label: '1 min', value: 60000 },
   { label: '5 min', value: 300000 },
+  { label: '15 min', value: 900000 },
+  { label: '30 min', value: 1800000 },
 ];
 
 export function AutoLockSetting({ settings }: { settings: LockSettings }) {

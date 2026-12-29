@@ -53,6 +53,17 @@ describe('VaultProvider locking', () => {
     expect(result.current.isVaultUnlocked).toBe(false);
   });
 
+  it('locks on return if the time ran out while timers were suspended', async () => {
+    const { vault, result } = await open();
+    act(() => setHidden(true));
+    vi.setSystemTime(Date.now() + 10 * MINUTE);
+    act(() => {
+      setHidden(false);
+      expect(vault.lock).toHaveBeenCalled();
+    });
+    expect(result.current.isVaultUnlocked).toBe(false);
+  });
+
   it('stays open while hidden or put away when the setting is off', async () => {
     const get = vi.fn().mockResolvedValue({ ...SETTINGS, autoLockOnHidden: false });
     const { vault, result } = await open({ settings: { get } });

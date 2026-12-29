@@ -1,8 +1,7 @@
-import { createContext, useCallback, useContext, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react';
 import type { SettingsService, VaultService } from '../services/types';
+import { startAutoLock } from './autoLock';
 import { createFilledVault } from './createFilledVault';
-import { useHiddenLock } from './useHiddenLock';
-import { useIdleLock } from './useIdleLock';
 import { useVaultStatus } from './useVaultStatus';
 
 export interface VaultContextType {
@@ -10,6 +9,8 @@ export interface VaultContextType {
   hasVault: boolean;
   isVaultUnlocked: boolean;
   unlock: (password: string) => Promise<boolean>;
+  /** Unlock by other means than the password; `open` says whether it worked. */
+  unlockWith: (open: () => Promise<boolean>) => Promise<boolean>;
   lock: () => void;
   /** `fill` runs before the vault opens; if it fails, no vault is left behind. */
   createNewVault: (password: string, fill?: () => Promise<unknown>) => Promise<void>;
@@ -26,20 +27,22 @@ interface VaultProviderProps {
 
 export function VaultProvider({ vault, settings, children }: VaultProviderProps) {
   const { setHasVault, setIsVaultUnlocked, lockNow, ...status } = useVaultStatus(vault);
-  const cancelIdleLock = useIdleLock(status.isVaultUnlocked, settings, lockNow);
-  const cancelHiddenLock = useHiddenLock(status.isVaultUnlocked, vault, settings, lockNow);
+  const { isVaultUnlocked } = status;
 
-  const unlock = useCallback(async (password: string) => {
-    const success = await vault.unlock(password);
+  useEffect(() => {
+    if (isVaultUnlocked) return startAutoLock(vault, settings, lockNow);
+  }, [isVaultUnlocked, vault, settings, lockNow]);
+
+  const unlockWith = useCallback(async (open: () => Promise<boolean>) => {
+    const success = await open();
     if (success) setIsVaultUnlocked(true);
     return success;
-  }, [vault, setIsVaultUnlocked]);
+  }, [setIsVaultUnlocked]);
 
-  const lock = useCallback(() => {
-    lockNow();
-    cancelIdleLock();
-    cancelHiddenLock();
-  }, [lockNow, cancelIdleLock, cancelHiddenLock]);
+  const unlock = useCallback(
+    (password: string) => unlockWith(() => vault.unlock(password)),
+    [vault, unlockWith]
+  );
 
   const createNewVault = useCallback(async (password: string, fill?: () => Promise<unknown>) => {
     await createFilledVault(vault, password, fill);
@@ -52,7 +55,7 @@ export function VaultProvider({ vault, settings, children }: VaultProviderProps)
     [vault]
   );
 
-  const value = { ...status, unlock, lock, createNewVault, changePassword };
+  const value = { ...status, unlock, unlockWith, lock: lockNow, createNewVault, changePassword };
   return <VaultContext.Provider value={value}>{children}</VaultContext.Provider>;
 }
 

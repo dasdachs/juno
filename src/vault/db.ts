@@ -164,11 +164,11 @@ export async function getSettings(): Promise<AppSettings> {
   if (!settings) {
     settings = {
       id: 'primary',
-      sessionTimeout: 15 * 60 * 1000, // 15 minutes default
+      sessionTimeout: 30 * 60 * 1000, // 30 minutes default
       periodReminderEnabled: false,
       periodReminderDays: 3,
       autoLockOnHidden: true,
-      autoLockGracePeriod: 30000, // 30 seconds
+      autoLockGracePeriod: 5 * 60 * 1000, // 5 minutes
       dateFormat: inferDateFormatStyle(),
     };
     await db.settings.put(settings);
