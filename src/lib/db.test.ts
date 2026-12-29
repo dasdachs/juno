@@ -1,157 +1,61 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { db, clearAllData, hasExistingVault, getSettings, updateSettings } from './db';
-import type { EncryptedRecord, KeyStore, AppSettings } from './types';
+import type { AppSettings } from './types';
+
+vi.mock('./dateFormat', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./dateFormat')>();
+  return { ...actual, inferDateFormatStyle: () => 'iso' };
+});
 
 describe('db', () => {
   beforeEach(async () => {
     await clearAllData();
   });
 
-  describe('database structure', () => {
-    it('should have records table', () => {
-      expect(db.records).toBeDefined();
-    });
-
-    it('should have keyStore table', () => {
-      expect(db.keyStore).toBeDefined();
-    });
-
-    it('should have settings table', () => {
-      expect(db.settings).toBeDefined();
-    });
+  it('should not index plaintext metadata columns', async () => {
+    expect(db.records.schema.indexes.map((i) => i.name)).toEqual([]);
+    expect(db.cycles.schema.indexes.map((i) => i.name)).toEqual([]);
+    await expect(db.records.where('category').equals('note').toArray()).rejects.toThrow();
   });
 
-  describe('records operations', () => {
-    it('should store and retrieve encrypted records', async () => {
-      const record: EncryptedRecord = {
-        id: 'test-1',
-        nonce: 'abc123',
-        ciphertext: 'encrypted-data',
-        category: 'note',
-        version: 1,
-        timestamp: Date.now(),
-      };
-
-      await db.records.put(record);
-      const retrieved = await db.records.get('test-1');
-
-      expect(retrieved).toEqual(record);
+  it('clearAllData empties all five tables, removes the vault and leaves the db usable', async () => {
+    await db.records.put({ id: 'r1', nonce: 'n', ciphertext: 'c', version: 3 });
+    await db.cycles.put({ id: 'c1', nonce: 'n', ciphertext: 'c', version: 3 });
+    await db.userProfile.put({ id: 'primary', nonce: 'n', ciphertext: 'c', version: 3 });
+    await db.keyStore.put({ id: 'primary', salt: 's', encryptedVaultKey: 'k', vaultKeyNonce: 'n' });
+    await db.settings.put({
+      id: 'primary',
+      sessionTimeout: 1,
+      periodReminderEnabled: false,
+      periodReminderDays: 2,
+      autoLockOnHidden: true,
+      autoLockGracePeriod: 1,
     });
+    expect(await hasExistingVault()).toBe(true);
 
-    it('should query records by category', async () => {
-      const noteRecord: EncryptedRecord = {
-        id: 'note-1',
-        nonce: 'nonce1',
-        ciphertext: 'data1',
-        category: 'note',
-        version: 1,
-        timestamp: Date.now(),
-      };
+    await clearAllData();
 
-      const vitalRecord: EncryptedRecord = {
-        id: 'vital-1',
-        nonce: 'nonce2',
-        ciphertext: 'data2',
-        category: 'vital',
-        version: 1,
-        timestamp: Date.now(),
-      };
+    expect(await db.records.count()).toBe(0);
+    expect(await db.cycles.count()).toBe(0);
+    expect(await db.userProfile.count()).toBe(0);
+    expect(await db.keyStore.count()).toBe(0);
+    expect(await db.settings.count()).toBe(0);
+    expect(await hasExistingVault()).toBe(false);
 
-      await db.records.bulkPut([noteRecord, vitalRecord]);
-
-      const notes = await db.records.where('category').equals('note').toArray();
-      expect(notes).toHaveLength(1);
-      expect(notes[0].id).toBe('note-1');
-
-      const vitals = await db.records.where('category').equals('vital').toArray();
-      expect(vitals).toHaveLength(1);
-      expect(vitals[0].id).toBe('vital-1');
-    });
-
-    it('should delete records', async () => {
-      const record: EncryptedRecord = {
-        id: 'delete-me',
-        nonce: 'nonce',
-        ciphertext: 'data',
-        category: 'note',
-        version: 1,
-        timestamp: Date.now(),
-      };
-
-      await db.records.put(record);
-      expect(await db.records.get('delete-me')).toBeDefined();
-
-      await db.records.delete('delete-me');
-      expect(await db.records.get('delete-me')).toBeUndefined();
-    });
-  });
-
-  describe('clearAllData', () => {
-    it('should clear all tables', async () => {
-      await db.records.put({
-        id: 'r1',
-        nonce: 'n',
-        ciphertext: 'c',
-        category: 'note',
-        version: 1,
-        timestamp: Date.now(),
-      });
-
-      await db.keyStore.put({
-        id: 'primary',
-        salt: 'salt',
-        encryptedVaultKey: 'key',
-        vaultKeyNonce: 'nonce',
-      });
-
-      await db.settings.put({
-        id: 'primary',
-        sessionTimeout: 60000,
-        periodReminderEnabled: false,
-        periodReminderDays: 2,
-        autoLockOnHidden: true,
-        autoLockGracePeriod: 30000,
-      });
-
-      expect(await db.records.count()).toBe(1);
-      expect(await db.keyStore.count()).toBe(1);
-      expect(await db.settings.count()).toBe(1);
-
-      await clearAllData();
-
-      expect(await db.records.count()).toBe(0);
-      expect(await db.keyStore.count()).toBe(0);
-      expect(await db.settings.count()).toBe(0);
-    });
-  });
-
-  describe('hasExistingVault', () => {
-    it('should return false when no vault exists', async () => {
-      expect(await hasExistingVault()).toBe(false);
-    });
-
-    it('should return true when vault exists', async () => {
-      const keyStore: KeyStore = {
-        id: 'primary',
-        salt: 'salt',
-        encryptedVaultKey: 'key',
-        vaultKeyNonce: 'nonce',
-      };
-
-      await db.keyStore.put(keyStore);
-      expect(await hasExistingVault()).toBe(true);
-    });
+    await db.records.put({ id: 'after', nonce: 'n', ciphertext: 'c', version: 3 });
+    expect((await db.records.get('after'))?.id).toBe('after');
   });
 
   describe('getSettings', () => {
     it('should return default settings when none exist', async () => {
       const settings = await getSettings();
 
+      expect(settings.dateFormat).toBe('iso');
       expect(settings.id).toBe('primary');
       expect(settings.sessionTimeout).toBe(15 * 60 * 1000);
     });
 
-    it('should return existing settings', async () => {
+    it('preserves older settings without adding a date format', async () => {
       const customSettings: AppSettings = {
         id: 'primary',
         sessionTimeout: 30 * 60 * 1000,
@@ -164,25 +68,31 @@ describe('db', () => {
       await db.settings.put(customSettings);
 
       const settings = await getSettings();
-      expect(settings.sessionTimeout).toBe(30 * 60 * 1000);
+      expect(settings).toStrictEqual(customSettings);
+    });
+
+    it('should not overwrite dateFormat on existing settings', async () => {
+      await db.settings.put({
+        id: 'primary',
+        sessionTimeout: 15 * 60 * 1000,
+        periodReminderEnabled: false,
+        periodReminderDays: 3,
+        autoLockOnHidden: true,
+        autoLockGracePeriod: 30000,
+        dateFormat: 'us',
+      });
+
+      const settings = await getSettings();
+      expect(settings.dateFormat).toBe('us');
     });
   });
 
   describe('updateSettings', () => {
-    it('should update existing settings', async () => {
-      await getSettings();
-
-      await updateSettings({ sessionTimeout: 5 * 60 * 1000 });
-
-      const settings = await db.settings.get('primary');
-      expect(settings?.sessionTimeout).toBe(5 * 60 * 1000);
-    });
-
     it('should preserve other settings when updating', async () => {
       await db.settings.put({
         id: 'primary',
         sessionTimeout: 10 * 60 * 1000,
-        lastUnlockedAt: 12345,
+        deviceId: 'dev-1',
         periodReminderEnabled: true,
         periodReminderDays: 3,
         autoLockOnHidden: true,
@@ -193,7 +103,7 @@ describe('db', () => {
 
       const settings = await db.settings.get('primary');
       expect(settings?.sessionTimeout).toBe(20 * 60 * 1000);
-      expect(settings?.lastUnlockedAt).toBe(12345);
+      expect(settings?.deviceId).toBe('dev-1');
     });
   });
 });

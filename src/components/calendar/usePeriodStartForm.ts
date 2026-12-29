@@ -1,0 +1,40 @@
+import { useState } from 'react';
+import { format, parseISO } from 'date-fns';
+import { useToast } from '../../contexts/ToastContext';
+import { logger } from '../../lib/logger';
+import { deletePeriodStart, movePeriodStart, PeriodStartConflict } from '../../lib/periodStart';
+import type { CycleData } from '../../lib/types';
+import { useDraftGuard } from '../logging/useDraftGuard';
+
+/** State and save/delete handlers behind `PeriodStartForm`. */
+export function usePeriodStartForm(start: CycleData, onClose: () => void, onComplete: (date: number) => void) {
+  const { showToast } = useToast();
+  const [date, setDate] = useState(format(start.startDate, 'yyyy-MM-dd'));
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const guard = useDraftGuard([date], onClose);
+
+  const run = async (action: () => Promise<void>, doneToast: string, day: number) => {
+    setIsSubmitting(true);
+    try {
+      await action();
+      showToast(doneToast);
+      onComplete(day);
+    } catch (error) {
+      if (!(error instanceof PeriodStartConflict)) logger.error('Failed to change period start:', error);
+      showToast(
+        error instanceof PeriodStartConflict ? error.message : "Couldn't change the period start. Please try again.",
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSave = () => {
+    const day = parseISO(date).getTime();
+    return run(() => movePeriodStart(start.id, day), 'Period start updated', day);
+  };
+  const handleDelete = () => run(() => deletePeriodStart(start.id), 'Period start deleted', start.startDate);
+
+  return { date, setDate, isSubmitting, guard, handleSave, handleDelete };
+}

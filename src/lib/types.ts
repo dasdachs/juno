@@ -133,6 +133,10 @@ export interface CycleData {
   periodEndDate?: number;
   periodLength?: number;
   cycleLength?: number;
+  /** Only these parts may be rebuilt from logs. Unmarked history is independent. */
+  derived?: { start?: true; period?: true; end?: true };
+  /** Set on a deleted cycle; such a row is a content-free tombstone. */
+  deletedAt?: number;
 }
 
 // ============================================
@@ -141,6 +145,7 @@ export interface CycleData {
 
 export interface CyclePrediction {
   nextPeriodStart: number;
+  /** Local start of the first day after the predicted period. */
   nextPeriodEnd: number;
   cycleLength: number;
   periodLength: number;
@@ -154,6 +159,8 @@ export interface CyclePrediction {
 
 export interface UserProfile {
   id: string;
+  name?: string;
+  avatarUrl?: string;
   birthYear?: number;
   height?: number;
   weight?: number;
@@ -172,10 +179,7 @@ export interface EncryptedRecord {
   id: string;
   nonce: string;
   ciphertext: string;
-  category: string;
-  cycleId?: string;
   version: number;
-  timestamp: number;
 }
 
 export interface EncryptedUserProfile {
@@ -189,7 +193,6 @@ export interface EncryptedCycleData {
   id: string;
   nonce: string;
   ciphertext: string;
-  startDate: number;
   version: number;
 }
 
@@ -211,17 +214,15 @@ export interface KeyStore {
 export interface AppSettings {
   id: string;
   sessionTimeout: number;
-  lastUnlockedAt?: number;
   periodReminderEnabled: boolean;
   periodReminderDays: number;
-  oauthEnabled?: boolean;
-  oauthProvider?: 'google' | null;
-  oauthUserId?: string | null;
   autoLockOnHidden: boolean;
   autoLockGracePeriod: number;
   deviceId?: string;
   syncAdapter?: string;
   lastSyncAt?: number;
+  /** Undefined for settings created before this field existed; DateFormatContext infers and backfills it. */
+  dateFormat?: 'us' | 'international' | 'iso';
 }
 
 // ============================================
@@ -300,6 +301,8 @@ export interface DayData {
   hasMood: boolean;
   hasNote: boolean;
   cycleDay?: number;
+  /** A cycle starting here that was supplied rather than built from logs. */
+  suppliedStart?: CycleData;
 }
 
 export interface CalendarMonthData {

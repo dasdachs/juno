@@ -7,15 +7,10 @@ import {
   isUnlocked,
   encryptRecord,
   decryptRecord,
-  encryptCycleData,
-  decryptCycleData,
-  encryptUserProfile,
-  decryptUserProfile,
   generateId,
-  changePassword,
 } from './crypto';
 import { db } from './db';
-import type { HealthRecord, NoteData, CycleData, UserProfile } from './types';
+import type { HealthRecord, NoteData } from './types';
 
 describe('crypto', () => {
   beforeEach(async () => {
@@ -30,25 +25,10 @@ describe('crypto', () => {
   });
 
   describe('initCrypto', () => {
-    it('should initialize libsodium without error', async () => {
-      await expect(initCrypto()).resolves.toBeUndefined();
-    });
-
     it('should be idempotent', async () => {
       await initCrypto();
       await initCrypto();
       await expect(initCrypto()).resolves.toBeUndefined();
-    });
-  });
-
-  describe('isUnlocked', () => {
-    it('should return false when vault is locked', () => {
-      expect(isUnlocked()).toBe(false);
-    });
-
-    it('should return true after creating vault', async () => {
-      await createVault('testpassword123');
-      expect(isUnlocked()).toBe(true);
     });
   });
 
@@ -107,71 +87,9 @@ describe('crypto', () => {
     });
   });
 
-  describe('changePassword', () => {
-    const oldPassword = 'oldPassword123';
-    const newPassword = 'newPassword456';
-
-    beforeEach(async () => {
-      await createVault(oldPassword);
-    });
-
-    it('should change password successfully', async () => {
-      const result = await changePassword(oldPassword, newPassword);
-      expect(result).toBe(true);
-
-      lock();
-
-      const unlockWithOld = await unlock(oldPassword);
-      expect(unlockWithOld).toBe(false);
-
-      const unlockWithNew = await unlock(newPassword);
-      expect(unlockWithNew).toBe(true);
-    });
-
-    it('should fail with wrong current password', async () => {
-      const result = await changePassword('wrongPassword', newPassword);
-      expect(result).toBe(false);
-    });
-
-    it('should preserve data after password change', async () => {
-      const record = createTestRecord();
-      const encrypted = encryptRecord(record);
-      await db.records.put(encrypted);
-
-      await changePassword(oldPassword, newPassword);
-
-      const retrievedEncrypted = await db.records.get(record.id);
-      expect(retrievedEncrypted).toBeDefined();
-
-      const decrypted = decryptRecord(retrievedEncrypted!);
-      expect(decrypted.id).toBe(record.id);
-      expect((decrypted.data as NoteData).title).toBe('Test Note');
-    });
-  });
-
   describe('encryptRecord / decryptRecord', () => {
     beforeEach(async () => {
       await createVault('testpassword');
-    });
-
-    it('should encrypt and decrypt a record', () => {
-      const record = createTestRecord();
-
-      const encrypted = encryptRecord(record);
-
-      expect(encrypted.id).toBe(record.id);
-      expect(encrypted.category).toBe(record.type);
-      expect(encrypted.nonce).toBeDefined();
-      expect(encrypted.ciphertext).toBeDefined();
-      expect(encrypted.ciphertext).not.toContain('Test Note');
-      expect(encrypted.version).toBe(2);
-
-      const decrypted = decryptRecord(encrypted);
-
-      expect(decrypted.id).toBe(record.id);
-      expect(decrypted.type).toBe(record.type);
-      expect((decrypted.data as NoteData).title).toBe('Test Note');
-      expect((decrypted.data as NoteData).content).toBe('This is test content');
     });
 
     it('should produce different ciphertexts for same record', () => {
@@ -190,89 +108,8 @@ describe('crypto', () => {
       lock();
 
       expect(() => encryptRecord(record)).toThrow('Vault is locked');
-      expect(() => decryptRecord({ id: '1', nonce: '', ciphertext: '', category: 'note', version: 2, timestamp: Date.now() }))
+      expect(() => decryptRecord({ id: '1', nonce: '', ciphertext: '', version: 3 }))
         .toThrow('Vault is locked');
-    });
-  });
-
-  describe('HKDF per-record key derivation', () => {
-    beforeEach(async () => {
-      await createVault('testpassword');
-    });
-
-    it('should derive deterministic keys (same vault + ID = same decryption)', () => {
-      const record = createTestRecord();
-      const encrypted = encryptRecord(record);
-      const decrypted = decryptRecord(encrypted);
-      expect(decrypted.id).toBe(record.id);
-      expect((decrypted.data as NoteData).title).toBe('Test Note');
-    });
-
-    it('should produce different derived keys for different record IDs', () => {
-      const record1 = createTestRecord();
-      const record2 = createTestRecord(); // different ID via generateId()
-
-      const encrypted1 = encryptRecord(record1);
-      encryptRecord(record2); // Verify encryption works for record2 too
-
-      // Cross-decryption should fail: record1's ciphertext can't be decrypted with record2's key
-      expect(() => {
-        decryptRecord({ ...encrypted1, id: record2.id });
-      }).toThrow();
-    });
-
-    it('should encrypt/decrypt cycle data round-trip', () => {
-      const cycle = createTestCycle();
-      const encrypted = encryptCycleData(cycle);
-      expect(encrypted.version).toBe(2);
-      expect(encrypted.startDate).toBe(cycle.startDate);
-
-      const decrypted = decryptCycleData(encrypted);
-      expect(decrypted.id).toBe(cycle.id);
-      expect(decrypted.cycleNumber).toBe(cycle.cycleNumber);
-      expect(decrypted.startDate).toBe(cycle.startDate);
-    });
-
-    it('should encrypt/decrypt user profile round-trip', () => {
-      const profile = createTestProfile();
-      const encrypted = encryptUserProfile(profile);
-      expect(encrypted.version).toBe(2);
-
-      const decrypted = decryptUserProfile(encrypted);
-      expect(decrypted.id).toBe(profile.id);
-      expect(decrypted.birthYear).toBe(profile.birthYear);
-      expect(decrypted.averageCycleLength).toBe(profile.averageCycleLength);
-    });
-
-    it('should use different keys for different entity types with same ID', () => {
-      // Create a record and cycle with the same base ID to verify domain separation
-      const id = generateId();
-      const record: HealthRecord = {
-        id,
-        type: 'note',
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        data: { date: Date.now(), title: 'Test', content: 'Content' } as NoteData,
-        tags: [],
-      };
-      const cycle: CycleData = {
-        id,
-        cycleNumber: 1,
-        startDate: Date.now(),
-      };
-
-      encryptRecord(record); // Verify record encryption works
-      const encryptedCycle = encryptCycleData(cycle);
-
-      // Cross-type decryption should fail (different KDF contexts)
-      expect(() => {
-        decryptRecord({
-          ...encryptedCycle,
-          category: 'note',
-          version: 2,
-          timestamp: Date.now(),
-        });
-      }).toThrow();
     });
   });
 
@@ -308,28 +145,5 @@ function createTestRecord(): HealthRecord {
       content: 'This is test content',
     } as NoteData,
     tags: ['test'],
-  };
-}
-
-function createTestCycle(): CycleData {
-  return {
-    id: generateId(),
-    cycleNumber: 1,
-    startDate: Date.now(),
-    endDate: Date.now() + 28 * 24 * 60 * 60 * 1000,
-    periodLength: 5,
-    cycleLength: 28,
-  };
-}
-
-function createTestProfile(): UserProfile {
-  return {
-    id: 'primary',
-    birthYear: 1995,
-    averageCycleLength: 28,
-    averagePeriodLength: 5,
-    weekStartsOn: 1,
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
   };
 }

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { parse } from 'yaml';
+import { releaseConfig } from '../../release.config.mjs';
+
+const workflow = (forge, name) => parse(readFileSync(new URL(`../../.${forge}/workflows/${name}.yml`, import.meta.url), 'utf8'));
+const stepSecrets = (steps) => steps.filter(({ env }) => Object.values(env ?? {}).some((value) => String(value).includes('secrets.')));
+
+test('GitHub and Forgejo verification can run on PRs without a publisher secret', () => {
+  const github = workflow('github', 'checks');
+  const forgejo = workflow('forgejo', 'checks');
+  assert.ok(github.on.pull_request);
+  assert.equal(github.on.pull_request_target, undefined);
+  assert.deepEqual(github.permissions, { contents: 'read' });
+  assert.ok(forgejo.on.pull_request);
+  assert.deepEqual(stepSecrets(github.jobs.verify.steps), []);
+  assert.deepEqual(stepSecrets(forgejo.jobs.verify.steps), []);
+  assert.equal(github.jobs.verify.steps[0].with['persist-credentials'], false);
+  assert.equal(forgejo.jobs.verify.steps[0].with['persist-credentials'], false);
+});
+
+test('publishers are staged and cannot be reached via ordinary PR or preview events', () => {
+  const github = workflow('github', 'release');
+  const deploy = workflow('github', 'deploy');
+  const forgejo = workflow('forgejo', 'release');
+  const preview = workflow('forgejo', 'preview');
+  for (const release of [github, forgejo]) {
+    assert.deepEqual(release.on.push.branches, ['main']);
+    assert.ok(release.on.workflow_dispatch);
+    assert.equal(release.on.pull_request, undefined);
+    assert.match(release.jobs.verify.if, /ENABLED == 'true'/);
+    assert.equal(release.jobs.release.needs, 'verify');
+    assert.equal(release.concurrency['cancel-in-progress'], false);
+  }
+  assert.match(deploy.jobs.deploy.if, /JUNO_RELEASES_ENABLED != 'true'/);
+  const releaseStep = github.jobs.release.steps.find(({ id }) => id === 'release');
+  assert.ok(releaseStep.env.GITHUB_TOKEN);
+  assert.equal(releaseStep.env.GH_TOKEN, undefined);
+  assert.deepEqual(Object.keys(preview.on), ['workflow_dispatch']);
+  assert.match(preview.jobs.publish.if, /JUNO_FORGEJO_PREVIEWS_ENABLED == 'true'/);
+  assert.match(preview.jobs.publish.if, /JUNO_FORGEJO_PUBLISHER_REPO/);
+  assert.equal(preview.jobs.publish.steps[0].with.ref, undefined);
+  assert.equal(stepSecrets(preview.jobs.publish.steps).length, 1);
+  assert.equal(stepSecrets(preview.jobs.publish.steps)[0].run, 'node scripts/ci/forgejo-preview.mjs');
+  assert.equal(releaseConfig({ forge: 'forgejo' }).plugins.some(([plugin]) => plugin.includes('github')), false);
+  assert.equal(releaseConfig({ forge: 'github' }).plugins.some(([plugin]) => plugin.includes('github')), true);
+});

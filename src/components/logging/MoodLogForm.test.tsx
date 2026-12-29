@@ -25,6 +25,24 @@ vi.mock('../../lib/logger', () => ({
   },
 }));
 
+const mockShowToast = vi.fn();
+vi.mock('../../contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: mockShowToast }),
+}));
+
+vi.mock('../../contexts/DateFormatContext', async () => {
+  const { formatLongDate, formatShortDate } = await import('../../lib/dateFormat');
+  return {
+    useDateFormat: () => ({
+      dateFormat: 'us',
+      setDateFormat: vi.fn(),
+      formatLong: (date: Date | number, withWeekday?: boolean) =>
+        formatLongDate(date, 'us', withWeekday),
+      formatShort: (date: Date | number) => formatShortDate(date, 'us'),
+    }),
+  };
+});
+
 describe('MoodLogForm', () => {
   const defaultProps = {
     isOpen: true,
@@ -37,14 +55,6 @@ describe('MoodLogForm', () => {
   });
 
   describe('rendering', () => {
-    it('should render the form when isOpen is true', () => {
-      render(<MoodLogForm {...defaultProps} />);
-
-      expect(screen.getByText('Log Mood')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-    });
-
     it('should not render content when isOpen is false', () => {
       render(<MoodLogForm {...defaultProps} isOpen={false} />);
 
@@ -52,11 +62,13 @@ describe('MoodLogForm', () => {
       expect(screen.queryByText('Log Mood')).not.toBeInTheDocument();
     });
 
-    it('should display the date label', () => {
-      const testDate = new Date('2024-03-15').getTime();
+    it('identifies a new entry by type and local date and offers no deletion', () => {
+      const testDate = new Date(2024, 2, 15).getTime();
       render(<MoodLogForm {...defaultProps} date={testDate} />);
 
+      expect(screen.getByRole('dialog', { name: 'Log Mood' })).toBeInTheDocument();
       expect(screen.getByText('March 15, 2024')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     });
   });
 
@@ -66,17 +78,6 @@ describe('MoodLogForm', () => {
 
       const saveButton = screen.getByRole('button', { name: 'Save' });
       expect(saveButton).toBeDisabled();
-    });
-
-    it('should enable Save button when moods are selected', () => {
-      render(<MoodLogForm {...defaultProps} />);
-
-      // Click on a mood button to select it
-      const happyMood = screen.getByText('Happy');
-      fireEvent.click(happyMood);
-
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      expect(saveButton).not.toBeDisabled();
     });
   });
 
@@ -88,8 +89,8 @@ describe('MoodLogForm', () => {
       const happyMood = screen.getByText('Happy');
       fireEvent.click(happyMood);
 
-      // Click save
       const saveButton = screen.getByRole('button', { name: 'Save' });
+      expect(saveButton).toBeEnabled();
       fireEvent.click(saveButton);
 
       await waitFor(() => {
@@ -138,26 +139,6 @@ describe('MoodLogForm', () => {
   });
 
   describe('delete functionality', () => {
-    it('should not show Delete button for new records', () => {
-      render(<MoodLogForm {...defaultProps} />);
-
-      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    });
-
-    it('should show Delete button for existing records', () => {
-      const existingRecord = {
-        id: 'test-id',
-        data: {
-          date: Date.now(),
-          moods: ['calm' as const],
-        },
-      };
-
-      render(<MoodLogForm {...defaultProps} existingRecord={existingRecord} />);
-
-      expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
-    });
-
     it('should call deleteRecord when Delete is clicked', async () => {
       const existingRecord = {
         id: 'test-id',
@@ -169,8 +150,9 @@ describe('MoodLogForm', () => {
 
       render(<MoodLogForm {...defaultProps} existingRecord={existingRecord} />);
 
-      const deleteButton = screen.getByRole('button', { name: 'Delete' });
-      fireEvent.click(deleteButton);
+      // Deleting is a two-step confirmation
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
 
       await waitFor(() => {
         expect(mockDeleteRecord).toHaveBeenCalledWith('test-id');
@@ -192,15 +174,6 @@ describe('MoodLogForm', () => {
   });
 
   describe('notes field', () => {
-    it('should allow entering notes', () => {
-      render(<MoodLogForm {...defaultProps} />);
-
-      const notesInput = screen.getByPlaceholderText('Any additional notes...');
-      fireEvent.change(notesInput, { target: { value: 'Test note' } });
-
-      expect(notesInput).toHaveValue('Test note');
-    });
-
     it('should include notes in saved data', async () => {
       render(<MoodLogForm {...defaultProps} />);
 

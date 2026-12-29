@@ -1,50 +1,61 @@
-# React + TypeScript + Vite
+# Juno - Private Period Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A secure, privacy-focused period tracking application built with React, TypeScript, and Vite. Your data stays on your device, encrypted and secure.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Privacy First**: All data is encrypted and stored locally on your device
+- **Offline Ready**: Works fully offline as a Progressive Web App (PWA)
+- **Secure**: End-to-end encryption with password protection
+- **Fast**: Instant load times with cached assets
+- **Mobile Optimized**: Standalone app experience on mobile devices
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+- **Frontend**: React 18 with TypeScript
+- **Build Tool**: Vite with HMR support
+- **Styling**: Tailwind CSS
+- **PWA**: Vite PWA Plugin with Workbox
+- **Encryption**: libsodium for secure data encryption
+- **Testing**: Vitest with jsdom
 
-- Configure the top-level `parserOptions` property like this:
+## PWA Updates
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+A new version downloads in the background and then waits. Nothing changes until the user taps **Update** on the banner, because the reload locks the vault and drops unsaved input. **Later** hides the banner until the app is next opened. Closing every Juno tab and window also lets a waiting version take over.
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Juno looks for a new version when it opens, when it returns to the foreground, and once an hour.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+- `vite.pwa.ts` holds the manifest and service worker options (`registerType: 'prompt'`).
+- `src/hooks/usePWAUpdate.ts` is the only place that registers the service worker.
+- Updating one tab reloads the others too.
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## Adding a Device
+
+**Settings > Data > Add a device** copies a vault to a new phone or computer using QR codes. The old device shows a moving code and the new one reads it with its camera ("Set up from another device" on the first screen). No server or network is involved.
+
+- The codes are encrypted with the vault password, like a backup file. The new device asks for that password.
+- It is a one-time copy into a device without a vault, not ongoing sync.
+- On an iPhone or iPad, add Juno to the Home Screen before copying: the Home Screen app and Safari do not share data.
+
+Design: [docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md](docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md)
+
+## Releases
+
+[semantic-release](https://semantic-release.org) picks the version from commit messages on `main`, tags it `vX.Y.Z` and writes the GitHub release notes. The version appears under Settings > About.
+
+Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
+
+Releases are off until the `JUNO_RELEASES_ENABLED` repository variable is set. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#activate-github-releases-maintainer-only).
+
+## Deployment
+
+For detailed deployment instructions including free cloud hosting and self-hosted options, see [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+**Quick start:**
+- **Free Cloud**: `npx vercel` (requires Vercel account)
+- **Self-hosted**: See DEPLOYMENT.md for Nginx, Docker, and Apache configurations
+- **Automated Deployment**: Pushes to `main` branch are automatically deployed to Cloudflare Pages via GitHub Actions.
+
+**Requirements:**
+- HTTPS is mandatory for PWA functionality
+- Service worker must not be cached by CDN/server

@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { addDays } from 'date-fns';
 import { useCycles } from './useCycles';
 import { useProfile } from './useProfile';
 import {
@@ -10,6 +11,7 @@ import {
   isDateInPredictedPeriod,
   getCycleDayForDate,
 } from '../lib/predictions';
+import { isSuppliedStart } from '../lib/periodStart';
 import type { CycleStatistics } from '../lib/predictions';
 import type {
   CyclePrediction,
@@ -20,6 +22,7 @@ import type {
 } from '../lib/types';
 
 interface UsePredictionsReturn {
+  today: number;
   prediction: CyclePrediction | null;
   currentCycleDay: number | null;
   daysUntilPeriod: number | null;
@@ -32,9 +35,34 @@ interface UsePredictionsReturn {
   ) => CalendarMonthData;
 }
 
+function useToday(): number {
+  const [today, setToday] = useState(() => startOfDay(Date.now()));
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      setToday(startOfDay(now));
+      const nextDay = startOfDay(addDays(now, 1).getTime());
+      timer = window.setTimeout(refresh, nextDay - now);
+    };
+
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
+  return today;
+}
+
 export function usePredictions(): UsePredictionsReturn {
   const { cycles, currentCycle, isLoading: cyclesLoading } = useCycles();
   const { profile, isLoading: profileLoading } = useProfile();
+  const today = useToday();
 
   const isLoading = cyclesLoading || profileLoading;
 
@@ -46,21 +74,10 @@ export function usePredictions(): UsePredictionsReturn {
     return predictNextCycle({ cycles, profile });
   }, [cycles, profile]);
 
-  const currentCycleDay = useMemo(() => {
-    if (!currentCycle) {
-      return null;
-    }
-
-    return getCurrentCycleDay(currentCycle.startDate);
-  }, [currentCycle]);
-
-  const daysUntilPeriod = useMemo(() => {
-    if (!currentCycle || !prediction) {
-      return null;
-    }
-
-    return getDaysUntilNextPeriod(currentCycle.startDate, prediction.cycleLength);
-  }, [currentCycle, prediction]);
+  const currentCycleDay = currentCycle ? getCurrentCycleDay(currentCycle.startDate, today) : null;
+  const daysUntilPeriod = currentCycle && prediction
+    ? getDaysUntilNextPeriod(currentCycle.startDate, prediction.cycleLength, today)
+    : null;
 
   const statistics = useMemo(() => {
     return calculateCycleStatistics(cycles);
@@ -91,7 +108,7 @@ export function usePredictions(): UsePredictionsReturn {
       // Calculate total days to show (6 weeks = 42 days)
       const totalDays = 42;
 
-      const today = startOfDay(Date.now());
+      let cycleIndex = -1;
 
       for (let i = 0; i < totalDays; i++) {
         const date = new Date(startDate);
@@ -119,7 +136,8 @@ export function usePredictions(): UsePredictionsReturn {
             switch (record.type) {
               case 'period':
                 isPeriod = true;
-                flowIntensity = (record.data as { flowIntensity: FlowIntensity })
+                // Older vaults can contain duplicates. Records are newest first.
+                flowIntensity ??= (record.data as { flowIntensity: FlowIntensity })
                   .flowIntensity;
                 break;
               case 'intimacy':
@@ -144,14 +162,13 @@ export function usePredictions(): UsePredictionsReturn {
           isPredictedPeriod = isDateInPredictedPeriod(timestamp, prediction);
         }
 
-        // Calculate cycle day for this date
-        let cycleDay: number | undefined;
-        if (currentCycle) {
-          const day = getCycleDayForDate(timestamp, currentCycle.startDate);
-          if (day > 0) {
-            cycleDay = day;
-          }
+        // Both lists are chronological. Backdated logs belong to the cycle
+        // that was active on this day, even when a newer cycle exists.
+        while (cycleIndex + 1 < cycles.length && startOfDay(cycles[cycleIndex + 1].startDate) <= timestamp) {
+          cycleIndex++;
         }
+        const cycle = cycles[cycleIndex];
+        const cycleDay = cycle ? getCycleDayForDate(timestamp, cycle.startDate) : undefined;
 
         days.push({
           date,
@@ -166,6 +183,7 @@ export function usePredictions(): UsePredictionsReturn {
           hasMood,
           hasNote,
           cycleDay,
+          suppliedStart: cycles.find(c => isSuppliedStart(c) && startOfDay(c.startDate) === timestamp),
         });
       }
 
@@ -178,9 +196,10 @@ export function usePredictions(): UsePredictionsReturn {
         prediction: prediction ?? undefined,
       };
     };
-  }, [profile, currentCycle, prediction, currentCycleDay, daysUntilPeriod]);
+  }, [profile, cycles, prediction, currentCycleDay, daysUntilPeriod, today]);
 
   return {
+    today,
     prediction,
     currentCycleDay,
     daysUntilPeriod,

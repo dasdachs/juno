@@ -15,7 +15,9 @@ import {
   createVault,
   changePassword as changePwd,
 } from '../lib/crypto';
-import { hasExistingVault, getSettings, updateSettings } from '../lib/db';
+import { discardVaultKey, hasExistingVault, getSettings } from '../lib/db';
+import { requestPersistentStorage } from '../lib/persistentStorage';
+import { onVaultEvent } from '../lib/vaultEvents';
 
 export interface VaultContextType {
   isLoading: boolean;
@@ -23,7 +25,8 @@ export interface VaultContextType {
   isVaultUnlocked: boolean;
   unlock: (password: string) => Promise<boolean>;
   lock: () => void;
-  createNewVault: (password: string) => Promise<void>;
+  /** `fill` runs before the vault opens; if it fails, no vault is left behind. */
+  createNewVault: (password: string, fill?: () => Promise<unknown>) => Promise<void>;
   changePassword: (current: string, newPassword: string) => Promise<boolean>;
 }
 
@@ -54,6 +57,23 @@ export function VaultProvider({ children }: VaultProviderProps) {
       }
     }
     initialize();
+  }, []);
+
+  useEffect(() => {
+    if (isVaultUnlocked) void requestPersistentStorage();
+  }, [isVaultUnlocked]);
+
+  // Another tab changed the password (new vault key) or erased everything:
+  // what this tab holds is no longer valid, so lock at once.
+  useEffect(() => {
+    return onVaultEvent((event) => {
+      if (event === 'settings') return;
+      lockVault();
+      setIsVaultUnlocked(false);
+      if (event === 'wiped') {
+        window.location.reload();
+      }
+    });
   }, []);
 
   const resetSessionTimer = useCallback(async () => {
@@ -117,13 +137,28 @@ export function VaultProvider({ children }: VaultProviderProps) {
       }
     };
 
+    // Cached so pagehide can lock synchronously: a page being frozen may
+    // never get to run an async callback. Until loaded, default to locking.
+    let autoLockOnHidden = true;
+    const refreshAutoLockSetting = () => {
+      getSettings()
+        .then((settings) => {
+          autoLockOnHidden = settings.autoLockOnHidden;
+        })
+        .catch(() => {
+          autoLockOnHidden = true;
+        });
+    };
+    refreshAutoLockSetting();
+    const stopWatchingSettings = onVaultEvent((event) => {
+      if (event === 'settings') refreshAutoLockSetting();
+    });
+
     const handlePageHide = () => {
       // Immediate lock on pagehide (mobile browser backgrounding)
-      getSettings().then((settings) => {
-        if (!settings.autoLockOnHidden) return;
-        lockVault();
-        setIsVaultUnlocked(false);
-      });
+      if (!autoLockOnHidden) return;
+      lockVault();
+      setIsVaultUnlocked(false);
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -132,6 +167,7 @@ export function VaultProvider({ children }: VaultProviderProps) {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
+      stopWatchingSettings();
       if (gracePeriodRef.current) {
         clearTimeout(gracePeriodRef.current);
       }
@@ -142,7 +178,6 @@ export function VaultProvider({ children }: VaultProviderProps) {
     const success = await unlockVault(password);
     if (success) {
       setIsVaultUnlocked(true);
-      await updateSettings({ lastUnlockedAt: Date.now() });
     }
     return success;
   }, []);
@@ -160,11 +195,22 @@ export function VaultProvider({ children }: VaultProviderProps) {
     }
   }, []);
 
-  const createNewVault = useCallback(async (password: string): Promise<void> => {
+  const createNewVault = useCallback(async (password: string, fill?: () => Promise<unknown>): Promise<void> => {
+    // Another tab may have made one since this screen opened. Replacing its
+    // key would make everything saved there unreadable.
+    if (await hasExistingVault()) {
+      throw new Error('This device already has a vault. Reload the page to unlock it.');
+    }
     await createVault(password);
+    try {
+      await fill?.();
+    } catch (error) {
+      lockVault();
+      await discardVaultKey();
+      throw error;
+    }
     setHasVault(true);
     setIsVaultUnlocked(true);
-    await updateSettings({ lastUnlockedAt: Date.now() });
   }, []);
 
   const changePassword = useCallback(

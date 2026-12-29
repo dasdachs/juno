@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { db } from '../lib/db';
+import { insertIndependentCycle } from '../lib/periodHistory';
 import {
   encryptUserProfile,
   decryptUserProfile,
@@ -7,17 +8,19 @@ import {
 } from '../lib/crypto';
 import type { UserProfile } from '../lib/types';
 
+type NewProfile = Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>;
+
 interface UseProfileReturn {
   profile: UserProfile | null;
   isLoading: boolean;
   error: Error | null;
   hasCompletedSetup: boolean;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
-  createProfile: (data: Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  createProfile: (data: NewProfile, lastPeriodStart?: number) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
-const DEFAULT_PROFILE: Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'> = {
+const DEFAULT_PROFILE: NewProfile = {
   weekStartsOn: 0,
   averageCycleLength: 28,
   averagePeriodLength: 5,
@@ -60,7 +63,7 @@ export function useProfile(): UseProfileReturn {
   const hasCompletedSetup = profile !== null;
 
   const createProfile = useCallback(
-    async (data: Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> => {
+    async (data: NewProfile, lastPeriodStart?: number): Promise<void> => {
       if (!isUnlocked()) {
         throw new Error('Vault is locked');
       }
@@ -75,7 +78,15 @@ export function useProfile(): UseProfileReturn {
       };
 
       const encrypted = encryptUserProfile(newProfile);
-      await db.userProfile.put(encrypted);
+      if (lastPeriodStart === undefined) {
+        await db.userProfile.put(encrypted);
+      } else {
+        // A stored profile marks setup complete, so commit it with the chosen cycle.
+        await db.transaction('rw', db.userProfile, db.records, db.cycles, async () => {
+          await db.userProfile.put(encrypted);
+          await insertIndependentCycle(lastPeriodStart);
+        });
+      }
 
       setProfile(newProfile);
     },

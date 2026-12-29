@@ -1,0 +1,28 @@
+/*
+ * Setting up a new device: the codes on the old one and the camera view on
+ * the new one. Colours come from the tokens in theme.css.
+ */
+
+.qr-code {
+  display: block;
+  /* As large as fits with the text and buttons around it still in view */
+  inline-size: min(100%, 24rem, 60dvh);
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 0.5rem;
+  background-color: var(--qr-paper);
+  fill: var(--qr-ink);
+}
+
+.device-steps { margin: 0; padding-inline-start: 1.25rem; }
+
+/* Square because only the middle square of the picture is read */
+video.code-scanner {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background-color: var(--surface-container-highest);
+}
+
+progress.transfer-progress { --_size: 0.5rem; color: var(--primary); }

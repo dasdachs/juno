@@ -1,0 +1,42 @@
+name: Publish public preview (trusted Forgejo publisher)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of successful source verification run
+        type: string
+        required: true
+      sha:
+        description: Full commit SHA verified by this run
+        type: string
+        required: true
+      feature:
+        description: Lowercase feature slug (without preview/)
+        type: string
+        required: true
+
+jobs:
+  publish:
+    if: vars.JUNO_FORGEJO_PREVIEWS_ENABLED == 'true' && forgejo.repository == vars.JUNO_FORGEJO_PUBLISHER_REPO && forgejo.ref == 'refs/heads/main'
+    runs-on: juno-publisher-node24
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Verify, stage and upload static preview assets
+        env:
+          JUNO_FORGEJO_PREVIEWS_ENABLED: ${{ vars.JUNO_FORGEJO_PREVIEWS_ENABLED }}
+          JUNO_SOURCE_REPO: ${{ vars.JUNO_SOURCE_REPO }}
+          JUNO_SOURCE_RUN: ${{ inputs.run_id }}
+          JUNO_SOURCE_SHA: ${{ inputs.sha }}
+          JUNO_PREVIEW_FEATURE: ${{ inputs.feature }}
+          JUNO_PREVIEW_PROJECT: ${{ vars.JUNO_PREVIEW_PROJECT }}
+          JUNO_EVENT: ${{ forgejo.event_name }}
+          JUNO_REF: ${{ forgejo.ref }}
+          JUNO_SOURCE_READ_TOKEN: ${{ secrets.JUNO_SOURCE_READ_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.JUNO_PREVIEW_CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.JUNO_PREVIEW_CLOUDFLARE_ACCOUNT }}
+        run: node scripts/ci/forgejo-preview.mjs

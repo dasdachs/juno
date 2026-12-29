@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
+import { liveQuery } from 'dexie';
 import { db } from '../lib/db';
-import { encryptRecord, decryptRecord, generateId, isUnlocked } from '../lib/crypto';
+import { isSameDay } from '../lib/predictions';
+import { addRecords, updateRecord, deleteRecord, type NewRecord } from '../lib/recordWrites';
+import { decryptRecord, isUnlocked } from '../lib/crypto';
 import type { HealthRecord, RecordType, EncryptedRecord } from '../lib/types';
 
 interface UseRecordsResult {
   records: HealthRecord[];
   isLoading: boolean;
   error: string | null;
-  addRecord: (record: Omit<HealthRecord, 'id' | 'createdAt' | 'updatedAt'>) => Promise<HealthRecord>;
+  addRecord: (record: NewRecord) => Promise<HealthRecord>;
   updateRecord: (id: string, updates: Partial<HealthRecord>) => Promise<void>;
   deleteRecord: (id: string) => Promise<void>;
   getRecord: (id: string) => Promise<HealthRecord | null>;
@@ -40,17 +43,9 @@ export function useRecords(options: UseRecordsOptions = {}): UseRecordsResult {
       setIsLoading(true);
       setError(null);
 
-      let encryptedRecords: EncryptedRecord[];
-
-      if (options.type) {
-        encryptedRecords = await db.records
-          .where('category')
-          .equals(options.type)
-          .reverse()
-          .sortBy('timestamp');
-      } else {
-        encryptedRecords = await db.records.orderBy('timestamp').reverse().toArray();
-      }
+      // Entry type and timestamps exist only inside the ciphertext, so
+      // filtering and ordering happen after decryption.
+      const encryptedRecords: EncryptedRecord[] = await db.records.toArray();
 
       const decryptedRecords = encryptedRecords
         .map((er) => {
@@ -61,7 +56,9 @@ export function useRecords(options: UseRecordsOptions = {}): UseRecordsResult {
             return null;
           }
         })
-        .filter((r): r is HealthRecord => r !== null && !r.deletedAt);
+        .filter((r): r is HealthRecord => r !== null && !r.deletedAt)
+        .filter((r) => !options.type || r.type === options.type)
+        .sort((a, b) => b.updatedAt - a.updatedAt);
 
       // Filter by search term if provided
       let filteredRecords = decryptedRecords;
@@ -96,84 +93,27 @@ export function useRecords(options: UseRecordsOptions = {}): UseRecordsResult {
   }, [options.type, options.search, options.dateRange]);
 
   useEffect(() => {
-    loadRecords();
+    // Forms and calendar readers are separate hook instances. Observe encrypted
+    // row changes so every reader refreshes, without plaintext indexes/events.
+    const subscription = liveQuery(loadRecords).subscribe();
+    return () => subscription.unsubscribe();
   }, [loadRecords]);
 
-  const addRecord = useCallback(
-    async (
-      recordData: Omit<HealthRecord, 'id' | 'createdAt' | 'updatedAt'>
-    ): Promise<HealthRecord> => {
-      if (!isUnlocked()) {
-        throw new Error('Vault is locked');
-      }
+  const addRecord = useCallback(async (input: NewRecord) => {
+    const [record] = await addRecords([input]);
+    await loadRecords();
+    return record;
+  }, [loadRecords]);
 
-      const now = Date.now();
-      const record: HealthRecord = {
-        id: generateId(),
-        createdAt: now,
-        updatedAt: now,
-        ...recordData,
-      };
+  const update = useCallback(async (id: string, updates: Partial<HealthRecord>) => {
+    await updateRecord(id, updates);
+    await loadRecords();
+  }, [loadRecords]);
 
-      const encrypted = encryptRecord(record);
-      await db.records.put(encrypted);
-      await loadRecords();
-
-      return record;
-    },
-    [loadRecords]
-  );
-
-  const updateRecord = useCallback(
-    async (id: string, updates: Partial<HealthRecord>): Promise<void> => {
-      if (!isUnlocked()) {
-        throw new Error('Vault is locked');
-      }
-
-      const encrypted = await db.records.get(id);
-      if (!encrypted) {
-        throw new Error('Record not found');
-      }
-
-      const record = decryptRecord(encrypted);
-      const updatedRecord: HealthRecord = {
-        ...record,
-        ...updates,
-        id, // Ensure ID doesn't change
-        updatedAt: Date.now(),
-      };
-
-      const newEncrypted = encryptRecord(updatedRecord);
-      await db.records.put(newEncrypted);
-      await loadRecords();
-    },
-    [loadRecords]
-  );
-
-  const deleteRecord = useCallback(
-    async (id: string): Promise<void> => {
-      if (!isUnlocked()) {
-        throw new Error('Vault is locked');
-      }
-
-      const encrypted = await db.records.get(id);
-      if (!encrypted) {
-        throw new Error('Record not found');
-      }
-
-      const record = decryptRecord(encrypted);
-      const deletedRecord: HealthRecord = {
-        ...record,
-        deletedAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-
-      const newEncrypted = encryptRecord(deletedRecord);
-      await db.records.put(newEncrypted);
-      await loadRecords();
-    },
-    [loadRecords]
-  );
+  const remove = useCallback(async (id: string) => {
+    await deleteRecord(id);
+    await loadRecords();
+  }, [loadRecords]);
 
   const getRecord = useCallback(async (id: string): Promise<HealthRecord | null> => {
     if (!isUnlocked()) {
@@ -193,22 +133,7 @@ export function useRecords(options: UseRecordsOptions = {}): UseRecordsResult {
   }, []);
 
   const getRecordsByDate = useCallback(
-    (date: number): HealthRecord[] => {
-      // Normalize to start of day
-      const targetDate = new Date(date);
-      targetDate.setHours(0, 0, 0, 0);
-      const targetTimestamp = targetDate.getTime();
-
-      const endOfDay = targetTimestamp + 24 * 60 * 60 * 1000 - 1;
-
-      return records.filter((record) => {
-        const recordData = record.data as { date?: number };
-        if (recordData.date) {
-          return recordData.date >= targetTimestamp && recordData.date <= endOfDay;
-        }
-        return false;
-      });
-    },
+    (date: number) => records.filter(record => isSameDay(record.data.date, date)),
     [records]
   );
 
@@ -217,8 +142,8 @@ export function useRecords(options: UseRecordsOptions = {}): UseRecordsResult {
     isLoading,
     error,
     addRecord,
-    updateRecord,
-    deleteRecord,
+    updateRecord: update,
+    deleteRecord: remove,
     getRecord,
     getRecordsByDate,
     refresh: loadRecords,

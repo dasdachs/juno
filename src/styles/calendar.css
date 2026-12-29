@@ -1,0 +1,75 @@
+/* A companion first, a calendar second. All colours are local MD3 tokens. */
+.cycle-page { max-inline-size: 68rem; padding: 0.75rem 0.5rem 6rem; }
+.cycle-home { display: grid; gap: 1.5rem; }
+.cycle-home :is(h1, h2, h3, p, article) { margin: 0 !important; }
+.cycle-home-heading { grid-area: auto; display: grid; gap: 0.375rem; padding-inline: 0.5rem; }
+.cycle-home-heading h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; }
+.cycle-home-heading > p:last-child { color: var(--on-surface-variant); font-size: 0.9375rem; }
+.cycle-home-content { display: grid; align-items: start; gap: 1.25rem; min-inline-size: 0; }
+.cycle-home article { border-radius: 1.75rem; min-inline-size: 0; }
+
+/* The action lives with its context, rather than floating over the month. */
+article.cycle-companion { display: grid; gap: 1.25rem; padding: 1.5rem; background-color: var(--primary-container); color: var(--on-primary-container); }
+.companion-eyebrow { display: flex; gap: 0.625rem; align-items: center; font-size: 0.875rem; font-weight: 500; }
+.companion-symbol { display: inline-grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background-color: var(--surface); color: var(--primary); }
+.companion-context { display: grid; gap: 0.5rem; }
+.companion-context h2 { max-inline-size: 18ch; font-size: clamp(1.625rem, 3vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.companion-detail { line-height: 1.5; }
+.cycle-companion .supporting { color: var(--on-primary-container); line-height: 1.5; }
+.companion-check-in { display: grid; gap: 0.625rem; }
+.companion-check-in > button { margin: 0; min-block-size: 3rem; }
+.companion-check-in > p { font-size: 0.8125rem; text-align: center; }
+.companion-today { border-radius: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem; border-block-start: 1px solid var(--primary); padding-block-start: 0.5rem; }
+.companion-today button { margin: 0; color: var(--on-primary-container); }
+
+/* Month navigation is disclosure, not a permanently open form. */
+article.month-overview { display: grid; gap: 1rem; padding: 1.25rem clamp(0.25rem, 2vw, 0.75rem) 0.5rem; background-color: var(--surface-container-low); }
+.month-overview-intro { display: grid; gap: 0.25rem; padding-inline: 0.5rem; }
+.month-overview-intro h2 { font-size: 1.125rem; font-weight: 500; }
+.calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem; }
+.calendar-header h3 { min-inline-size: 0; }
+.calendar-header button { margin: 0; min-block-size: 2.75rem; }
+button.calendar-month-trigger { padding-inline: 0.5rem; gap: 0.25rem; font-size: 1rem; color: var(--on-surface); flex-direction: row-reverse; }
+.calendar-navigation { display: flex; align-items: center; margin-inline-start: auto; }
+.calendar-navigation > button:first-child { padding-inline: 0.5rem; }
+.calendar-navigation > button.circle { min-inline-size: 2.75rem; }
+
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.125rem 0; }
+.calendar-weekday { padding-block: 0.375rem; text-align: center; font-size: 0.75rem; font-weight: 500; color: var(--on-surface-variant); }
+button.calendar-day { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem; inline-size: 100%; min-block-size: 3.25rem; border-radius: 0.75rem; color: var(--on-surface); }
+button.calendar-day:hover { background-color: var(--surface-container-highest); }
+button.calendar-day:focus-visible { outline-offset: -0.125rem; }
+.calendar-day.outside { color: var(--on-surface-variant); }
+.calendar-day.outside .day-number { font-weight: 400; }
+.day-number { inline-size: min(2.125rem, calc(100% - 0.375rem)); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; box-sizing: border-box; font-size: 0.875rem; font-weight: 500; }
+.calendar-day.today .day-number { outline: 0.125rem solid var(--primary); outline-offset: 0.125rem; }
+.calendar-day.predicted .day-number { border: 0.125rem dashed var(--primary); }
+.day-dots { display: flex; min-block-size: 0.25rem; }
+.dot { inline-size: 0.3rem; block-size: 0.3rem; border-radius: 50%; display: inline-block; }
+.check-in-dot { background-color: var(--on-surface-variant); }
+
+.calendar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; padding-inline: 0.5rem; font-size: 0.75rem; color: var(--on-surface-variant); }
+.calendar-legend > button { margin: 0 0 0 auto; min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.375rem; }
+.swatch-period, .swatch-predicted { inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; box-sizing: border-box; }
+.swatch-period { background-color: var(--flow-3); }
+.swatch-predicted { border: 0.125rem dashed var(--primary); }
+.flow-guide { display: flex; flex-wrap: wrap; gap: 1rem; }
+.flow-guide > span { display: grid; justify-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+.flow-sample { display: block; inline-size: 2rem; block-size: 2rem; border-radius: 50%; }
+/* Type choices wrap rather than shrinking five labels into tiny phone targets. */
+.cycle-page .record-type-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
+
+@media (min-width: 960px) {
+  .cycle-page { padding-block-start: 2rem; }
+  .cycle-home { gap: 2rem; }
+  .cycle-home-content { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 2rem; }
+  article.cycle-companion { padding: 2rem; gap: 1.75rem; }
+  article.month-overview { padding: 1.5rem 1rem 0.75rem; }
+}
+
+@media (max-width: 360px) {
+  .cycle-page { padding-inline: 0; }
+  article.month-overview { padding-inline: 0.25rem; }
+  article.cycle-companion { padding: 1.25rem; }
+}

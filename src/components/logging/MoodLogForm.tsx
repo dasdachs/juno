@@ -1,15 +1,19 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
 import { MoodPicker } from '../common/MoodPicker';
-import { BottomSheet } from '../common/BottomSheet';
-import { useRecords } from '../../hooks/useRecords';
-import { logger } from '../../lib/logger';
+import { BottomSheet } from '../ui';
+import { LogFormActions } from './LogFormActions';
+import { NotesField } from './NotesField';
+import { useDraftGuard } from './useDraftGuard';
+import { useLogSubmit } from './useLogSubmit';
+import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { MoodType, MoodData } from '../../lib/types';
 import { startOfDay } from '../../lib/predictions';
 
 interface MoodLogFormProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Runs after a save or delete. Defaults to `onClose`. */
+  onComplete?: () => void;
   date: number;
   existingRecord?: {
     id: string;
@@ -17,110 +21,36 @@ interface MoodLogFormProps {
   };
 }
 
-export function MoodLogForm({
-  isOpen,
-  onClose,
-  date,
-  existingRecord,
-}: MoodLogFormProps) {
-  const { addRecord, updateRecord, deleteRecord } = useRecords();
-  const [moods, setMoods] = useState<MoodType[]>(
-    existingRecord?.data.moods ?? []
-  );
+export function MoodLogForm({ isOpen, onClose, onComplete, date, existingRecord }: MoodLogFormProps) {
+  const { formatLong } = useDateFormat();
+  const [moods, setMoods] = useState<MoodType[]>(existingRecord?.data.moods ?? []);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const canSave = moods.length > 0;
 
-  const dateLabel = format(new Date(date), 'MMMM d, yyyy');
-  const normalizedDate = startOfDay(date);
-
-  const handleSave = async () => {
-    if (moods.length === 0) return;
-
-    setIsSubmitting(true);
-    try {
-      const data: MoodData = {
-        date: normalizedDate,
-        moods,
-        notes: notes.trim() || undefined,
-      };
-
-      if (existingRecord) {
-        await updateRecord(existingRecord.id, { data });
-      } else {
-        await addRecord({
-          type: 'mood',
-          data,
-          tags: [],
-        });
-      }
-
-      onClose();
-    } catch (error) {
-      logger.error('Failed to save mood log:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!existingRecord) return;
-
-    setIsSubmitting(true);
-    try {
-      await deleteRecord(existingRecord.id);
-      onClose();
-    } catch (error) {
-      logger.error('Failed to delete mood log:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const { isSubmitting, handleSave, handleDelete } = useLogSubmit({
+    type: 'mood',
+    existingId: existingRecord?.id,
+    canSave,
+    getData: (): MoodData => ({ date: startOfDay(date), moods, notes: notes.trim() || undefined }),
+    savedToast: existingRecord ? 'Mood updated' : 'Mood saved',
+    logName: 'mood log',
+    onClose: onComplete ?? onClose,
+  });
+  const guard = useDraftGuard([moods, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title="Log Mood">
-      <div className="space-y-4">
-        <p className="text-sm text-gray-500 dark:text-gray-400">{dateLabel}</p>
-
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Mood' : 'Log Mood'}>
+      <div className="stack">
+        <p className="supporting">{formatLong(date)}</p>
         <MoodPicker value={moods} onChange={setMoods} />
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Notes (optional)</label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="mt-1 w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-colors duration-200"
-            rows={3}
-            placeholder="Any additional notes..."
-          />
-        </div>
-
-        <div className={`flex gap-2 sm:gap-3 pt-4 ${existingRecord ? 'flex-col sm:flex-row' : 'flex-col sm:flex-row'}`}>
-          {existingRecord && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={isSubmitting}
-              className="w-full sm:auto px-4 py-2 text-red-600 bg-red-50 dark:bg-red-900/20 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 disabled:opacity-50 text-sm transition-colors duration-200"
-            >
-              Delete
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-sm transition-colors duration-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={moods.length === 0 || isSubmitting}
-            className="flex-1 px-4 py-2 text-white bg-sky-500 rounded-lg hover:bg-sky-600 disabled:opacity-50 text-sm transition-colors duration-200"
-          >
-            {isSubmitting ? 'Saving...' : 'Save'}
-          </button>
-        </div>
+        <NotesField value={notes} onChange={setNotes} />
+        <LogFormActions
+          onSave={handleSave}
+          guard={guard}
+          onDelete={handleDelete}
+          canSave={canSave}
+          isSubmitting={isSubmitting}
+        />
       </div>
     </BottomSheet>
   );

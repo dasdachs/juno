@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
+import { liveQuery } from 'dexie';
+import { differenceInCalendarDays } from 'date-fns';
 import { db } from '../lib/db';
 import {
-  generateId,
   encryptCycleData,
   decryptCycleData,
   isUnlocked,
+  toCycleTombstone,
 } from '../lib/crypto';
 import type { CycleData } from '../lib/types';
 import { startOfDay } from '../lib/predictions';
+import { insertIndependentCycle } from '../lib/periodHistory';
 
 interface UseCyclesReturn {
   cycles: CycleData[];
@@ -38,11 +41,28 @@ export function useCycles(): UseCyclesReturn {
       setIsLoading(true);
       setError(null);
 
-      const encryptedCycles = await db.cycles.orderBy('startDate').toArray();
-      const decryptedCycles = encryptedCycles.map((encrypted) =>
-        decryptCycleData(encrypted)
-      );
+      // Start dates exist only inside the ciphertext; order after decryption.
+      const encryptedCycles = await db.cycles.toArray();
+      const decryptedCycles = encryptedCycles
+        .map((encrypted) => {
+          try {
+            return decryptCycleData(encrypted);
+          } catch {
+            // Skip cycles that can't be decrypted
+            return null;
+          }
+        })
+        .filter((cycle): cycle is CycleData => cycle !== null && !cycle.deletedAt)
+        .sort((a, b) => a.startDate - b.startDate);
 
+      // Backdating can place a logged cycle before an independently numbered
+      // one. Keep display numbers increasing without overwriting imported data.
+      if (decryptedCycles.some(cycle => cycle.derived?.start)) {
+        for (let i = 1; i < decryptedCycles.length; i++) {
+          const cycle = decryptedCycles[i];
+          cycle.cycleNumber = Math.max(cycle.cycleNumber, decryptedCycles[i - 1].cycleNumber + 1);
+        }
+      }
       setCycles(decryptedCycles);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to load cycles'));
@@ -52,7 +72,9 @@ export function useCycles(): UseCyclesReturn {
   }, []);
 
   useEffect(() => {
-    loadCycles();
+    // A period saved in another hook instance must update cycle predictions too.
+    const subscription = liveQuery(loadCycles).subscribe();
+    return () => subscription.unsubscribe();
   }, [loadCycles]);
 
   const currentCycle = cycles.length > 0 ? cycles[cycles.length - 1] : null;
@@ -63,38 +85,11 @@ export function useCycles(): UseCyclesReturn {
         throw new Error('Vault is locked');
       }
 
-      const normalizedDate = startOfDay(date);
-
-      // If there's a previous cycle, close it
-      if (currentCycle && !currentCycle.endDate) {
-        const previousCycleLength = Math.floor(
-          (normalizedDate - currentCycle.startDate) / (24 * 60 * 60 * 1000)
-        );
-
-        const updatedPreviousCycle: CycleData = {
-          ...currentCycle,
-          endDate: normalizedDate,
-          cycleLength: previousCycleLength,
-        };
-
-        const encryptedPrevious = encryptCycleData(updatedPreviousCycle);
-        await db.cycles.put(encryptedPrevious);
-      }
-
-      // Create new cycle
-      const newCycle: CycleData = {
-        id: generateId(),
-        cycleNumber: cycles.length + 1,
-        startDate: normalizedDate,
-      };
-
-      const encrypted = encryptCycleData(newCycle);
-      await db.cycles.put(encrypted);
-
+      const newCycle = await db.transaction('rw', db.records, db.cycles, () => insertIndependentCycle(date));
       await loadCycles();
       return newCycle;
     },
-    [currentCycle, cycles.length, loadCycles]
+    [loadCycles]
   );
 
   const endPeriod = useCallback(
@@ -108,9 +103,7 @@ export function useCycles(): UseCyclesReturn {
       }
 
       const normalizedDate = startOfDay(date);
-      const periodLength = Math.floor(
-        (normalizedDate - currentCycle.startDate) / (24 * 60 * 60 * 1000)
-      ) + 1;
+      const periodLength = differenceInCalendarDays(normalizedDate, currentCycle.startDate) + 1;
 
       const updatedCycle: CycleData = {
         ...currentCycle,
@@ -154,7 +147,9 @@ export function useCycles(): UseCyclesReturn {
         throw new Error('Vault is locked');
       }
 
-      await db.cycles.delete(id);
+      // Keep a content-free tombstone so a later backup merge or sync cannot
+      // bring the deleted cycle back.
+      await db.cycles.put(encryptCycleData(toCycleTombstone(id, Date.now())));
       await loadCycles();
     },
     [loadCycles]

@@ -110,22 +110,4 @@ describe('ErrorBoundary', () => {
       writable: true,
     });
   });
-
-  it('should display error icon', () => {
-    render(<TestWrapper shouldThrow={true} />);
-
-    // The SVG warning icon should be present
-    const icon = document.querySelector('svg');
-    expect(icon).toBeInTheDocument();
-  });
-
-  it('should have correct button styles', () => {
-    render(<TestWrapper shouldThrow={true} />);
-
-    const tryAgainButton = screen.getByRole('button', { name: 'Try Again' });
-    const reloadButton = screen.getByRole('button', { name: 'Reload App' });
-
-    expect(tryAgainButton).toHaveClass('bg-gray-100');
-    expect(reloadButton).toHaveClass('bg-rose-500');
-  });
 });
