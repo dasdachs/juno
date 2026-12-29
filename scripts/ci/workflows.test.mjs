@@ -26,13 +26,14 @@ test('publishers are staged and cannot be reached via ordinary PR or preview eve
   const forgejo = workflow('forgejo', 'release');
   const preview = workflow('forgejo', 'preview');
   for (const release of [github, forgejo]) {
-    assert.deepEqual(release.on.push.branches, ['main']);
     assert.ok(release.on.workflow_dispatch);
     assert.equal(release.on.pull_request, undefined);
     assert.match(release.jobs.verify.if, /ENABLED == 'true'/);
     assert.equal(release.jobs.release.needs, 'verify');
     assert.equal(release.concurrency['cancel-in-progress'], false);
   }
+  assert.deepEqual(github.on.push.branches, ['main', 'develop']);
+  assert.deepEqual(forgejo.on.push.branches, ['main']);
   assert.match(deploy.jobs.deploy.if, /JUNO_RELEASES_ENABLED != 'true'/);
   const releaseStep = github.jobs.release.steps.find(({ id }) => id === 'release');
   assert.ok(releaseStep.env.GITHUB_TOKEN);

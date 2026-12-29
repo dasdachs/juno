@@ -1,11 +1,14 @@
 export const isStableVersion = (value) => typeof value === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?![\s\S])/.test(value);
+/** What the pipeline may publish: `X.Y.Z`, or `X.Y.Z-beta.N` while in beta. */
+export const isReleaseVersion = (value) => isStableVersion(value)
+  || (typeof value === 'string' && /-beta\.[1-9]\d*(?![\s\S])/.test(value) && isStableVersion(value.replace(/-beta\.\d+$/, '')));
 export const isFullSha = (value) => typeof value === 'string' && /^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\s\S])/.test(value);
 
 /** @param {Record<string, string | undefined>} env */
 export function resolveBuildLabel(env) {
   switch (env.JUNO_BUILD_KIND) {
     case 'release': {
-      if (!isStableVersion(env.JUNO_VERSION)) throw new Error('JUNO_VERSION must be a stable SemVer version');
+      if (!isReleaseVersion(env.JUNO_VERSION)) throw new Error('JUNO_VERSION must be X.Y.Z or X.Y.Z-beta.N');
       return `Version ${env.JUNO_VERSION}`;
     }
     case 'preview':

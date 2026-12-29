@@ -4,14 +4,23 @@ This guide covers deploying Juno with full PWA functionality, including both fre
 
 ## Activate GitHub releases (maintainer only)
 
-The new release job is **off by default**. The existing deploy still runs for `main` in the production repository while `JUNO_RELEASES_ENABLED` is unset. Do not set the switch until you have verified the actual production branch and Cloudflare Pages project `juno` (including that `main` is its production branch), disabled any separate Cloudflare Git publisher, and confirmed all existing releases/tags. Never run two publishers. Do not create `main` or invent a historic tag to make setup pass.
+The release job is **off** until the repository variable `JUNO_RELEASES_ENABLED` is `true`. `develop` publishes betas (`vX.Y.Z-beta.N`) and `main` publishes stable versions (`vX.Y.Z`). semantic-release needs both branches to exist.
 
-1. Configure squash merges to use the pull request title as the squash commit title (without a default generated PR-number suffix, if configurable). Make **Verify changes / verify** a required check where the GitHub plan supports it. Require Conventional Commits (`fix:` or `perf:` → patch, `feat:` → minor, `!` or `BREAKING CHANGE:` → major). `docs:`, `test:`, and `chore:` normally do not release. Do not manually edit manifest version fields. Protect `main` and make `v*` tags writable only by the authorized release actor. Verify GitHub Actions can create tags, write semantic-release Git notes, and create GitHub Releases under your settings.
-2. Confirm the last production release's true Git tag (`vX.Y.Z`), if any. If a real release tag exists, set `JUNO_RELEASE_BASE_SHA` to its full SHA so the version analyzer and commit checks see the same unreleased history. Do not choose a later policy baseline to skip unreleased commits. If existing unreleased commits fail the policy, resolve that as part of cutover before enabling the writer. If there are no prior release tags, use the full verified production commit immediately before the policy starts; the first eligible release is `v1.0.0`. Do not enable until the verified baseline is present on `main`.
-3. Configure the GitHub `production` environment for `main` only and use existing production Cloudflare credentials (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Keep feature-agent writes and tokens in the separate preview repo. Verify environment/branch protection or use trusted production maintainers only if your plan lacks those controls. Set the **repository variable** `JUNO_RELEASES_ENABLED=true` as the final cutover step. This skips the legacy deploy job. Verify a synthetic release first in a disposable repository/account and review the production-specific conditions before the first real `main` release.
-4. The release workflow checks the current `main`, builds `dist` with the computed version, and confirms its app bundle contains that version before tagging. On a release, the same run deploys that artifact; a docs-only/no-release run does not deploy. Read **Settings → About** on the deployed build to confirm it matches the tag.
+First beta, in this order. The older `deploy.yml` publishes any push to `main` while the variable is unset, so the variable comes before the branch.
 
-**Retry after a tag was created:** Keep publishing enabled. If GitHub Release creation failed, recover its notes from the release run and create the missing web Release **for the existing tag** without changing the tag. Dispatch **Release Juno** from `main` with the latest authorized tag and full SHA. It rebuilds that version, verifies it targets the latest release on `main`, and deploys without creating a tag. Do not use this path for older releases or a rollback.
+1. In Cloudflare Pages, check that project `juno` exists, that its production branch is `main`, and that it has no Git publisher of its own.
+2. In GitHub, create the `production` environment, allow it for `main` and `develop`, and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Allow squash merges only, with the pull request title as the commit title. Protect `main` and `develop`, and require **Verify changes / verify**.
+4. Set the variable `JUNO_RELEASE_BASE_SHA` to the full SHA of the current `develop` head. Commits after it must follow Conventional Commits.
+5. Set the variable `JUNO_RELEASES_ENABLED` to `true`.
+6. Create `main` from that same `develop` commit. Its run finds nothing to release.
+7. Squash-merge a `feat:` or `fix:` pull request into `develop`. This publishes `v1.0.0-beta.1`. Check Settings > About on the live site.
+
+**Going stable:** fast-forward `main` to `develop` and push it (`git push origin develop:main`). Do not squash or merge: the tags must stay on the history of both branches. After that, betas deploy to the Pages address of the `develop` branch and no longer to the live site.
+
+A release builds with the computed version and checks that the bundle shows it before tagging. A push with nothing to release does not deploy.
+
+**Retry after a tag was created:** Dispatch **Release Juno** from the branch the tag belongs to, with its latest tag and full SHA. It rebuilds and deploys that version without a new tag. If only the GitHub Release is missing, create it by hand for the existing tag. This is not a rollback path for older versions.
 
 ## Prerequisites
 

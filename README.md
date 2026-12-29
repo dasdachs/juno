@@ -43,9 +43,23 @@ Juno looks for a new version when it opens, when it returns to the foreground, a
 
 Design: [docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md](docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md)
 
+## Locking and unlocking
+
+Juno locks after 30 minutes without input, or 5 minutes in the background. Both can be changed under Settings > Security. Closing or reloading Juno always locks it, because the key is only ever held in memory.
+
+**Unlock with fingerprint or face** (Settings > Security, off by default) avoids retyping the password. The device keeps a passkey that yields a secret once it has checked the user, and that secret opens the vault. Nothing is sent anywhere.
+
+- Whoever can unlock the device, including with its PIN, can then open Juno.
+- The password keeps working and is still needed on other devices. Changing it turns this off; turn it on again afterwards.
+- It needs a passkey store that supports the WebAuthn PRF extension. Where that is missing, Juno says so and the password remains.
+
 ## Releases
 
-[semantic-release](https://semantic-release.org) picks the version from commit messages on `main`, tags it `vX.Y.Z` and writes the GitHub release notes. The version appears under Settings > About.
+[semantic-release](https://semantic-release.org) picks the version from commit messages, tags it and writes the GitHub release notes. The version appears under Settings > About.
+
+- `develop` publishes betas: `1.0.0-beta.1`, `1.0.0-beta.2` and so on.
+- `main` publishes stable versions. To promote a beta, fast-forward `main` to `develop`.
+- Betas go to the live site until the first stable version. From then on they go to the `develop` address on Cloudflare Pages. Data belongs to a site's address, so it does not move between the two.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
 
@@ -58,8 +72,12 @@ For detailed deployment instructions including free cloud hosting and self-hoste
 **Quick start:**
 - **Free Cloud**: `npx vercel` (requires Vercel account)
 - **Self-hosted**: See DEPLOYMENT.md for Nginx, Docker, and Apache configurations
-- **Automated Deployment**: Pushes to `main` branch are automatically deployed to Cloudflare Pages via GitHub Actions.
+- **Automated Deployment**: Each release is deployed to Cloudflare Pages by GitHub Actions.
 
 **Requirements:**
 - HTTPS is mandatory for PWA functionality
 - Service worker must not be cached by CDN/server
+
+## Licence
+
+[MIT](LICENSE)
