@@ -1,6 +1,7 @@
 {
   "name": "juno",
   "private": true,
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -10,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:ci": "node --test scripts/ci/*.test.mjs",
+    "test:ci": "node --test --test-isolation=none scripts/ci/*.test.mjs",
     "check:commits": "node scripts/ci/commit-policy.mjs range",
     "check:title": "node scripts/ci/commit-policy.mjs title",
     "check:manifest": "node scripts/ci/commit-policy.mjs manifest",
@@ -61,8 +62,8 @@
     "vite": "^6.0.5",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.0.16",
-    "wrangler": "4.169.1",
-    "yaml": "2.8.2",
+    "wrangler": "4.177.0",
+    "yaml": "2.9.1",
     "yauzl": "3.4.0"
   }
 }
