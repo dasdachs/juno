@@ -31,6 +31,7 @@ Juno is a privacy-focused period tracking PWA. All user data is encrypted client
 - All records, cycles, and profile data encrypted before storage
 - Stored rows are `{id, nonce, ciphertext, version}` only: entry type, dates and timestamps live inside the ciphertext and must never be copied into plaintext columns or indexes (filter/sort after decryption)
 - Format v3: per-item key = keyed BLAKE2b over context + full ID; plaintext padded to 256-byte blocks; v2 rows are re-encrypted on unlock
+- One damaged row must never block writes or erase data: read tables with `readRows`; period history keeps cycles whose logs are unreadable. Transactions that rebuild it include `keyStore`, for the stale-key check
 - Deletions leave content-free tombstones (records and cycles); backups and sync files are passphrase-sealed (`sealWithPassword`)
 - Changing the password rotates the vault key and re-encrypts every row; other tabs are told to lock via `src/vault/events.ts`
 - No remote resources: the avatar is an embedded `data:` image, and CSP `img-src` has no `https:`

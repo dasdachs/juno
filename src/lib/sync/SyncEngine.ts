@@ -149,8 +149,9 @@ export class SyncEngine {
     let profileUpdated = false;
 
     // One transaction: the merge applies completely or not at all.
-    await db.transaction('rw', db.records, db.cycles, db.userProfile, async () => {
+    await db.transaction('rw', db.records, db.cycles, db.userProfile, db.keyStore, async () => {
       const changedPeriods = new Set<string>();
+      const replacedDays: number[] = [];
       // Merge records (last-write-wins, local wins on tie)
       for (const incoming of payload.records) {
         // A deleted record must never bring its content back with it
@@ -162,6 +163,9 @@ export class SyncEngine {
         await db.records.put(encryptRecord(remoteRecord));
         if (existingRecord) recordsUpdated++;
         else recordsAdded++;
+        if (existingRecord?.type === 'period' && !existingRecord.deletedAt) {
+          replacedDays.push(existingRecord.data.date);
+        }
         // A tombstone no longer carries the type of the original record.
         if (existingRecord?.type === 'period' || remoteRecord.type === 'period') {
           changedPeriods.add(remoteRecord.id);
@@ -195,7 +199,7 @@ export class SyncEngine {
       }
 
       if (changedPeriods.size || cyclesAdded || cyclesUpdated) {
-        await reconcilePeriodHistory(changedPeriods);
+        await reconcilePeriodHistory(changedPeriods, replacedDays);
       }
 
       // Merge profile

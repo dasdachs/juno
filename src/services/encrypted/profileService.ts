@@ -17,7 +17,7 @@ export const profileService: ProfileService = {
       await db.userProfile.put(encrypted);
     } else {
       // A stored profile marks setup complete, so commit it with the chosen cycle.
-      await db.transaction('rw', db.userProfile, db.records, db.cycles, async () => {
+      await db.transaction('rw', db.userProfile, db.records, db.cycles, db.keyStore, async () => {
         await db.userProfile.put(encrypted);
         await insertIndependentCycle(lastPeriodStart);
       });

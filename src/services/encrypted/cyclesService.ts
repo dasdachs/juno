@@ -3,6 +3,7 @@ import { db, decryptCycleData, encryptCycleData, toCycleTombstone } from '../../
 import { PeriodStartConflict } from '../../lib/errors';
 import { reconcilePeriodHistory } from '../../lib/periodHistory';
 import { isSuppliedStart, startOfDay } from '../../lib/predictions';
+import { readRows } from '../../lib/readRows';
 import type { CycleData } from '../../lib/types';
 import type { CyclesService } from '../types';
 import { observeRows, readable } from './observe';
@@ -32,7 +33,7 @@ function withEnd(cycle: CycleData, endDate?: number): CycleData {
 }
 
 async function findWithNeighbours(id: string) {
-  const cycles = (await db.cycles.toArray()).map(decryptCycleData)
+  const cycles = readRows(await db.cycles.toArray(), decryptCycleData).items
     .filter(cycle => !cycle.deletedAt && isSuppliedStart(cycle))
     .sort((a, b) => a.startDate - b.startDate);
   const cycle = cycles.find(candidate => candidate.id === id);
@@ -51,7 +52,7 @@ async function movePeriodStart(id: string, date: number): Promise<void> {
   if (startDate > startOfDay(Date.now())) {
     throw new PeriodStartConflict("A period can't start in the future.");
   }
-  await db.transaction('rw', db.records, db.cycles, async () => {
+  await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     const { cycle, previous, next, joined } = await findWithNeighbours(id);
     const limit = cycle.derived?.end ? next?.startDate : cycle.endDate ?? next?.startDate;
     if ((previous && startDate <= startOfDay(previous.startDate)) || (limit != null && startDate >= startOfDay(limit))) {
@@ -76,7 +77,7 @@ async function movePeriodStart(id: string, date: number): Promise<void> {
 
 /** Delete a supplied start; the cycle before it runs on to the next one. */
 async function deletePeriodStart(id: string): Promise<void> {
-  await db.transaction('rw', db.records, db.cycles, async () => {
+  await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     const { previous, next, joined } = await findWithNeighbours(id);
     await db.cycles.put(encryptCycleData(toCycleTombstone(id, Date.now())));
     if (previous && joined) await db.cycles.put(encryptCycleData(withEnd(previous, next?.startDate)));

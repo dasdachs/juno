@@ -18,7 +18,7 @@ async function addRecords(inputs: NewRecord[]): Promise<HealthRecord[]> {
   const now = Date.now();
   const records = inputs.map(input => ({ id: generateId(), createdAt: now, updatedAt: now, ...input }));
   const periods = records.filter(record => record.type === 'period');
-  await db.transaction('rw', db.records, db.cycles, async () => {
+  await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     await db.records.bulkAdd(records.map(encryptRecord));
     if (periods.length) await reconcilePeriodHistory(new Set(periods.map(record => record.id)));
   });
@@ -27,7 +27,7 @@ async function addRecords(inputs: NewRecord[]): Promise<HealthRecord[]> {
 
 async function changeRecord(id: string, change: (record: HealthRecord) => HealthRecord) {
   if (!isUnlocked()) throw new Error('Vault is locked');
-  await db.transaction('rw', db.records, db.cycles, async () => {
+  await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     const row = await db.records.get(id);
     const previous = row && decryptRecord(row);
     if (!previous || previous.deletedAt) throw new Error('Record not found');
@@ -36,7 +36,8 @@ async function changeRecord(id: string, change: (record: HealthRecord) => Health
     if (previous.type === 'period' || updated.type === 'period') {
       const moved = updated.type === 'period' &&
         (previous.type !== 'period' || !isSameDay(previous.data.date, updated.data.date));
-      await reconcilePeriodHistory(moved ? new Set([id]) : undefined);
+      const left = previous.type === 'period' && (moved || updated.type !== 'period');
+      await reconcilePeriodHistory(moved ? new Set([id]) : undefined, left ? [previous.data.date] : []);
     }
   });
 }

@@ -136,6 +136,46 @@ describe('records, cycles and profile services', () => {
     expect(reopened).not.toHaveProperty('cycleLength');
   });
 
+  // What a damaged record held is unknown, so nothing calculated may be lost to it.
+  it('keeps calculated cycles when one of their records is damaged, and still follows edits', async () => {
+    const saved = await records.add([
+      period(0), period(28), period(29), period(30), ...Array.from({ length: 10 }, (_, i) => period(56 + i)),
+    ]);
+    const before = await history();
+    const damage = (index: number) => db.records.put({ ...garbage, id: saved[index].id });
+    // The only day of a cycle, the last day of one, and one deep inside a long one
+    for (const index of [0, 3, 12]) await damage(index);
+    await db.cycles.put(garbage);
+
+    const [added] = await records.add([period(84)]);
+    expect(await history()).toMatchObject([
+      before[0], before[1], { ...before[2], endDate: day(84), cycleLength: 28 }, { startDate: day(84) },
+    ]);
+    // A removed or moved day is known to be gone, whatever else is unreadable
+    await records.remove(added.id);
+    expect(await history()).toEqual(before);
+    await records.update(saved[1].id, { data: period(31).data });
+    expect((await history())[1]).toMatchObject({ startDate: day(29), periodEndDate: day(31) });
+    // The day of a damaged entry can be logged again
+    await records.add([period(0)]);
+    expect((await history())[0]).toMatchObject({ id: before[0].id, startDate: day(0) });
+  });
+
+  it('refuses period changes once another tab has replaced the key', async () => {
+    const [saved] = await records.add([period(0)]);
+    const key = (await db.keyStore.get('primary'))!;
+    const before = await rows();
+    try {
+      await db.keyStore.put({ ...key, encryptedVaultKey: 'replaced' });
+      await expect(records.update(saved.id, { data: period(3).data })).rejects.toThrow('Vault is locked');
+      expect(vault.isUnlocked()).toBe(false);
+      expect(await rows()).toEqual(before);
+    } finally {
+      await db.keyStore.put(key);
+      await vault.unlock('history vault password');
+    }
+  });
+
   it('saves a profile with its first period start atomically', async () => {
     const fail = () => { throw new Error('cycle write failed'); };
     db.cycles.hook('creating', fail);
@@ -175,12 +215,9 @@ describe('records, cycles and profile services', () => {
     vi.useRealTimers();
     off();
 
-    // A damaged record currently blocks cycle writes, so set it aside first
-    await db.records.delete(garbage.id);
+    await db.cycles.put(garbage);
     await supply(28);
     await supply(0);
-    await db.records.put(garbage);
-    await db.cycles.put(garbage);
     expect((await history()).map((cycle) => cycle.startDate)).toEqual([day(0), day(28)]);
 
     vault.lock();
