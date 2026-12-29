@@ -31,7 +31,7 @@ test('publishers are staged and cannot be reached via ordinary PR or preview eve
     assert.equal(release.jobs.release.needs, 'verify');
     assert.equal(release.concurrency['cancel-in-progress'], false);
   }
-  assert.deepEqual(github.on.push.branches, ['main', 'develop']);
+  assert.deepEqual(github.on.push.branches, ['main']);
   assert.deepEqual(forgejo.on.push.branches, ['main']);
   // One publisher: nothing else in .github may hold the Cloudflare token
   const others = readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((name) => name !== 'release.yml');

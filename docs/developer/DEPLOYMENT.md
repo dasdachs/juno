@@ -4,7 +4,7 @@ This guide covers deploying Juno with full PWA functionality, including both fre
 
 ## Activate GitHub releases (maintainer only)
 
-The release job is **off** until the repository variable `JUNO_RELEASES_ENABLED` is `true`. `develop` publishes betas (`vX.Y.Z-beta.N`) and `main` publishes stable versions (`vX.Y.Z`). semantic-release needs both branches to exist.
+The release job is **off** until the repository variable `JUNO_RELEASES_ENABLED` is `true`. Only `main` publishes: betas (`vX.Y.Z-beta.N`) while `betaFromMain` in `release.config.mjs` is `true`, stable versions (`vX.Y.Z`) after that. During the beta, keep the `develop` branch on GitHub: semantic-release needs a second branch, although `develop` never publishes.
 
 Juno is hosted as the Cloudflare **Worker** `juno`, which only serves static files (`wrangler.jsonc`). GitHub Actions publishes it. Cloudflare's own GitHub connection (Workers Builds) must stay disconnected: it would publish every push to `main`, untested and without a version.
 
@@ -13,17 +13,17 @@ First beta, in this order:
 1. In Cloudflare, open Worker `juno` > Settings > Builds and disconnect the Git repository. The Worker itself stays.
 2. Decide on the address testers will use, and add a custom domain to the Worker now if you want one. Data and passkeys belong to an address and do not move to a new one.
 3. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to this account.
-4. In GitHub, create the `production` environment, allow it for `main` and `develop`, and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-5. Allow squash merges only, with the pull request title as the commit title. Protect `main` and `develop`, and require **Verify changes / verify**.
-6. Set the variable `JUNO_RELEASE_BASE_SHA` to the full SHA of the current `develop` head. Commits after it must follow Conventional Commits. `main` must exist and may point to the same commit.
+4. In GitHub, create the `production` environment, allow it for `main` only, and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+5. Allow squash merges only, with the pull request title as the commit title. Protect `main`, and require **Verify changes / verify**.
+6. Set the variable `JUNO_RELEASE_BASE_SHA` to the full SHA of the current `main` head. Commits after it must follow Conventional Commits.
 7. Set the variable `JUNO_RELEASES_ENABLED` to `true`.
-8. Squash-merge a `feat:` or `fix:` pull request into `develop`. This publishes `v1.0.0-beta.1`. Check Settings > About on the live site.
+8. Squash-merge a `feat:` or `fix:` pull request into `main`. This publishes `v1.0.0-beta.1`. Check Settings > About on the live site.
 
-**Going stable:** fast-forward `main` to `develop` and push it (`git push origin develop:main`). Do not squash or merge: the tags must stay on the history of both branches. After that, betas deploy to the Worker's `develop` preview address and no longer to the live site.
+**Going stable:** set `betaFromMain` to `false` in a pull request and squash-merge it. That publishes `v1.0.0` to the same address, so testers keep their data.
 
 A release builds with the computed version and checks that the bundle shows it before tagging. A push with nothing to release does not deploy.
 
-**Retry after a tag was created:** Dispatch **Release Juno** from the branch the tag belongs to, with its latest tag and full SHA. It rebuilds and deploys that version without a new tag. If only the GitHub Release is missing, create it by hand for the existing tag. This is not a rollback path for older versions.
+**Retry after a tag was created:** Dispatch **Release Juno** from `main`, with the latest tag and full SHA. It rebuilds and deploys that version without a new tag. If only the GitHub Release is missing, create it by hand for the existing tag. This is not a rollback path for older versions.
 
 ## Prerequisites
 

@@ -2,11 +2,11 @@ name: Release Juno
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
-        description: Latest release tag to redeploy of the chosen branch (vX.Y.Z or vX.Y.Z-beta.N)
+        description: Latest release tag to redeploy (vX.Y.Z or vX.Y.Z-beta.N)
         type: string
         required: true
       sha:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   verify:
-    if: vars.JUNO_RELEASES_ENABLED == 'true' && github.repository == 'dasdachs/juno' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    if: vars.JUNO_RELEASES_ENABLED == 'true' && github.repository == 'dasdachs/juno' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/checks.yml
 
   release:
@@ -67,11 +67,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
-          DEPLOY_BRANCH: ${{ steps.release.outputs.deploy_branch }}
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          if [ "$DEPLOY_BRANCH" = 'main' ]; then
-            npm exec --no -- wrangler deploy --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"
-          else
-            npm exec --no -- wrangler versions upload --preview-alias="$DEPLOY_BRANCH" --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"
-          fi
+        run: npm exec --no -- wrangler deploy --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"

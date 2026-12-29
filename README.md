@@ -57,9 +57,8 @@ Juno locks after 30 minutes without input, or 5 minutes in the background. Both 
 
 [semantic-release](https://semantic-release.org) picks the version from commit messages, tags it and writes the GitHub release notes. The version appears under Settings > About.
 
-- `develop` publishes betas: `1.0.0-beta.1`, `1.0.0-beta.2` and so on.
-- `main` publishes stable versions. To promote a beta, fast-forward `main` to `develop`.
-- Betas go to the live site until the first stable version. From then on they go to a separate `develop` preview address. Data belongs to a site's address, so it does not move between the two.
+- `main` is the only release branch and deploys to the live site, `junoapp.dev`.
+- For now it publishes betas: `1.0.0-beta.1`, `1.0.0-beta.2` and so on. Setting `betaFromMain` to `false` in `release.config.mjs` makes the next release the stable `1.0.0`.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
 
