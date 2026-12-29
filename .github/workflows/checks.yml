@@ -35,7 +35,10 @@ jobs:
       - run: npm run test:ci
       - run: npm run build
 
+  # Not on pull requests: lefthook runs these before each push. A release runs them
+  # here after the merge, before anything is published.
   browser:
+    if: github.event_name != 'pull_request'
     name: browser ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -67,6 +70,7 @@ jobs:
         env:
           CODE: ${{ needs.code.result }}
           BROWSER: ${{ needs.browser.result }}
+          BROWSER_EXPECTED: ${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}
         run: |
-          echo "code: $CODE, browser: $BROWSER"
-          [ "$CODE" = success ] && [ "$BROWSER" = success ]
+          echo "code: $CODE, browser: $BROWSER (expected $BROWSER_EXPECTED)"
+          [ "$CODE" = success ] && [ "$BROWSER" = "$BROWSER_EXPECTED" ]

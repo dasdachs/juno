@@ -1,0 +1,11 @@
+# Runs before every push. Pull requests skip the browser tests on GitHub, so this
+# is where they run before a merge. After a merge, the release runs them again.
+pre-push:
+  parallel: true
+  commands:
+    lint:
+      run: npm run lint
+    unit:
+      run: npm run test:run
+    browser:
+      run: npm run test:e2e -- --workers=4

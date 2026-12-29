@@ -25,6 +25,9 @@ test('one required check covers every GitHub job, and a title edit repeats only 
   assert.deepEqual(verify.needs, Object.keys(jobs));
   assert.equal(verify.if, 'always()');
   for (const name of verify.needs) assert.ok(Object.values(verify.steps[0].env).includes(`\${{ needs.${name}.result }}`));
+  // Only pull requests may skip the browser tests; a release never does
+  assert.equal(jobs.browser.if, "github.event_name != 'pull_request'");
+  assert.equal(verify.steps[0].env.BROWSER_EXPECTED, "${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}");
   assert.equal(checks.on.pull_request.types.includes('edited'), false);
   assert.ok(title.on.pull_request.types.includes('edited'));
   assert.equal(title.on.pull_request_target, undefined);
