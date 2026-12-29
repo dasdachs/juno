@@ -14,7 +14,7 @@ First beta, in this order:
 2. Decide on the address testers will use, and add a custom domain to the Worker now if you want one. Data and passkeys belong to an address and do not move to a new one.
 3. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to this account.
 4. In GitHub, create the `production` environment, allow it for `main` only, and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-5. Allow squash merges only, with the pull request title as the commit title. Protect `main`, and require **Verify changes / verify**.
+5. Allow squash merges only, with the pull request title as the commit title. Protect `main`, and require the checks `verify` and `title`.
 6. Set the variable `JUNO_RELEASE_BASE_SHA` to the full SHA of the current `main` head. Commits after it must follow Conventional Commits.
 7. Set the variable `JUNO_RELEASES_ENABLED` to `true`.
 8. Squash-merge a `feat:` or `fix:` pull request into `main`. This publishes `v1.0.0-beta.1`. Check Settings > About on the live site.

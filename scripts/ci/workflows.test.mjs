@@ -14,10 +14,25 @@ test('GitHub and Forgejo verification can run on PRs without a publisher secret'
   assert.equal(github.on.pull_request_target, undefined);
   assert.deepEqual(github.permissions, { contents: 'read' });
   assert.ok(forgejo.on.pull_request);
-  assert.deepEqual(stepSecrets(github.jobs.verify.steps), []);
   assert.deepEqual(stepSecrets(forgejo.jobs.verify.steps), []);
-  assert.equal(github.jobs.verify.steps[0].with['persist-credentials'], false);
   assert.equal(forgejo.jobs.verify.steps[0].with['persist-credentials'], false);
+});
+
+test('one required check covers every GitHub job, and a title edit repeats only the title check', () => {
+  const checks = workflow('github', 'checks');
+  const title = workflow('github', 'title');
+  const { verify, ...jobs } = checks.jobs;
+  assert.deepEqual(verify.needs, Object.keys(jobs));
+  assert.equal(verify.if, 'always()');
+  for (const name of verify.needs) assert.ok(Object.values(verify.steps[0].env).includes(`\${{ needs.${name}.result }}`));
+  assert.equal(checks.on.pull_request.types.includes('edited'), false);
+  assert.ok(title.on.pull_request.types.includes('edited'));
+  assert.equal(title.on.pull_request_target, undefined);
+  assert.deepEqual(title.permissions, { contents: 'read' });
+  for (const { steps } of [...Object.values(jobs), title.jobs.title]) {
+    assert.deepEqual(stepSecrets(steps), []);
+    assert.equal(steps[0].with['persist-credentials'], false);
+  }
 });
 
 test('publishers are staged and cannot be reached via ordinary PR or preview events', () => {
@@ -35,7 +50,7 @@ test('publishers are staged and cannot be reached via ordinary PR or preview eve
   assert.deepEqual(forgejo.on.push.branches, ['main']);
   // One publisher: nothing else in .github may hold the Cloudflare token
   const others = readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((name) => name !== 'release.yml');
-  assert.deepEqual(others, ['checks.yml']);
+  assert.deepEqual(others.sort(), ['checks.yml', 'title.yml']);
   const releaseStep = github.jobs.release.steps.find(({ id }) => id === 'release');
   assert.ok(releaseStep.env.GITHUB_TOKEN);
   assert.equal(releaseStep.env.GH_TOKEN, undefined);
