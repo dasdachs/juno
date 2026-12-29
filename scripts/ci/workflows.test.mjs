@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { releaseConfig } from '../../release.config.mjs';
@@ -22,18 +22,20 @@ test('GitHub and Forgejo verification can run on PRs without a publisher secret'
 
 test('publishers are staged and cannot be reached via ordinary PR or preview events', () => {
   const github = workflow('github', 'release');
-  const deploy = workflow('github', 'deploy');
   const forgejo = workflow('forgejo', 'release');
   const preview = workflow('forgejo', 'preview');
   for (const release of [github, forgejo]) {
-    assert.deepEqual(release.on.push.branches, ['main']);
     assert.ok(release.on.workflow_dispatch);
     assert.equal(release.on.pull_request, undefined);
     assert.match(release.jobs.verify.if, /ENABLED == 'true'/);
     assert.equal(release.jobs.release.needs, 'verify');
     assert.equal(release.concurrency['cancel-in-progress'], false);
   }
-  assert.match(deploy.jobs.deploy.if, /JUNO_RELEASES_ENABLED != 'true'/);
+  assert.deepEqual(github.on.push.branches, ['main']);
+  assert.deepEqual(forgejo.on.push.branches, ['main']);
+  // One publisher: nothing else in .github may hold the Cloudflare token
+  const others = readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((name) => name !== 'release.yml');
+  assert.deepEqual(others, ['checks.yml']);
   const releaseStep = github.jobs.release.steps.find(({ id }) => id === 'release');
   assert.ok(releaseStep.env.GITHUB_TOKEN);
   assert.equal(releaseStep.env.GH_TOKEN, undefined);

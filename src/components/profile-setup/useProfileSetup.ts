@@ -3,8 +3,9 @@ import { useDateFormat } from '../../contexts/DateFormatContext';
 import { useProfile } from '../../hooks/useProfile';
 import type { DateFormatStyle } from '../../lib/dateFormat';
 import { logger } from '../../lib/logger';
+import { useSetupSteps, type SetupStep } from './useSetupSteps';
 
-export type SetupStep = 'welcome' | 'birth-year' | 'cycle-length' | 'period-length' | 'week-start' | 'last-period';
+export type { SetupStep };
 
 export interface SetupData {
   birthYear?: number;
@@ -15,13 +16,11 @@ export interface SetupData {
   lastPeriodStart?: number;
 }
 
-const steps: SetupStep[] = ['welcome', 'birth-year', 'cycle-length', 'period-length', 'week-start', 'last-period'];
-
 /** Wizard state for first-run profile setup: current step, answers and submission. */
 export function useProfileSetup(onComplete: () => void) {
   const { createProfile } = useProfile();
   const { dateFormat, setDateFormat } = useDateFormat();
-  const [currentStep, setCurrentStep] = useState<SetupStep>('welcome');
+  const { currentStep, progress, goNext, goPrevious } = useSetupSteps();
   const [setupData, setSetupData] = useState<SetupData>({
     weekStartsOn: 1,
     averageCycleLength: 28,
@@ -30,22 +29,9 @@ export function useProfileSetup(onComplete: () => void) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
 
-  const currentStepIndex = steps.indexOf(currentStep);
-  const progress = ((currentStepIndex + 1) / steps.length) * 100;
-
-  const goNext = () => {
-    const nextIndex = currentStepIndex + 1;
-    if (nextIndex < steps.length) {
-      setCurrentStep(steps[nextIndex]);
-    }
-  };
-
   const goBack = () => {
     setError(undefined);
-    const prevIndex = currentStepIndex - 1;
-    if (prevIndex >= 0) {
-      setCurrentStep(steps[prevIndex]);
-    }
+    goPrevious();
   };
 
   const handleComplete = async (lastPeriodStart: number | undefined) => {

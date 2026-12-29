@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { changePassword } from '../../lib/crypto';
+import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 
 /** State and submit logic for the change-password form. */
 export function useChangePassword() {
+  const { vault } = useServices();
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -29,7 +30,7 @@ export function useChangePassword() {
 
     let success: boolean;
     try {
-      success = await changePassword(currentPassword, newPassword);
+      success = await vault.changePassword(currentPassword, newPassword);
     } catch {
       setPasswordError('Could not change the password. Nothing was changed; please try again.');
       return;

@@ -13,6 +13,8 @@ async function exportBackup(page: Page, testInfo: TestInfo) {
   const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').click()]);
   const file = testInfo.outputPath('backup.juno');
   await download.saveAs(file);
+  // Closing the sheet goes back in the history; a reload before that is cancelled.
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.junoDialog))).toBe(false);
   return file;
 }
 

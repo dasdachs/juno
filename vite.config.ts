@@ -29,13 +29,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       reportsDirectory: './coverage',
-      exclude: [
-        'node_modules/',
-        'src/test/',
-        '**/*.d.ts',
-        'src/main.tsx',
-        'src/vite-env.d.ts',
-      ],
+      // UI flows are proven by Playwright (e2e/); unit coverage is for the logic beneath
+      include: ['src/{vault,lib,services,contexts}/**/*.{ts,tsx}'],
+      exclude: ['**/*.d.ts', '**/*.{test,spec}.{ts,tsx}'],
       thresholds: {
         lines: 60,
         functions: 60,

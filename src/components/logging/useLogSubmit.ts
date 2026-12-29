@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useRecords } from '../../hooks/useRecords';
+import { useServices } from '../../services/ServicesContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
-import { PeriodDayConflict } from '../../lib/periodHistory';
+import { PeriodDayConflict } from '../../lib/errors';
 import type { RecordData, RecordType } from '../../lib/types';
 
 interface LogSubmitOptions {
@@ -25,7 +25,7 @@ interface LogSubmitOptions {
 /** Save/delete plumbing shared by every log form: busy flag, toasts, close. */
 export function useLogSubmit(options: LogSubmitOptions) {
   const { type, existingId, canSave, getData, save, savedToast, logName, noun = 'entry', onClose } = options;
-  const { addRecord, updateRecord, deleteRecord } = useRecords();
+  const { records } = useServices();
   const { showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,8 +49,8 @@ export function useLogSubmit(options: LogSubmitOptions) {
 
   const saveRecord = async () => {
     const data = getData!();
-    if (existingId) await updateRecord(existingId, { data });
-    else await addRecord({ type, data, tags: [] });
+    if (existingId) await records.update(existingId, { data });
+    else await records.add([{ type, data, tags: [] }]);
   };
 
   const handleSave = async () => {
@@ -60,7 +60,7 @@ export function useLogSubmit(options: LogSubmitOptions) {
 
   const handleDelete = async () => {
     if (!existingId) return;
-    await run('delete', () => deleteRecord(existingId), noun === 'note' ? 'Note deleted' : 'Entry deleted');
+    await run('delete', () => records.remove(existingId), noun === 'note' ? 'Note deleted' : 'Entry deleted');
   };
 
   return { isSubmitting, handleSave, handleDelete: existingId ? handleDelete : undefined };

@@ -1,4 +1,4 @@
-import { useAuth } from '../contexts/AuthContext';
+import { useVault } from '../contexts/VaultContext';
 import { AboutCard } from '../components/settings/AboutCard';
 import { DataSection } from '../components/settings/DataSection';
 import { PreferencesSection } from '../components/settings/PreferencesSection';
@@ -7,7 +7,7 @@ import { SecuritySection } from '../components/settings/SecuritySection';
 import { Button } from '../components/ui';
 
 export function SettingsPage() {
-  const { lock } = useAuth();
+  const { lock } = useVault();
 
   return (
     <div className="page-container settings-page">

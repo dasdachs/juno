@@ -6,22 +6,26 @@ import { DateFormatProvider } from "./contexts/DateFormatContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { UpdateNotification } from "./components/UpdateNotification";
 import { RootRouter } from "./pages/RootRouter";
+import { ServicesProvider } from "./services/ServicesContext";
+import type { Services } from "./services/types";
 
-export default function App() {
+export default function App({ services }: { services: Services }) {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <BrowserRouter>
-          <VaultProvider>
-            <ToastProvider>
-              <DateFormatProvider>
-                <RootRouter />
-                <UpdateNotification />
-              </DateFormatProvider>
-            </ToastProvider>
-          </VaultProvider>
-        </BrowserRouter>
-      </ThemeProvider>
+      <ServicesProvider value={services}>
+        <ThemeProvider>
+          <BrowserRouter>
+            <VaultProvider vault={services.vault} settings={services.settings}>
+              <ToastProvider>
+                <DateFormatProvider settings={services.settings}>
+                  <RootRouter />
+                  <UpdateNotification />
+                </DateFormatProvider>
+              </ToastProvider>
+            </VaultProvider>
+          </BrowserRouter>
+        </ThemeProvider>
+      </ServicesProvider>
     </ErrorBoundary>
   );
 }

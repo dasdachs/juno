@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { importData } from '../../lib/exportImport';
+import { useServices } from '../../services/ServicesContext';
 import { useBackupFile } from './useBackupFile';
 
 /** State and submit logic for restoring a passphrase-sealed backup. */
-export function useImportData(onClose: () => void, onSuccess: () => void) {
+export function useImportData(onSuccess: () => void) {
+  const { backup: backups } = useServices();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [strategy, setStrategy] = useState<'replace' | 'merge'>('merge');
@@ -20,7 +21,8 @@ export function useImportData(onClose: () => void, onSuccess: () => void) {
     setIsImporting(true);
 
     try {
-      const result = await importData(fileContent, password, strategy);
+      const payload = await backups.open(fileContent, password);
+      const result = await backups.restore(payload, strategy);
 
       // Success
       alert(
@@ -30,14 +32,14 @@ export function useImportData(onClose: () => void, onSuccess: () => void) {
         `Profile imported: ${result.profileImported ? 'Yes' : 'No'}`
       );
 
-      // Reset and close
       setFile(null);
       setFileContent(null);
       setManifest(null);
       setPassword('');
       setShowConfirm(false);
+      // Reloads the page. Closing the dialog as well would go back in the
+      // browser history, which can cancel the reload.
       onSuccess();
-      onClose();
     } catch (err) {
       // Back to the form: the error and the password to correct are both there
       setShowConfirm(false);

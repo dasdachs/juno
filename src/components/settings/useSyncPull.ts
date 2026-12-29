@@ -1,8 +1,9 @@
-import { FileSyncAdapter } from '../../lib/sync/adapters/FileSyncAdapter';
+import { useServices } from '../../services/ServicesContext';
 import type { SyncStatus } from './useSyncStatus';
 
 /** The pull (load a sync file) action. */
 export function useSyncPull({ setIsSyncing, setSyncMessage }: SyncStatus) {
+  const { sync } = useServices();
   const handlePull = async () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -17,8 +18,7 @@ export function useSyncPull({ setIsSyncing, setSyncMessage }: SyncStatus) {
 
       try {
         const content = await file.text();
-        const adapter = new FileSyncAdapter();
-        await adapter.importSyncFile(content);
+        await sync.checkFile(content);
 
         // For now, we'll just show a message
         // Full pull/merge functionality would be implemented here

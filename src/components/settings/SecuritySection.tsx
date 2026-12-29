@@ -1,5 +1,6 @@
 import { Card } from '../ui';
 import { AutoLockSetting } from './AutoLockSetting';
+import { BiometricSetting } from './BiometricSetting';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { SessionTimeoutSetting } from './SessionTimeoutSetting';
 import { useLockSettings } from './useLockSettings';
@@ -14,6 +15,7 @@ export function SecuritySection() {
         <SessionTimeoutSetting settings={settings} />
         <hr />
         <AutoLockSetting settings={settings} />
+        <BiometricSetting />
         <hr />
         <ChangePasswordForm />
       </Card>

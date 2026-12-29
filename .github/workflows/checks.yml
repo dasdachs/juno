@@ -2,7 +2,7 @@ name: Verify changes
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, reopened, synchronize, edited, ready_for_review]
   push:
     branches: ['feature/**']

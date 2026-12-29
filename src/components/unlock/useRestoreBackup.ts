@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useVault } from '../../contexts/VaultContext';
 import { useToast } from '../../contexts/ToastContext';
-import { importPayload, openBackup } from '../../lib/exportImport';
+import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 import { useBackupFile } from '../settings/useBackupFile';
 import { usePasswordFields } from './usePasswordFields';
 
 /** State and submit handler for creating a vault from a backup file. */
 export function useRestoreBackup() {
-  const { createNewVault } = useAuth();
+  const { createNewVault } = useVault();
+  const { backup: backups } = useServices();
   const { showToast } = useToast();
   const fields = usePasswordFields();
   const [backupPassword, setBackupPassword] = useState('');
@@ -27,8 +28,8 @@ export function useRestoreBackup() {
     setIsLoading(true);
     try {
       // Open the backup first: a wrong password must not leave an empty vault.
-      const payload = await openBackup(backup.fileContent, backupPassword);
-      await createNewVault(password, () => importPayload(payload, 'replace'));
+      const payload = await backups.open(backup.fileContent, backupPassword);
+      await createNewVault(password, () => backups.restore(payload, 'replace'));
       showToast('Backup restored');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The backup could not be restored');

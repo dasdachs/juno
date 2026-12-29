@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { isStableVersion } from './build-label.mjs';
+import { isReleaseVersion } from './build-label.mjs';
 
 export function withoutPublishCredentials(env = process.env) {
   const clean = { ...env };
@@ -11,7 +11,7 @@ export function withoutPublishCredentials(env = process.env) {
 }
 
 export function buildRelease(version, cwd = process.cwd()) {
-  if (!isStableVersion(version)) throw new Error('Expected a stable release version');
+  if (!isReleaseVersion(version)) throw new Error('Expected a release version');
   const env = { ...withoutPublishCredentials(), JUNO_BUILD_KIND: 'release', JUNO_VERSION: version };
   execFileSync('npm', ['run', 'build'], { cwd, env, stdio: 'inherit' });
   const entry = readFileSync(join(cwd, 'dist/index.html'), 'utf8');

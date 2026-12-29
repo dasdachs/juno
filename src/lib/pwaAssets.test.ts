@@ -17,11 +17,8 @@ const manifest = pwaOptions.manifest || {};
 // The host answers a missing file with index.html, so a wrong icon path fails
 // silently: the app just cannot be installed.
 describe('PWA assets', () => {
-  it.each((manifest.icons ?? []).map((icon) => [icon.src, icon.sizes]))('%s exists and is %s', (src, sizes) => {
-    expect(pngSize(src)).toBe(sizes);
-  });
-
-  it('offers the sizes browsers need to install the app', () => {
+  it('has every manifest icon at its stated size, including those needed to install', () => {
+    for (const icon of manifest.icons ?? []) expect(pngSize(icon.src), icon.src).toBe(icon.sizes);
     const plain = manifest.icons?.filter((icon) => !icon.purpose).map((icon) => icon.sizes);
     expect(plain).toEqual(expect.arrayContaining(['192x192', '512x512']));
   });

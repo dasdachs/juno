@@ -1,5 +1,5 @@
-import { db } from './db';
 import {
+  db,
   initCrypto,
   sealWithPassword,
   openWithPassword,
@@ -11,11 +11,11 @@ import {
   encryptUserProfile,
   scrubIfDeleted,
   scrubCycleIfDeleted,
-  isUnlocked,
   isVaultKeyCurrent,
-} from './crypto';
+} from '../vault';
 import { assertValidPayload, MAX_IMPORT_FILE_SIZE, type VaultPayload } from './payloadValidation';
 import { reconcilePeriodHistory } from './periodHistory';
+import { readRows } from './readRows';
 import type { HealthRecord, CycleData, UserProfile } from './types';
 
 // ============================================
@@ -65,17 +65,11 @@ export async function readVault(): Promise<VaultPayload & { unreadable: number }
   }
 
   let unreadable = 0;
-  const readAll = <E, T>(rows: E[], decrypt: (row: E) => T): T[] =>
-    rows.flatMap((row) => {
-      try {
-        return [decrypt(row)];
-      } catch (error) {
-        // A locked vault is not a damaged row
-        if (!isUnlocked()) throw error;
-        unreadable++;
-        return [];
-      }
-    });
+  const readAll = <E, T>(rows: E[], decrypt: (row: E) => T): T[] => {
+    const read = readRows(rows, decrypt);
+    unreadable += read.unreadable;
+    return read.items;
+  };
 
   const records = readAll(await db.records.toArray(), decryptRecord);
   const cycles = readAll(await db.cycles.toArray(), decryptCycleData);
@@ -192,7 +186,7 @@ export async function importPayload(
   let profileImported = false;
 
   // One transaction: either the whole import applies or nothing changes.
-  await db.transaction('rw', db.records, db.cycles, db.userProfile, async () => {
+  await db.transaction('rw', db.records, db.cycles, db.userProfile, db.keyStore, async () => {
     if (strategy === 'replace') {
       // Clear existing data (keep keyStore and settings)
       await db.records.clear();

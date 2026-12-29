@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useVault } from '../contexts/VaultContext';
 import ThemeSwitcher from './settings/ThemeSwitcher';
 import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
 
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
 ];
 
 export function Layout() {
-  const { lock } = useAuth();
+  const { lock } = useVault();
   const navigate = useNavigate();
 
   const handleLock = () => {

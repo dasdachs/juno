@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { getSettings } from '../../lib/db';
-import { SyncEngine } from '../../lib/sync/SyncEngine';
-import { FileSyncAdapter } from '../../lib/sync/adapters/FileSyncAdapter';
+import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 import type { SyncStatus } from './useSyncStatus';
 
 /** Passphrase state and the push (export an encrypted sync file) action. */
 export function useSyncPush({ setIsSyncing, setSyncMessage, setLastSyncAt }: SyncStatus) {
+  const { sync, settings } = useServices();
   const [passphrase, setPassphrase] = useState('');
   const [confirmPassphrase, setConfirmPassphrase] = useState('');
 
@@ -32,9 +31,7 @@ export function useSyncPush({ setIsSyncing, setSyncMessage, setLastSyncAt }: Syn
     setConfirmPassphrase('');
 
     try {
-      const adapter = new FileSyncAdapter();
-      const engine = new SyncEngine(adapter);
-      const { unreadable } = await engine.push(passphraseValue);
+      const { unreadable } = await sync.push(passphraseValue);
       setSyncMessage(
         unreadable > 0
           ? `Encrypted sync file downloaded. ${unreadable} damaged entries could not be read and were left out.`
@@ -42,8 +39,8 @@ export function useSyncPush({ setIsSyncing, setSyncMessage, setLastSyncAt }: Syn
       );
 
       // Reload settings to get updated lastSyncAt
-      const settings = await getSettings();
-      setLastSyncAt(settings.lastSyncAt);
+      const { lastSyncAt } = await settings.get();
+      setLastSyncAt(lastSyncAt);
     } catch (err) {
       setSyncMessage(`Error: ${err instanceof Error ? err.message : 'Push failed'}`);
     } finally {

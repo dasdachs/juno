@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Latest release tag to redeploy (vX.Y.Z)
+        description: Latest release tag to redeploy (vX.Y.Z or vX.Y.Z-beta.N)
         type: string
         required: true
       sha:
@@ -61,10 +61,11 @@ jobs:
           else
             node scripts/ci/release.mjs github release
           fi
-      - name: Deploy the versioned build to production
+      - name: Deploy the versioned build
         if: steps.release.outputs.version != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
-        run: npm exec --no -- wrangler pages deploy dist --project-name=juno --branch=main --commit-hash="$RELEASE_SHA"
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: npm exec --no -- wrangler deploy --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"

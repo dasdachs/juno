@@ -2,12 +2,20 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Writable } from 'node:stream';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { git } from './git.mjs';
 import { canPublish, planRelease, rebuildTaggedRelease, validateRetry } from './release.mjs';
 import { releaseConfig } from '../../release.config.mjs';
 import semanticRelease from 'semantic-release';
+
+// Keeps semantic-release's log out of the test report
+const silent = () => new Writable({ write: (_chunk, _encoding, done) => done() });
+
+// On a CI machine these would name the real branch instead of the fixture's
+const localEnv = () => Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => key !== 'CI' && !key.startsWith('GITHUB_')));
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'juno-release-'));
@@ -31,8 +39,9 @@ function fixture(t) {
   return { cwd, remote, base, commit, tags };
 }
 
-test('only an explicitly enabled release branch can publish', () => {
+test('only an explicitly enabled main can publish', () => {
   assert.equal(canPublish({ JUNO_RELEASES_ENABLED: 'true' }, 'refs/heads/main', 'push'), true);
+  assert.equal(canPublish({ JUNO_RELEASES_ENABLED: 'true' }, 'refs/heads/develop', 'push'), false);
   assert.equal(canPublish({}, 'refs/heads/main', 'push'), false);
   assert.equal(canPublish({ JUNO_RELEASES_ENABLED: 'true' }, 'refs/heads/feature/work', 'push'), false);
   assert.equal(canPublish({ JUNO_RELEASES_ENABLED: 'true' }, 'refs/heads/main', 'pull_request'), false);
@@ -41,19 +50,19 @@ test('only an explicitly enabled release branch can publish', () => {
 test('publishes real tags to a disposable repo, rejects a failed build, and retries without retagging', async (t) => {
   const { cwd, remote, base, commit, tags } = fixture(t);
   let head = commit('docs: describe activation');
-  assert.equal(await planRelease({ cwd, base, head }), null);
+  assert.equal(await planRelease({ beta: false, cwd, base, head }), null);
   head = commit('feat: launch');
-  assert.ok(await planRelease({ cwd, base, head }));
-  const run = (command) => semanticRelease({ ...releaseConfig({ prepareCmd: command ?? 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd });
+  assert.ok(await planRelease({ beta: false, cwd, base, head }));
+  const run = (command) => semanticRelease({ ...releaseConfig({ beta: false, prepareCmd: command ?? 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, env: localEnv(), stdout: silent(), stderr: silent() });
   await assert.rejects(run('false'), (error) => error.pluginName === '@semantic-release/exec' || /Command failed.*false/.test(error.message));
   assert.equal(tags(), '');
   assert.equal((await run()).nextRelease.gitTag, 'v1.0.0');
-  assert.equal(validateRetry({ cwd, tag: 'v1.0.0', sha: head, main: head }), '1.0.0');
-  assert.throws(() => validateRetry({ cwd, tag: 'v1.0.0', sha: base, main: head }), /tag and commit/);
+  assert.equal(validateRetry({ beta: false, cwd, tag: 'v1.0.0', sha: head, tip: head }), '1.0.0');
+  assert.throws(() => validateRetry({ beta: false, cwd, tag: 'v1.0.0', sha: base, tip: head }), /tag and commit/);
   assert.equal(tags(), 'v1.0.0');
   const docs = commit('docs: describe the release');
   const firstRelease = head;
-  await assert.rejects(planRelease({ cwd, base: docs, head: docs }), /release tag predates activation/);
+  await assert.rejects(planRelease({ beta: false, cwd, base: docs, head: docs }), /release tag predates activation/);
   mkdirSync(join(cwd, 'node_modules'));
   writeFileSync(join(cwd, 'node_modules/stale-dependency'), 'dispatch checkout');
   await rebuildTaggedRelease({ cwd, sha: firstRelease, version: '1.0.0', build: (version, directory) => {
@@ -65,10 +74,34 @@ test('publishes real tags to a disposable repo, rejects a failed build, and retr
   git(cwd, 'switch', 'main');
   for (const [message, version] of [['fix: repair', 'v1.0.1'], ['feat: extend', 'v1.1.0'], ['feat!: replace', 'v2.0.0']]) {
     head = commit(message);
-    assert.ok(await planRelease({ cwd, base, head }));
+    assert.ok(await planRelease({ beta: false, cwd, base, head }));
     assert.equal((await run()).nextRelease.gitTag, version);
   }
-  assert.throws(() => validateRetry({ cwd, tag: 'v1.0.0', sha: git(cwd, 'rev-list', '-n1', 'v1.0.0'), main: head }), /latest/);
-  assert.equal(await planRelease({ cwd, base, head: commit('docs: update notes') }), null);
+  assert.throws(() => validateRetry({ beta: false, cwd, tag: 'v1.0.0', sha: git(cwd, 'rev-list', '-n1', 'v1.0.0'), tip: head }), /latest/);
+  assert.equal(await planRelease({ beta: false, cwd, base, head: commit('docs: update notes') }), null);
   assert.equal(await run(), false);
+});
+
+test('main publishes numbered betas until the switch makes it stable', async (t) => {
+  const { cwd, remote, base, commit } = fixture(t);
+  git(cwd, 'push', '-q', 'origin', 'main:develop');
+  const run = (beta) => semanticRelease({ ...releaseConfig({ beta, prepareCmd: 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, env: localEnv(), stdout: silent(), stderr: silent() });
+
+  let head;
+  for (const [message, version] of [['feat: launch', '1.0.0-beta.1'], ['fix: repair', '1.0.0-beta.2']]) {
+    head = commit(message);
+    assert.ok(await planRelease({ cwd, base, head, beta: true }));
+    assert.equal((await run(true)).nextRelease.version, version);
+  }
+  assert.equal(validateRetry({ cwd, tag: 'v1.0.0-beta.2', sha: head, tip: head, beta: true }), '1.0.0-beta.2');
+  assert.throws(() => validateRetry({ cwd, tag: 'v1.0.0-beta.1', sha: head, tip: head, beta: true }), /latest/);
+  assert.equal(await planRelease({ cwd, base, head: commit('docs: explain'), beta: true }), null);
+
+  // Going stable needs no new feature: everything since activation counts
+  head = commit('ci: publish stable versions');
+  assert.ok(await planRelease({ cwd, base, head, beta: false }));
+  assert.equal((await run(false)).nextRelease.version, '1.0.0');
+  head = commit('fix: polish');
+  assert.ok(await planRelease({ cwd, base, head, beta: false }));
+  assert.equal((await run(false)).nextRelease.version, '1.0.1');
 });
