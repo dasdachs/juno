@@ -3,7 +3,7 @@ import { useServices } from '../../services/ServicesContext';
 import { useBackupFile } from './useBackupFile';
 
 /** State and submit logic for restoring a passphrase-sealed backup. */
-export function useImportData(onClose: () => void, onSuccess: () => void) {
+export function useImportData(onSuccess: () => void) {
   const { backup: backups } = useServices();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,14 +32,14 @@ export function useImportData(onClose: () => void, onSuccess: () => void) {
         `Profile imported: ${result.profileImported ? 'Yes' : 'No'}`
       );
 
-      // Reset and close
       setFile(null);
       setFileContent(null);
       setManifest(null);
       setPassword('');
       setShowConfirm(false);
+      // Reloads the page. Closing the dialog as well would go back in the
+      // browser history, which can cancel the reload.
       onSuccess();
-      onClose();
     } catch (err) {
       // Back to the form: the error and the password to correct are both there
       setShowConfirm(false);

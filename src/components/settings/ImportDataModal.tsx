@@ -9,7 +9,7 @@ interface ImportDataModalProps {
 }
 
 export function ImportDataModal({ isOpen, onClose, onSuccess }: ImportDataModalProps) {
-  const form = useImportData(onClose, onSuccess);
+  const form = useImportData(onSuccess);
   const { isImporting, showConfirm } = form;
 
   if (!isOpen) return null;
