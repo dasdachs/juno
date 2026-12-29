@@ -18,8 +18,8 @@ export function canPublish(env, ref, event) {
 
 /**
  * Betas use the live site until a stable version exists, so testers keep their
- * data (it belongs to the site's address). After that they get the Pages
- * branch address and cannot replace the stable app.
+ * data (it belongs to the site's address). After that they get a
+ * preview address and cannot replace the stable app.
  */
 export function deployBranch(cwd, branch) {
   const hasStable = git(cwd, 'tag', '--list', 'v*').split('\n').some((tag) => isStableVersion(tag.slice(1)));

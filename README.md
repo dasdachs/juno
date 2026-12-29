@@ -59,7 +59,7 @@ Juno locks after 30 minutes without input, or 5 minutes in the background. Both 
 
 - `develop` publishes betas: `1.0.0-beta.1`, `1.0.0-beta.2` and so on.
 - `main` publishes stable versions. To promote a beta, fast-forward `main` to `develop`.
-- Betas go to the live site until the first stable version. From then on they go to the `develop` address on Cloudflare Pages. Data belongs to a site's address, so it does not move between the two.
+- Betas go to the live site until the first stable version. From then on they go to a separate `develop` preview address. Data belongs to a site's address, so it does not move between the two.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
 
@@ -72,7 +72,7 @@ For detailed deployment instructions including free cloud hosting and self-hoste
 **Quick start:**
 - **Free Cloud**: `npx vercel` (requires Vercel account)
 - **Self-hosted**: See DEPLOYMENT.md for Nginx, Docker, and Apache configurations
-- **Automated Deployment**: Each release is deployed to Cloudflare Pages by GitHub Actions.
+- **Automated Deployment**: Each release is deployed to the Cloudflare Worker `juno` (static files only, see `wrangler.jsonc`) by GitHub Actions.
 
 **Requirements:**
 - HTTPS is mandatory for PWA functionality

@@ -68,4 +68,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
           DEPLOY_BRANCH: ${{ steps.release.outputs.deploy_branch }}
-        run: npm exec --no -- wrangler pages deploy dist --project-name=juno --branch="$DEPLOY_BRANCH" --commit-hash="$RELEASE_SHA"
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if [ "$DEPLOY_BRANCH" = 'main' ]; then
+            npm exec --no -- wrangler deploy --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"
+          else
+            npm exec --no -- wrangler versions upload --preview-alias="$DEPLOY_BRANCH" --tag="v$RELEASE_VERSION" --message="$RELEASE_SHA"
+          fi
