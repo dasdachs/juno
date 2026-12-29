@@ -13,6 +13,10 @@ import semanticRelease from 'semantic-release';
 // Keeps semantic-release's log out of the test report
 const silent = () => new Writable({ write: (_chunk, _encoding, done) => done() });
 
+// On a CI machine these would name the real branch instead of the fixture's
+const localEnv = () => Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => key !== 'CI' && !key.startsWith('GITHUB_')));
+
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'juno-release-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -49,7 +53,7 @@ test('publishes real tags to a disposable repo, rejects a failed build, and retr
   assert.equal(await planRelease({ cwd, base, head }), null);
   head = commit('feat: launch');
   assert.ok(await planRelease({ cwd, base, head }));
-  const run = (command) => semanticRelease({ ...releaseConfig({ prepareCmd: command ?? 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, stdout: silent(), stderr: silent() });
+  const run = (command) => semanticRelease({ ...releaseConfig({ prepareCmd: command ?? 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, env: localEnv(), stdout: silent(), stderr: silent() });
   await assert.rejects(run('false'), (error) => error.pluginName === '@semantic-release/exec' || /Command failed.*false/.test(error.message));
   assert.equal(tags(), '');
   assert.equal((await run()).nextRelease.gitTag, 'v1.0.0');
@@ -85,7 +89,7 @@ test('develop publishes numbered betas on the live site until main ships the sta
     git(cwd, 'commit', '--allow-empty', '-qm', message); git(cwd, 'push', '-q', 'origin', branch);
     return git(cwd, 'rev-parse', 'HEAD');
   };
-  const run = () => semanticRelease({ ...releaseConfig({ prepareCmd: 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, stdout: silent(), stderr: silent() });
+  const run = () => semanticRelease({ ...releaseConfig({ prepareCmd: 'true' }), repositoryUrl: pathToFileURL(remote).href, ci: false }, { cwd, env: localEnv(), stdout: silent(), stderr: silent() });
   const branch = 'develop';
   git(cwd, 'branch', 'develop');
 

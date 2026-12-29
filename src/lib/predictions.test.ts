@@ -68,8 +68,9 @@ describe('predictions', () => {
   });
 
   it.each([
-    [1 as const, day(1, 23)],
-    [0 as const, day(2, 1)],
+    // Not day(): this table is built before beforeAll sets the time zone
+    [1 as const, [1, 23] as const],
+    [0 as const, [2, 1] as const],
   ])('lays out a six-week month for week start %i', (weekStartsOn, firstDay) => {
     const records = [
       { id: 'p', type: 'period', data: { date: day(2, 3, 12), flowIntensity: 'heavy' } },
@@ -81,7 +82,7 @@ describe('predictions', () => {
     const at = (month: number, date: number) => days.find((d) => d.timestamp === day(month, date))!;
 
     expect(days).toHaveLength(42);
-    expect(days[0]).toMatchObject({ timestamp: firstDay });
+    expect(days[0]).toMatchObject({ timestamp: day(firstDay[0], firstDay[1]) });
     expect(at(2, 3)).toMatchObject({
       isPeriod: true, flowIntensity: 'heavy', hasNote: true, hasMood: false, cycleDay: 1, suppliedStart: cycles[0],
     });
