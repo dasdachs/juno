@@ -14,10 +14,14 @@ A secure, privacy-focused period tracking application built with React, TypeScri
 
 - **Frontend**: React 18 with TypeScript
 - **Build Tool**: Vite with HMR support
-- **Styling**: Tailwind CSS
+- **Styling**: BeerCSS (Material Design 3)
 - **PWA**: Vite PWA Plugin with Workbox
 - **Encryption**: libsodium for secure data encryption
 - **Testing**: Vitest with jsdom
+
+## Documentation
+
+See [docs/README.md](docs/README.md) for developer guides, reviews and archived plans.
 
 ## PWA Updates
 
@@ -45,11 +49,11 @@ Design: [docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md](doc
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
 
-Releases are off until the `JUNO_RELEASES_ENABLED` repository variable is set. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#activate-github-releases-maintainer-only).
+Releases are off until the `JUNO_RELEASES_ENABLED` repository variable is set. See [docs/developer/DEPLOYMENT.md](docs/developer/DEPLOYMENT.md#activate-github-releases-maintainer-only).
 
 ## Deployment
 
-For detailed deployment instructions including free cloud hosting and self-hosted options, see [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+For detailed deployment instructions including free cloud hosting and self-hosted options, see [DEPLOYMENT.md](docs/developer/DEPLOYMENT.md).
 
 **Quick start:**
 - **Free Cloud**: `npx vercel` (requires Vercel account)

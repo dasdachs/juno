@@ -29,7 +29,7 @@ Juno is a privacy-focused period tracking PWA. All user data is encrypted client
 - Deletions leave content-free tombstones (records and cycles); backups and sync files are passphrase-sealed (`sealWithPassword`)
 - Changing the password rotates the vault key and re-encrypts every row; other tabs are told to lock via `src/lib/vaultEvents.ts`
 - No remote resources: the avatar is an embedded `data:` image, and CSP `img-src` has no `https:`
-- See `docs/SECURITY_REVIEW_2026-11-10.md` for the latest audit and open items
+- See `docs/reviews/SECURITY_REVIEW_2026-11-10.md` for the latest audit and open items
 
 **Database** (`src/lib/db.ts`):
 - Dexie wrapper over IndexedDB (database name: `JunoVault`)

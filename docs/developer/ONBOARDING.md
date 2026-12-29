@@ -144,7 +144,6 @@
 ├── ML.md                        # Machine learning proposal
 ├── package.json
 ├── package-lock.json
-├── PLAN.md                      # Technical specification
 ├── README.md
 ├── SECURITY_REVIEW.md           # Security audit report
 ├── tsconfig.json                # TypeScript config (references)
@@ -552,7 +551,7 @@ resolve: {
 
 **`/README.md`** - Generic React + Vite template (not updated)
 
-**`/PLAN.md`** (641 lines) - **COMPREHENSIVE TECHNICAL SPECIFICATION**
+**`/docs/archive/PLAN.md`** (641 lines) - **COMPREHENSIVE TECHNICAL SPECIFICATION**
 - Development plan and MVP scope
 - Architecture overview
 - Complete data model definitions
@@ -654,7 +653,7 @@ npm run preview
 
 ## 15. Future Features (Deferred to Phase 2)
 
-From `/PLAN.md`:
+From `/docs/archive/PLAN.md`:
 
 **Internationalization:**
 - react-i18next framework
@@ -846,7 +845,7 @@ npm outdated                     # Check for updates
 **Project Location:** `/home/janis/projects/dev/juno`
 
 **Key Documentation:**
-- Technical Spec: `/PLAN.md`
+- Technical Spec: `/docs/archive/PLAN.md`
 - Security Audit: `/SECURITY_REVIEW.md`
 - ML Proposal: `/ML.md`
 
