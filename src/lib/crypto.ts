@@ -237,22 +237,54 @@ export interface PasswordSealed {
   ciphertext: string;
 }
 
-/** Encrypt a string under a key derived from `password` (Argon2id + secretbox). */
-export async function sealWithPassword(plaintext: string, password: string): Promise<PasswordSealed> {
+export interface PasswordSealedBytes {
+  salt: Uint8Array;
+  nonce: Uint8Array;
+  ciphertext: Uint8Array;
+}
+
+/** Encrypt bytes under a key derived from `password` (Argon2id + secretbox). */
+export async function sealBytesWithPassword(
+  message: Uint8Array,
+  password: string
+): Promise<PasswordSealedBytes> {
   await initCrypto();
   const salt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
   const key = await deriveKeyFromPassword(password, salt);
   const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
-  const message = utf8(plaintext);
   try {
-    const ciphertext = sodium.crypto_secretbox_easy(message, nonce, key);
-    return {
-      salt: arrayToBase64(salt),
-      nonce: arrayToBase64(nonce),
-      ciphertext: arrayToBase64(ciphertext),
-    };
+    return { salt, nonce, ciphertext: sodium.crypto_secretbox_easy(message, nonce, key) };
   } finally {
     sodium.memzero(key);
+  }
+}
+
+/** Inverse of sealBytesWithPassword. Throws if the password is wrong or the data was altered. */
+export async function openBytesWithPassword(
+  sealed: PasswordSealedBytes,
+  password: string
+): Promise<Uint8Array> {
+  await initCrypto();
+  const key = await deriveKeyFromPassword(password, sealed.salt);
+  try {
+    return sodium.crypto_secretbox_open_easy(sealed.ciphertext, sealed.nonce, key);
+  } finally {
+    sodium.memzero(key);
+  }
+}
+
+/** Encrypt a string under a key derived from `password`. */
+export async function sealWithPassword(plaintext: string, password: string): Promise<PasswordSealed> {
+  await initCrypto();
+  const message = utf8(plaintext);
+  try {
+    const sealed = await sealBytesWithPassword(message, password);
+    return {
+      salt: arrayToBase64(sealed.salt),
+      nonce: arrayToBase64(sealed.nonce),
+      ciphertext: arrayToBase64(sealed.ciphertext),
+    };
+  } finally {
     sodium.memzero(message);
   }
 }
@@ -260,20 +292,18 @@ export async function sealWithPassword(plaintext: string, password: string): Pro
 /** Inverse of sealWithPassword. Throws if the password is wrong or the data was altered. */
 export async function openWithPassword(sealed: PasswordSealed, password: string): Promise<string> {
   await initCrypto();
-  const key = await deriveKeyFromPassword(password, base64ToArray(sealed.salt));
+  const opened = await openBytesWithPassword(
+    {
+      salt: base64ToArray(sealed.salt),
+      nonce: base64ToArray(sealed.nonce),
+      ciphertext: base64ToArray(sealed.ciphertext),
+    },
+    password
+  );
   try {
-    const opened = sodium.crypto_secretbox_open_easy(
-      base64ToArray(sealed.ciphertext),
-      base64ToArray(sealed.nonce),
-      key
-    );
-    try {
-      return sodium.to_string(opened);
-    } finally {
-      sodium.memzero(opened);
-    }
+    return sodium.to_string(opened);
   } finally {
-    sodium.memzero(key);
+    sodium.memzero(opened);
   }
 }
 
@@ -367,6 +397,29 @@ export async function unlock(password: string): Promise<boolean> {
   }
 
   return result;
+}
+
+/** Whether `password` opens this device's vault. Changes nothing. */
+export async function verifyPassword(password: string): Promise<boolean> {
+  await initCrypto();
+  const keyStore = await db.keyStore.get('primary');
+  if (!keyStore) return false;
+
+  const masterKey = await deriveKeyFromPassword(password, base64ToArray(keyStore.salt));
+  try {
+    sodium.memzero(
+      sodium.crypto_secretbox_open_easy(
+        base64ToArray(keyStore.encryptedVaultKey),
+        base64ToArray(keyStore.vaultKeyNonce),
+        masterKey
+      )
+    );
+    return true;
+  } catch {
+    return false;
+  } finally {
+    sodium.memzero(masterKey);
+  }
 }
 
 export async function changePassword(

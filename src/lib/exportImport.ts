@@ -15,6 +15,7 @@ import {
   isVaultKeyCurrent,
 } from './crypto';
 import { assertValidPayload, MAX_IMPORT_FILE_SIZE, type VaultPayload } from './payloadValidation';
+import { reconcilePeriodHistory } from './periodHistory';
 import type { HealthRecord, CycleData, UserProfile } from './types';
 
 // ============================================
@@ -142,11 +143,8 @@ export function parseManifest(fileContent: string): ExportManifest {
   return parsed.manifest;
 }
 
-export async function importData(
-  fileContent: string,
-  backupPassword: string,
-  strategy: 'replace' | 'merge'
-): Promise<{ recordsImported: number; cyclesImported: number; profileImported: boolean }> {
+/** Decrypt and check a backup file. Needs no vault and changes nothing. */
+export async function openBackup(fileContent: string, backupPassword: string): Promise<VaultPayload> {
   await initCrypto();
 
   if (fileContent.length > MAX_IMPORT_FILE_SIZE) {
@@ -159,15 +157,11 @@ export async function importData(
   }
 
   // Decrypt payload
-  let payload: ExportPayload;
+  let payload: unknown;
   try {
-    payload = JSON.parse(await openWithPassword(exportFile, backupPassword)) as ExportPayload;
+    payload = JSON.parse(await openWithPassword(exportFile, backupPassword));
   } catch {
     throw new Error('Incorrect backup password');
-  }
-
-  if (!(await isVaultKeyCurrent())) {
-    throw new Error('Vault is locked');
   }
 
   // Validate before touching the database, so a malformed backup cannot
@@ -176,6 +170,21 @@ export async function importData(
     assertValidPayload(payload);
   } catch {
     throw new Error('Backup file contents are invalid');
+  }
+  return payload;
+}
+
+export async function importData(fileContent: string, backupPassword: string, strategy: 'replace' | 'merge') {
+  return importPayload(await openBackup(fileContent, backupPassword), strategy);
+}
+
+/** Write an opened backup into the unlocked vault. */
+export async function importPayload(
+  payload: VaultPayload,
+  strategy: 'replace' | 'merge'
+): Promise<{ recordsImported: number; cyclesImported: number; profileImported: boolean }> {
+  if (!(await isVaultKeyCurrent())) {
+    throw new Error('Vault is locked');
   }
 
   let recordsImported = 0;
@@ -191,10 +200,12 @@ export async function importData(
       await db.userProfile.clear();
     }
 
+    const newPeriods = new Set<string>();
     for (const record of payload.records) {
       if (strategy === 'merge' && (await db.records.get(record.id))) continue;
       // Older backups may hold deleted entries with their content intact
       await db.records.put(encryptRecord(scrubIfDeleted(record)));
+      if (record.type === 'period' && !record.deletedAt) newPeriods.add(record.id);
       recordsImported++;
     }
 
@@ -202,6 +213,12 @@ export async function importData(
       if (strategy === 'merge' && (await db.cycles.get(cycle.id))) continue;
       await db.cycles.put(encryptCycleData(scrubCycleIfDeleted(cycle)));
       cyclesImported++;
+    }
+
+    if (newPeriods.size || cyclesImported) {
+      // An exact restore must still open older backups containing duplicate
+      // days. A merge must never introduce a second entry into the vault.
+      await reconcilePeriodHistory(strategy === 'merge' ? newPeriods : undefined);
     }
 
     if (payload.profile) {

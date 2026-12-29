@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BottomSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
+import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { IntimacyType, IntimacyData } from '../../lib/types';
@@ -11,6 +12,8 @@ import { startOfDay } from '../../lib/predictions';
 interface IntimacyLogFormProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Runs after a save or delete. Defaults to `onClose`. */
+  onComplete?: () => void;
   date: number;
   existingRecord?: {
     id: string;
@@ -20,7 +23,7 @@ interface IntimacyLogFormProps {
 
 const INTIMACY_OPTIONS: IntimacyType[] = ['protected', 'unprotected', 'other'];
 
-export function IntimacyLogForm({ isOpen, onClose, date, existingRecord }: IntimacyLogFormProps) {
+export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRecord }: IntimacyLogFormProps) {
   const { formatLong } = useDateFormat();
   const [type, setType] = useState<IntimacyType | null>(existingRecord?.data.type ?? null);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
@@ -32,11 +35,12 @@ export function IntimacyLogForm({ isOpen, onClose, date, existingRecord }: Intim
     getData: (): IntimacyData => ({ date: startOfDay(date), type: type!, notes: notes.trim() || undefined }),
     savedToast: existingRecord ? 'Intimacy updated' : 'Intimacy saved',
     logName: 'intimacy log',
-    onClose,
+    onClose: onComplete ?? onClose,
   });
+  const guard = useDraftGuard([type, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={existingRecord ? 'Edit Intimacy' : 'Log Intimacy'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Intimacy' : 'Log Intimacy'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <div className="stack tight">
@@ -58,7 +62,7 @@ export function IntimacyLogForm({ isOpen, onClose, date, existingRecord }: Intim
         <NotesField value={notes} onChange={setNotes} />
         <LogFormActions
           onSave={handleSave}
-          onCancel={onClose}
+          guard={guard}
           onDelete={handleDelete}
           canSave={Boolean(type)}
           isSubmitting={isSubmitting}

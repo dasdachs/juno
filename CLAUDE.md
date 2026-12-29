@@ -74,10 +74,17 @@ Each record stores encrypted JSON containing typed data (`PeriodData`, `Intimacy
 
 ### PWA Configuration
 
-Configured in `vite.config.ts` with `vite-plugin-pwa`:
-- `registerType: 'autoUpdate'` with `skipWaiting` and `clientsClaim`
-- Service worker caches JS, CSS, HTML, and WASM files
-- `UpdateNotification` component shows banner when updates are available
+Options live in `vite.pwa.ts` (`vite-plugin-pwa`):
+- `registerType: 'prompt'`: a new version waits until the user accepts it in `UpdateNotification`. Do not add `skipWaiting`; the reload locks the vault and drops drafts
+- `src/hooks/usePWAUpdate.ts` is the only place that registers the service worker; it also checks for updates hourly and when the app returns to the foreground
+- The precache holds the whole app; no runtime caching
+
+### Device Onboarding by QR (`src/lib/transfer/`)
+
+- Settings > Add a device shows an animated QR stream; "Set up from another device" on the first screen scans it. One-time copy, no network
+- `deviceTransfer.ts` seals the compressed payload under the vault password, which is asked for again first; the password is never in a code
+- `frames.ts` + `fountain.ts` define the wire format (`JUNO1:` prefix). Changing the block size, header or PRNG breaks pairing between app versions: bump the prefix
+- UI: `src/components/devices/` (sender), `src/components/unlock/Pair*` and `CodeScanner` (receiver)
 
 ### Testing
 

@@ -1,34 +1,30 @@
-import { Button, Card, Notice } from './ui';
-import { BusyLabel } from './unlock/BusyLabel';
-import { PasswordInputs } from './unlock/PasswordInputs';
+import { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { Card } from './ui';
+import { CantUnlock } from './unlock/CantUnlock';
+import { FirstRunOptions } from './unlock/FirstRunOptions';
+import { PairDevice } from './unlock/PairDevice';
+import { PasswordForm } from './unlock/PasswordForm';
+import { RestoreBackup } from './unlock/RestoreBackup';
 import { UnlockFooter } from './unlock/UnlockFooter';
-import { UnlockIntro } from './unlock/UnlockIntro';
-import { useUnlockForm } from './unlock/useUnlockForm';
+import { UnlockIntro, type SetupMode } from './unlock/UnlockIntro';
 
 export function UnlockScreen() {
-  const { hasVault, fields, onSubmit } = useUnlockForm();
-  const { error, isLoading } = fields;
+  const { hasVault } = useAuth();
+  const [chosenMode, setMode] = useState<SetupMode>('create');
+  const mode = hasVault ? 'unlock' : chosenMode;
+  const backToStart = () => setMode('create');
 
   return (
     <main className="centered-screen">
       <Card variant="elevated" className="onboarding-card stack">
-        <UnlockIntro hasVault={hasVault} />
+        <UnlockIntro mode={mode} />
 
-        <form onSubmit={onSubmit} className="stack">
-          <PasswordInputs fields={fields} hasVault={hasVault} />
-
-          {error && <Notice tone="error">{error}</Notice>}
-
-          {isLoading ? (
-            <Button type="submit" disabled fullWidth>
-              <BusyLabel>{hasVault ? 'Unlocking...' : 'Creating vault...'}</BusyLabel>
-            </Button>
-          ) : (
-            <Button type="submit" icon={hasVault ? 'lock' : 'add'} fullWidth>
-              {hasVault ? 'Unlock Vault' : 'Create Vault'}
-            </Button>
-          )}
-        </form>
+        {mode === 'restore' && <RestoreBackup onBack={backToStart} />}
+        {mode === 'pair' && <PairDevice onBack={backToStart} />}
+        {(mode === 'unlock' || mode === 'create') && <PasswordForm />}
+        {mode === 'unlock' && <CantUnlock />}
+        {mode === 'create' && <FirstRunOptions onChoose={setMode} />}
 
         <UnlockFooter hasVault={hasVault} />
       </Card>

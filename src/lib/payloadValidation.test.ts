@@ -67,6 +67,8 @@ describe('assertValidPayload', () => {
     ['null data', payload({ records: [{ ...goodRecord(), data: null }] })],
     ['array data', payload({ records: [{ ...goodRecord(), data: [] }] })],
     ['non-string tags', payload({ records: [{ ...goodRecord(), tags: ['a', 3] }] })],
+    ['a period without a day', payload({ records: [{ ...goodRecord(), type: 'period', data: {} }] })],
+    ['an invalid cycle origin', payload({ cycles: [{ ...goodCycle(), derived: { start: 'false' } }] })],
     ['a cycle with a non-numeric startDate', payload({ cycles: [{ ...goodCycle(), startDate: 'x' }] })],
     ['a profile with another id', payload({ profile: { ...goodProfile(), id: 'other' } })],
     ['a profile with weekStartsOn 2', payload({ profile: { ...goodProfile(), weekStartsOn: 2 } })],

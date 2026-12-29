@@ -26,10 +26,12 @@ export interface ListItemProps {
   /** Makes the whole row a button. */
   onClick?: () => void;
   ariaLabel?: string;
+  /** Lets a reopened sheet put focus back on this row. */
+  focusKey?: string;
 }
 
 /** MD3 list item: leading icon, headline + supporting text, trailing slot. */
-export function ListItem({ headline, supporting, icon, iconTone, trailing, onClick, ariaLabel }: ListItemProps) {
+export function ListItem({ headline, supporting, icon, iconTone, trailing, onClick, ariaLabel, focusKey }: ListItemProps) {
   const body = (
     <>
       {icon && (iconTone ? <span className={cx('icon-badge', iconTone)}><Icon name={icon} /></span> : <Icon name={icon} />)}
@@ -45,7 +47,7 @@ export function ListItem({ headline, supporting, icon, iconTone, trailing, onCli
 
   return (
     <li className="interactive">
-      <button type="button" className="plain list-action" onClick={onClick} aria-label={ariaLabel}>
+      <button type="button" className="plain list-action" onClick={onClick} aria-label={ariaLabel} data-focus-key={focusKey}>
         {body}
       </button>
     </li>

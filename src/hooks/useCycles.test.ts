@@ -45,6 +45,17 @@ describe('useCycles tombstones (real crypto + db)', () => {
     expect(result.current.currentCycle).toBeNull();
   });
 
+  it('updates a mounted prediction reader when another form starts or deletes a cycle', async () => {
+    const { result: calendar } = renderHook(() => useCycles());
+    const { result: form } = renderHook(() => useCycles());
+    await waitFor(() => expect(calendar.current.isLoading || form.current.isLoading).toBe(false));
+    let id = '';
+    await act(async () => { id = (await form.current.startNewCycle(1700000000000)).id; });
+    await waitFor(() => expect(calendar.current.currentCycle?.id).toBe(id));
+    await act(async () => { await form.current.deleteCycle(id); });
+    await waitFor(() => expect(calendar.current.currentCycle).toBeNull());
+  });
+
   it('an undecryptable cycle row does not empty the list', async () => {
     await db.cycles.put(encryptCycleData({ id: generateId(), cycleNumber: 1, startDate: 1700000000000 }));
     await db.cycles.put(

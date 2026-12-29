@@ -1,6 +1,17 @@
 # Deployment Guide
 
-This guide covers deploying Juno with full PWA functionality, including both free cloud hosting and self-hosted options.
+This guide covers deploying Juno with full PWA functionality, including both free cloud hosting and self-hosted options. For agent previews see [Public feature previews](PREVIEW_DEPLOYMENTS.md); the alternative workflows are documented in [Forgejo migration](FORGEJO_MIGRATION.md).
+
+## Activate GitHub releases (maintainer only)
+
+The new release job is **off by default**. The existing deploy still runs for `main` in the production repository while `JUNO_RELEASES_ENABLED` is unset. Do not set the switch until you have verified the actual production branch and Cloudflare Pages project `juno` (including that `main` is its production branch), disabled any separate Cloudflare Git publisher, and confirmed all existing releases/tags. Never run two publishers. Do not create `main` or invent a historic tag to make setup pass.
+
+1. Configure squash merges to use the pull request title as the squash commit title (without a default generated PR-number suffix, if configurable). Make **Verify changes / verify** a required check where the GitHub plan supports it. Require Conventional Commits (`fix:` or `perf:` → patch, `feat:` → minor, `!` or `BREAKING CHANGE:` → major). `docs:`, `test:`, and `chore:` normally do not release. Do not manually edit manifest version fields. Protect `main` and make `v*` tags writable only by the authorized release actor. Verify GitHub Actions can create tags, write semantic-release Git notes, and create GitHub Releases under your settings.
+2. Confirm the last production release's true Git tag (`vX.Y.Z`), if any. If a real release tag exists, set `JUNO_RELEASE_BASE_SHA` to its full SHA so the version analyzer and commit checks see the same unreleased history. Do not choose a later policy baseline to skip unreleased commits. If existing unreleased commits fail the policy, resolve that as part of cutover before enabling the writer. If there are no prior release tags, use the full verified production commit immediately before the policy starts; the first eligible release is `v1.0.0`. Do not enable until the verified baseline is present on `main`.
+3. Configure the GitHub `production` environment for `main` only and use existing production Cloudflare credentials (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Keep feature-agent writes and tokens in the separate preview repo. Verify environment/branch protection or use trusted production maintainers only if your plan lacks those controls. Set the **repository variable** `JUNO_RELEASES_ENABLED=true` as the final cutover step. This skips the legacy deploy job. Verify a synthetic release first in a disposable repository/account and review the production-specific conditions before the first real `main` release.
+4. The release workflow checks the current `main`, builds `dist` with the computed version, and confirms its app bundle contains that version before tagging. On a release, the same run deploys that artifact; a docs-only/no-release run does not deploy. Read **Settings → About** on the deployed build to confirm it matches the tag.
+
+**Retry after a tag was created:** Keep publishing enabled. If GitHub Release creation failed, recover its notes from the release run and create the missing web Release **for the existing tag** without changing the tag. Dispatch **Release Juno** from `main` with the latest authorized tag and full SHA. It rebuilds that version, verifies it targets the latest release on `main`, and deploys without creating a tag. Do not use this path for older releases or a rollback.
 
 ## Prerequisites
 
@@ -372,8 +383,7 @@ After deployment, test your PWA:
 
 2. **Lighthouse:**
    - Run Lighthouse audit (DevTools → Lighthouse)
-   - PWA score should be 100%
-   - Check "Installable" criteria
+   - Installability is shown under Application > Manifest
 
 3. **Installation:**
    - Desktop: Click install icon in address bar
@@ -385,21 +395,19 @@ When deploying updates:
 
 1. Build new version: `npm run build`
 2. Deploy to hosting (replaces old `dist` files)
-3. Service worker detects new `sw.js` on next page load
-4. Users see update notification banner
-5. Users click "Reload Now" to get latest version
-
-**Important:** Service worker caching means users may not see updates immediately. The update notification system handles this gracefully.
+3. Juno finds the new `sw.js` when it opens, returns to the foreground, or after an hour
+4. The new version downloads and waits; users see the "Update ready" banner
+5. Tapping "Update" activates it and reloads. Otherwise it takes over once every Juno tab is closed
 
 ### Cache Configuration
 
-The app caches:
-- **Precached (install-time):** All JS, CSS, HTML, images, WASM files
-- **Runtime cached:**
-  - JS/CSS: Stale-while-revalidate (1 week max)
-  - WASM: Cache-first (30 days max)
+The service worker precaches the whole app: JS, CSS, HTML, icons and fonts. There are no runtime caches. Old precaches are removed when a new version activates.
 
-Cache is automatically cleaned up when new versions deploy (via `cleanupOutdatedCaches: true`).
+Hosts with an SPA fallback answer a missing file with `index.html` and status 200, so a wrong icon path fails silently. `src/lib/pwaAssets.test.ts` checks that every icon exists.
+
+### Camera
+
+Adding a device needs the camera on the new device. If the host sends a `Permissions-Policy` header, it must allow `camera=(self)`, as `public/_headers` does.
 
 ## Troubleshooting
 

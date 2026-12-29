@@ -1,0 +1,76 @@
+name: Release Juno (Forgejo migration)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Latest release tag to redeploy (vX.Y.Z)
+        type: string
+        required: true
+      sha:
+        description: Full commit SHA of the tag
+        type: string
+        required: true
+
+concurrency:
+  group: juno-production-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: vars.JUNO_FORGEJO_RELEASES_ENABLED == 'true' && forgejo.repository == vars.JUNO_FORGEJO_RELEASE_REPO && forgejo.ref == 'refs/heads/main'
+    runs-on: juno-node24
+    timeout-minutes: 15
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run lint && npm run test:run && npm run test:ci && npm run build
+      - name: Browser tests (when available)
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts["test:e2e"] ? 0 : 1)'; then
+            npx --no-install playwright install chromium
+            npm run test:e2e
+          fi
+
+  release:
+    needs: verify
+    runs-on: juno-publisher-node24
+    timeout-minutes: 20
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm ci
+      - id: release
+        name: Build and tag with semantic-release (or rebuild the latest tag)
+        env:
+          JUNO_RELEASES_ENABLED: ${{ vars.JUNO_FORGEJO_RELEASES_ENABLED }}
+          JUNO_FORGEJO_RELEASE_REPO: ${{ vars.JUNO_FORGEJO_RELEASE_REPO }}
+          JUNO_RELEASE_BASE_SHA: ${{ vars.JUNO_RELEASE_BASE_SHA }}
+          JUNO_REPOSITORY: ${{ forgejo.repository }}
+          JUNO_SERVER_URL: ${{ forgejo.server_url }}
+          JUNO_API_URL: ${{ forgejo.api_url }}
+          JUNO_EVENT: ${{ forgejo.event_name }}
+          JUNO_REF: ${{ forgejo.ref }}
+          FORGEJO_TOKEN: ${{ secrets.JUNO_FORGEJO_RELEASE_TOKEN }}
+          GIT_CREDENTIALS: ${{ secrets.JUNO_FORGEJO_GIT_CREDENTIALS }}
+          RETRY_TAG: ${{ inputs.tag }}
+          RETRY_SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$JUNO_EVENT" = 'workflow_dispatch' ]; then
+            node scripts/ci/release.mjs forgejo retry "$RETRY_TAG" "$RETRY_SHA"
+          else
+            node scripts/ci/release.mjs forgejo release
+          fi
+      - name: Deploy the versioned build to production
+        if: steps.release.outputs.version != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: npm exec --no -- wrangler pages deploy dist --project-name=juno --branch=main --commit-hash="$RELEASE_SHA"

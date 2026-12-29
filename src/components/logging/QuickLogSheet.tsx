@@ -7,6 +7,7 @@ interface QuickLogSheetProps {
   onClose: () => void;
   onSelect: (type: RecordType) => void;
   title?: string;
+  initialFocus?: string;
 }
 
 /** Type picker shown by the "log today" shortcut. */
@@ -15,9 +16,10 @@ export function QuickLogSheet({
   onClose,
   onSelect,
   title = 'Log for today',
+  initialFocus,
 }: QuickLogSheetProps) {
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={title}>
+    <BottomSheet isOpen={isOpen} onClose={onClose} title={title} initialFocus={initialFocus}>
       <RecordTypeTiles onSelect={onSelect} />
     </BottomSheet>
   );

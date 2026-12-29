@@ -210,13 +210,15 @@ describe('predictions', () => {
       expect(getDaysUntilNextPeriod(cycleStart, 28)).toBe(14);
     });
 
-    it('should return 0 when past due', () => {
+    it('distinguishes the estimated start day from a passed estimate', () => {
+      const cycleStart = new Date(2024, 0, 1).getTime();
+      vi.setSystemTime(new Date(2024, 0, 29, 12));
+      expect(getDaysUntilNextPeriod(cycleStart, 28)).toBe(0);
+
       const today = new Date(2024, 1, 5, 12, 0);
       vi.setSystemTime(today);
 
-      const cycleStart = new Date(2024, 0, 1).getTime();
-      // Day 36 of 28-day cycle = max(0, 28 - 36 + 1) = 0
-      expect(getDaysUntilNextPeriod(cycleStart, 28)).toBe(0);
+      expect(getDaysUntilNextPeriod(cycleStart, 28)).toBe(-7);
     });
   });
 
@@ -243,12 +245,18 @@ describe('predictions', () => {
       const feb5 = new Date(2024, 1, 5).getTime();
       expect(getCycleDayForDate(feb5, cycleStart)).toBe(9);
     });
+
+    it('counts calendar days across the European spring clock change', () => {
+      const cycleStart = new Date(2026, 2, 28, 19).getTime();
+      const march30 = new Date(2026, 2, 30, 8).getTime();
+      expect(getCycleDayForDate(march30, cycleStart)).toBe(3);
+    });
   });
 
   describe('isDateInPredictedPeriod', () => {
     const prediction: CyclePrediction = {
       nextPeriodStart: new Date(2024, 1, 1).getTime(),
-      nextPeriodEnd: new Date(2024, 1, 5).getTime(),
+      nextPeriodEnd: new Date(2024, 1, 6).getTime(),
       cycleLength: 28,
       periodLength: 5,
       confidence: 'medium',
@@ -276,7 +284,7 @@ describe('predictions', () => {
     });
 
     it('should return false for date after period', () => {
-      const after = new Date(2024, 1, 10).getTime();
+      const after = new Date(2024, 1, 6).getTime();
       expect(isDateInPredictedPeriod(after, prediction)).toBe(false);
     });
 
@@ -325,25 +333,28 @@ describe('predictions', () => {
       expect(result?.basedOnCycles).toBe(1);
     });
 
-    it('should calculate weighted average from multiple cycles', () => {
+    it('weights more recent cycle and period lengths more heavily', () => {
       const baseDate = new Date(2024, 0, 1).getTime();
       const cycles = [
-        createCycle(1, baseDate, 26, 4),
+        createCycle(1, baseDate, 26, 3),
         createCycle(2, baseDate + 26 * MS_PER_DAY, 28, 5),
-        createCycle(3, baseDate + 54 * MS_PER_DAY, 30, 6),
+        createCycle(3, baseDate + 54 * MS_PER_DAY, 30, 8),
         createCycle(4, baseDate + 84 * MS_PER_DAY), // Current cycle
       ];
 
       const result = predictNextCycle({
-        cycles,
+        cycles: [...cycles].reverse(),
         profile: createProfile(),
       });
 
       expect(result).not.toBeNull();
       expect(result?.basedOnCycles).toBe(3);
-      // Weighted average calculation: oldest values get highest weight in this implementation
-      // [26, 28, 30] with weights [2.25, 1.5, 1] = (26*2.25 + 28*1.5 + 30*1) / 4.75 = 27
-      expect(result?.cycleLength).toBe(27);
+      expect(result?.cycleLength).toBeGreaterThan(28);
+      expect(result?.periodLength).toBeGreaterThan(16 / 3);
+      expect(calculateCycleStatistics(cycles)).toMatchObject({
+        averageCycleLength: result?.cycleLength,
+        averagePeriodLength: result?.periodLength,
+      });
     });
 
     it('should determine high confidence with 6+ consistent cycles', () => {
@@ -414,6 +425,19 @@ describe('predictions', () => {
       // Next period should be 28 days after Jan 29 = Feb 26
       const expectedNextStart = startDate + 28 * MS_PER_DAY + 28 * MS_PER_DAY;
       expect(result?.nextPeriodStart).toBe(expectedNextStart);
+    });
+
+    it('forecasts the correct local dates across the European autumn clock change', () => {
+      const result = predictNextCycle({
+        cycles: [createCycle(1, new Date(2026, 9, 20).getTime())],
+        profile: createProfile(),
+      })!;
+
+      expect(result.nextPeriodStart).toBe(new Date(2026, 10, 17).getTime());
+      expect(result.nextPeriodEnd).toBe(new Date(2026, 10, 22).getTime());
+      expect([16, 17, 18, 19, 20, 21, 22].filter(day =>
+        isDateInPredictedPeriod(new Date(2026, 10, day, 12).getTime(), result)
+      )).toEqual([17, 18, 19, 20, 21]);
     });
 
     it('should use last 12 cycles maximum', () => {

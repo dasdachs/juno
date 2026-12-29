@@ -55,25 +55,19 @@ describe('SymptomLogForm', () => {
   });
 
   describe('rendering', () => {
-    it('should render the form when isOpen is true', () => {
-      render(<SymptomLogForm {...defaultProps} />);
-
-      expect(screen.getByText('Log Symptoms')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-    });
-
     it('should not render content when isOpen is false', () => {
       render(<SymptomLogForm {...defaultProps} isOpen={false} />);
 
       expect(screen.queryByText('Log Symptoms')).not.toBeInTheDocument();
     });
 
-    it('should display the date label', () => {
-      const testDate = new Date('2024-03-15').getTime();
+    it('identifies a new entry by type and local date and offers no deletion', () => {
+      const testDate = new Date(2024, 2, 15).getTime();
       render(<SymptomLogForm {...defaultProps} date={testDate} />);
 
+      expect(screen.getByRole('dialog', { name: 'Log Symptoms' })).toBeInTheDocument();
       expect(screen.getByText('March 15, 2024')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     });
   });
 
@@ -83,17 +77,6 @@ describe('SymptomLogForm', () => {
 
       const saveButton = screen.getByRole('button', { name: 'Save' });
       expect(saveButton).toBeDisabled();
-    });
-
-    it('should enable Save button when symptoms are selected', () => {
-      render(<SymptomLogForm {...defaultProps} />);
-
-      // Click on a symptom button to select it
-      const crampsSymptom = screen.getByText('Cramps');
-      fireEvent.click(crampsSymptom);
-
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      expect(saveButton).not.toBeDisabled();
     });
   });
 
@@ -105,14 +88,18 @@ describe('SymptomLogForm', () => {
       const crampsSymptom = screen.getByText('Cramps');
       fireEvent.click(crampsSymptom);
 
-      // Click save
+      fireEvent.change(screen.getByPlaceholderText('Any additional notes...'), {
+        target: { value: 'Test note' },
+      });
       const saveButton = screen.getByRole('button', { name: 'Save' });
+      expect(saveButton).toBeEnabled();
       fireEvent.click(saveButton);
 
       await waitFor(() => {
         expect(mockAddRecord).toHaveBeenCalledWith({
           type: 'symptom',
           data: expect.objectContaining({
+            notes: 'Test note',
             symptoms: expect.arrayContaining([
               expect.objectContaining({ type: 'cramps' }),
             ]),
@@ -160,26 +147,6 @@ describe('SymptomLogForm', () => {
   });
 
   describe('delete functionality', () => {
-    it('should not show Delete button for new records', () => {
-      render(<SymptomLogForm {...defaultProps} />);
-
-      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    });
-
-    it('should show Delete button for existing records', () => {
-      const existingRecord = {
-        id: 'test-id',
-        data: {
-          date: Date.now(),
-          symptoms: [{ type: 'cramps' as const, severity: 2 as const }],
-        },
-      };
-
-      render(<SymptomLogForm {...defaultProps} existingRecord={existingRecord} />);
-
-      expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
-    });
-
     it('should call deleteRecord when Delete is clicked', async () => {
       const existingRecord = {
         id: 'test-id',
@@ -211,17 +178,6 @@ describe('SymptomLogForm', () => {
       fireEvent.click(cancelButton);
 
       expect(defaultProps.onClose).toHaveBeenCalled();
-    });
-  });
-
-  describe('notes field', () => {
-    it('should allow entering notes', () => {
-      render(<SymptomLogForm {...defaultProps} />);
-
-      const notesInput = screen.getByPlaceholderText('Any additional notes...');
-      fireEvent.change(notesInput, { target: { value: 'Test note' } });
-
-      expect(notesInput).toHaveValue('Test note');
     });
   });
 });

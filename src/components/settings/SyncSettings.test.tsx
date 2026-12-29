@@ -1,21 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { SyncSettings } from './SyncSettings';
 
 const mockPush = vi.fn();
-const mockDownload = vi.fn();
 
 vi.mock('../../lib/sync/SyncEngine', () => ({
   SyncEngine: class {
     push = mockPush;
-    pull = vi.fn();
   },
 }));
 
 vi.mock('../../lib/sync/adapters/FileSyncAdapter', () => ({
-  FileSyncAdapter: class {
-    download = mockDownload;
-  },
+  FileSyncAdapter: class {},
 }));
 
 vi.mock('../../lib/db', () => ({
@@ -33,8 +29,7 @@ function fill(pass: string, confirm: string) {
 describe('SyncSettings push validation', () => {
   beforeEach(() => {
     mockPush.mockReset();
-    mockPush.mockResolvedValue(undefined);
-    mockDownload.mockReset();
+    mockPush.mockResolvedValue({ unreadable: 0 });
   });
 
   it('refuses a weak passphrase', async () => {
@@ -54,6 +49,17 @@ describe('SyncSettings push validation', () => {
   it('pushes with a strong, confirmed passphrase', async () => {
     render(<SyncSettings />);
     fill(STRONG, STRONG);
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(STRONG));
+    expect(await screen.findByText(/encrypted sync file downloaded successfully/i)).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith(STRONG);
+    expect(screen.getByLabelText('Sync passphrase')).toHaveValue('');
+    expect(screen.getByLabelText('Confirm sync passphrase')).toHaveValue('');
+  });
+
+  it('reports a failed export and lets the user retry', async () => {
+    mockPush.mockRejectedValueOnce(new Error('Export failed'));
+    render(<SyncSettings />);
+    fill(STRONG, STRONG);
+    expect(await screen.findByText(/export failed/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Push/ })).toBeEnabled();
   });
 });

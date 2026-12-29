@@ -19,6 +19,7 @@ import {
 } from '../crypto';
 import { readVault } from '../exportImport';
 import { assertValidPayload } from '../payloadValidation';
+import { reconcilePeriodHistory } from '../periodHistory';
 import type { SyncAdapter, SyncMetadata } from './types';
 import type { HealthRecord, CycleData, UserProfile } from '../types';
 
@@ -144,10 +145,9 @@ export class SyncEngine {
     let cyclesUpdated = 0;
     let profileUpdated = false;
 
-    const deviceId = await this.getDeviceId();
-
     // One transaction: the merge applies completely or not at all.
     await db.transaction('rw', db.records, db.cycles, db.userProfile, async () => {
+      const changedPeriods = new Set<string>();
       // Merge records (last-write-wins, local wins on tie)
       for (const incoming of payload.records) {
         // A deleted record must never bring its content back with it
@@ -155,24 +155,13 @@ export class SyncEngine {
         const existingEncrypted = await db.records.get(remoteRecord.id);
         const existingRecord = existingEncrypted && readLocal(decryptRecord, existingEncrypted);
 
-        if (!existingRecord) {
-          // New record (or the local copy is unreadable)
-          const encrypted = encryptRecord(remoteRecord);
-          await db.records.put(encrypted);
-          recordsAdded++;
-        } else {
-          if (remoteRecord.updatedAt > existingRecord.updatedAt) {
-            // Remote is newer
-            const encrypted = encryptRecord(remoteRecord);
-            await db.records.put(encrypted);
-            recordsUpdated++;
-          } else if (
-            remoteRecord.updatedAt === existingRecord.updatedAt &&
-            result.metadata.deviceId !== deviceId
-          ) {
-            // Tie: keep local (conservative)
-            continue;
-          }
+        if (existingRecord && remoteRecord.updatedAt <= existingRecord.updatedAt) continue;
+        await db.records.put(encryptRecord(remoteRecord));
+        if (existingRecord) recordsUpdated++;
+        else recordsAdded++;
+        // A tombstone no longer carries the type of the original record.
+        if (existingRecord?.type === 'period' || remoteRecord.type === 'period') {
+          changedPeriods.add(remoteRecord.id);
         }
       }
 
@@ -200,6 +189,10 @@ export class SyncEngine {
             cyclesUpdated++;
           }
         }
+      }
+
+      if (changedPeriods.size || cyclesAdded || cyclesUpdated) {
+        await reconcilePeriodHistory(changedPeriods);
       }
 
       // Merge profile

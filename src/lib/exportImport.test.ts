@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { initCrypto, createVault, lock, encryptRecord, decryptRecord, encryptCycleData, encryptUserProfile, generateId, sealWithPassword } from './crypto';
 import { db, clearAllData } from './db';
-import { exportData, importData, parseManifest } from './exportImport';
+import { exportData, importData, parseManifest, readVault } from './exportImport';
+import { addRecords, deleteRecord } from './recordWrites';
 import type { HealthRecord, NoteData, CycleData, UserProfile } from './types';
 
 const VAULT_PW = 'vault password 123';
@@ -130,6 +131,20 @@ describe('exportImport', () => {
     expect(result).toEqual({ recordsImported: 1, cyclesImported: 1, profileImported: true });
   });
 
+  it('keeps independent history and rebuilds only the logged cycle after a backup round trip', async () => {
+    const independent = { ...cycle, periodLength: 4, periodEndDate: new Date(2023, 10, 17).getTime() };
+    await db.cycles.put(encryptCycleData(independent));
+    const [logged] = await addRecords([{
+      type: 'period', data: { date: new Date(2024, 1, 10).getTime(), flowIntensity: 'medium' }, tags: [],
+    }]);
+    const backup = await readBlob(await exportData(BACKUP_PW));
+    await wipeData();
+    await importData(backup, BACKUP_PW, 'replace');
+    expect((await readVault()).cycles).toHaveLength(2);
+    await deleteRecord(logged.id);
+    expect((await readVault()).cycles.filter(c => !c.deletedAt)).toEqual([independent]);
+  });
+
   it('rejects files without a valid manifest', async () => {
     await expect(importData('{"foo":1}', BACKUP_PW, 'merge')).rejects.toThrow(
       'Invalid or unsupported backup file format'
@@ -142,6 +157,34 @@ describe('exportImport', () => {
       return JSON.stringify({ manifest: { version: 1, exportedAt: Date.now() }, ...sealed });
     }
     const emptySettings = { sessionTimeout: 1, periodReminderEnabled: false, periodReminderDays: 3 };
+
+    it('derives a missing cycle from imported days and rolls back a conflicting merge', async () => {
+      const period: HealthRecord = {
+        ...note(''), type: 'period', data: { date: new Date(2026, 2, 1).getTime(), flowIntensity: 'heavy' },
+      };
+      const backup = await backupOf({ records: [period], cycles: [], profile: null });
+      await importData(backup, BACKUP_PW, 'merge');
+      const before = await readVault();
+      expect(before.cycles).toMatchObject([{ startDate: period.data.date, periodLength: 1 }]);
+      const conflict = await backupOf({
+        records: [note('unrelated'), { ...period, id: generateId() }], cycles: [cycle], profile: null,
+      });
+      await expect(importData(conflict, BACKUP_PW, 'merge')).rejects.toThrow(/period is already logged/i);
+      expect(await readVault()).toEqual(before);
+    });
+
+    it('can still restore both notes from a legacy duplicate day without counting two cycles', async () => {
+      const entries = ['first', 'second'].map(notes => ({
+        ...note(''), type: 'period', data: { date: 1700000000000, flowIntensity: 'medium', notes },
+      }));
+      const backup = await backupOf({ records: entries, cycles: [], profile: null });
+      await importData(backup, BACKUP_PW, 'replace');
+      const restored = await readVault();
+      expect(restored.records).toEqual(expect.arrayContaining(entries));
+      expect(restored.cycles).toHaveLength(1);
+      await deleteRecord(entries[0].id);
+      expect((await readVault()).cycles).toEqual(restored.cycles);
+    });
 
     let deletedBackup: string;
     let deleted: HealthRecord;

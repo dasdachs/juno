@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRecords } from '../../hooks/useRecords';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
+import { PeriodDayConflict } from '../../lib/periodHistory';
 import type { RecordData, RecordType } from '../../lib/types';
 
 interface LogSubmitOptions {
@@ -35,6 +36,10 @@ export function useLogSubmit(options: LogSubmitOptions) {
       showToast(doneToast);
       onClose();
     } catch (error) {
+      if (error instanceof PeriodDayConflict) {
+        showToast(error.message, 'error');
+        return;
+      }
       logger.error(`Failed to ${verb} ${logName}:`, error);
       showToast(`Couldn't ${verb} your ${noun}. Please try again.`, 'error');
     } finally {

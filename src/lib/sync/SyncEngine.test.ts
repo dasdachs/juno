@@ -2,6 +2,8 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import sodium from 'libsodium-wrappers-sumo';
 import { sealWithPassword, initCrypto, createVault, lock, encryptRecord, decryptRecord, encryptCycleData, generateId } from '../crypto';
 import { db, clearAllData } from '../db';
+import { readVault } from '../exportImport';
+import { addRecords } from '../recordWrites';
 import { SyncEngine } from './SyncEngine';
 import type { SyncAdapter, SyncMetadata, SyncResult } from './types';
 import type { HealthRecord, NoteData, CycleData } from '../types';
@@ -123,6 +125,24 @@ describe('SyncEngine', () => {
   it('pull with nothing on the remote adds nothing', async () => {
     const result = await engine.pull(PASSPHRASE);
     expect(result.recordsAdded).toBe(0);
+  });
+
+  it('reconciles a remote period deletion even when no cycle was sent', async () => {
+    const [period] = await addRecords([{
+      type: 'period', data: { date: new Date(2026, 2, 1).getTime(), flowIntensity: 'light' }, tags: [],
+    }]);
+    const deleted = { ...period, updatedAt: period.updatedAt + 1, deletedAt: period.updatedAt + 1 };
+    const sealed = await sealWithPassword(
+      JSON.stringify({ records: [deleted], cycles: [], profile: null }), PASSPHRASE
+    );
+    adapter.stored = {
+      data: u8(JSON.stringify(sealed)),
+      metadata: { deviceId: 'other', timestamp: Date.now(), version: 3 },
+    };
+    await engine.pull(PASSPHRASE);
+    const vault = await readVault();
+    expect(vault.records.filter(r => !r.deletedAt)).toEqual([rec]);
+    expect(vault.cycles.filter(c => !c.deletedAt)).toEqual([cycle]);
   });
 
   it('pull stores a remote soft-deleted record with content as a scrubbed tombstone', async () => {

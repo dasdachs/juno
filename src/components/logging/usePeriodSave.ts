@@ -1,11 +1,8 @@
 import { parse, eachDayOfInterval } from 'date-fns';
-import { useRecords } from '../../hooks/useRecords';
-import { useCycles } from '../../hooks/useCycles';
+import { addRecords, updateRecord } from '../../lib/recordWrites';
 import { useToast } from '../../contexts/ToastContext';
 import { startOfDay } from '../../lib/predictions';
 import type { FlowIntensity, PeriodData } from '../../lib/types';
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface PeriodDraft {
   existingId?: string;
@@ -15,19 +12,17 @@ export interface PeriodDraft {
   mode: 'single' | 'multi';
   startDate: string;
   endDate: string;
+  /** Asks the user to check an unusually long range; true once they have. */
+  confirmLongRange: (days: number) => boolean;
 }
+
+/** Longest range saved without a second look; matches the setup wizard's maximum. */
+const LONG_RANGE_DAYS = 14;
+const FUTURE_MESSAGE = "Periods can't be logged for future dates.";
 
 /** Persists a period entry: an update, a single day, or one record per day of a range. */
 export function usePeriodSave(draft: PeriodDraft) {
-  const { addRecord, updateRecord, refresh } = useRecords();
-  const { startNewCycle, currentCycle } = useCycles();
   const { showToast } = useToast();
-
-  const startCycleIfNeeded = async (day: number) => {
-    const isFirstPeriodLog =
-      !currentCycle || (!currentCycle.periodEndDate && day > currentCycle.startDate + WEEK_MS);
-    if (isFirstPeriodLog) await startNewCycle(day);
-  };
 
   return async (): Promise<boolean | void> => {
     const { existingId, flowIntensity, notes, mode } = draft;
@@ -35,11 +30,16 @@ export function usePeriodSave(draft: PeriodDraft) {
     const dataFor = (date: number): PeriodData => ({ date, flowIntensity, notes: notes.trim() || undefined });
     const normalizedDate = startOfDay(draft.date);
 
+    const today = startOfDay(Date.now());
+
     if (existingId) {
       await updateRecord(existingId, { data: dataFor(normalizedDate) });
     } else if (mode === 'single') {
-      await startCycleIfNeeded(normalizedDate);
-      await addRecord({ type: 'period', data: dataFor(normalizedDate), tags: [] });
+      if (normalizedDate > today) {
+        showToast(FUTURE_MESSAGE, 'error');
+        return false;
+      }
+      await addRecords([{ type: 'period', data: dataFor(normalizedDate), tags: [] }]);
     } else {
       // Parse with date-fns so the range is interpreted in local time.
       const start = parse(draft.startDate, 'yyyy-MM-dd', new Date());
@@ -48,12 +48,15 @@ export function usePeriodSave(draft: PeriodDraft) {
         showToast('The start date must be on or before the end date.', 'error');
         return false;
       }
-      await startCycleIfNeeded(startOfDay(start.getTime()));
-      for (const day of eachDayOfInterval({ start, end })) {
-        await addRecord({ type: 'period', data: dataFor(startOfDay(day.getTime())), tags: [] });
+      if (end.getTime() > today) {
+        showToast(FUTURE_MESSAGE, 'error');
+        return false;
       }
-      // Ensure all records are loaded after multi-day addition
-      await refresh();
+      const days = eachDayOfInterval({ start, end });
+      if (days.length > LONG_RANGE_DAYS && !draft.confirmLongRange(days.length)) return false;
+      await addRecords(days.map(day => ({
+        type: 'period', data: dataFor(day.getTime()), tags: [],
+      })));
     }
   };
 }

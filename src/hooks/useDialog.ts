@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { registerDialog } from '../lib/dialogHistory';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -10,17 +11,28 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 /**
- * Modal dialog behaviour shared by every sheet: Escape to close, focus moved
+ * Modal dialog behaviour shared by every sheet: Escape or Back to close, focus moved
  * into the dialog and trapped there, body scroll locked, and focus returned to
  * whatever was focused before it opened.
+ *
+ * `initialFocus` names the `data-focus-key` to focus on opening, when present.
  *
  * Attach the returned ref to the dialog element.
  */
 export function useDialog<T extends HTMLElement = HTMLDivElement>(
   isOpen: boolean,
-  onClose: () => void
+  onClose: () => void,
+  initialFocus?: string
 ) {
   const dialogRef = useRef<T>(null);
+  // Read through a ref so a new callback on each render is not mistaken for
+  // the dialog closing and reopening, which would steal focus mid-typing.
+  const onCloseRef = useRef(onClose);
+  const initialFocusRef = useRef(initialFocus);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    initialFocusRef.current = initialFocus;
+  }, [onClose, initialFocus]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -35,12 +47,15 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(
       );
 
     // Move focus into the dialog so keyboard and screen reader users land here.
-    (focusableItems()[0] ?? dialogRef.current)?.focus();
+    const items = focusableItems();
+    const requested = items.find(item => item.dataset.focusKey && item.dataset.focusKey === initialFocusRef.current);
+    (requested ?? items[0] ?? dialogRef.current)?.focus();
+    const unregister = registerDialog(() => onCloseRef.current());
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -70,11 +85,12 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      unregister();
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return dialogRef;
 }

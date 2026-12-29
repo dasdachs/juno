@@ -8,11 +8,8 @@ export function useCalendarMonth() {
   const prevMonth = useCallback(() => setCurrentDate((date) => subMonths(date, 1)), []);
   const nextMonth = useCallback(() => setCurrentDate((date) => addMonths(date, 1)), []);
   const today = useCallback(() => setCurrentDate(new Date()), []);
-  const setMonth = useCallback((month: number) => {
-    setCurrentDate((date) => new Date(date.getFullYear(), month, 1));
-  }, []);
-  const setYear = useCallback((year: number) => {
-    setCurrentDate((date) => new Date(year, date.getMonth(), 1));
+  const goToMonth = useCallback((year: number, month: number) => {
+    setCurrentDate(new Date(year, month, 1));
   }, []);
 
   return {
@@ -21,7 +18,6 @@ export function useCalendarMonth() {
     prevMonth,
     nextMonth,
     today,
-    setMonth,
-    setYear,
+    goToMonth,
   };
 }

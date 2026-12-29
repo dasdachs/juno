@@ -6,12 +6,6 @@ import { formatLongDate, formatShortDate } from '../../lib/dateFormat';
 
 const mockRecords: HealthRecord[] = [];
 
-vi.mock('../../hooks/useRecords', () => ({
-  useRecords: () => ({
-    getRecordsByDate: () => mockRecords,
-  }),
-}));
-
 vi.mock('../../contexts/DateFormatContext', () => ({
   useDateFormat: () => ({
     dateFormat: 'us',
@@ -55,9 +49,11 @@ function makeRecord(overrides: Partial<HealthRecord> = {}): HealthRecord {
 describe('DayDetailSheet', () => {
   const defaultProps = {
     day: makeDay(),
+    records: mockRecords,
     onClose: vi.fn(),
     onLog: vi.fn(),
     onEditRecord: vi.fn(),
+    onEditStart: vi.fn(),
   };
 
   beforeEach(() => {
@@ -85,6 +81,16 @@ describe('DayDetailSheet', () => {
       expect(defaultProps.onLog).toHaveBeenCalledWith('period', day.timestamp);
     });
 
+    it('still opens a period that an earlier version saved on a future day', () => {
+      const date = new Date(new Date().getFullYear() + 1, 0, 15);
+      const day = makeDay({ date, timestamp: date.getTime(), isPeriod: true });
+      render(<DayDetailSheet {...defaultProps} day={day} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Log Period' }));
+
+      expect(defaultProps.onLog).toHaveBeenCalledWith('period', day.timestamp);
+    });
+
     it('should offer every record type', () => {
       render(<DayDetailSheet {...defaultProps} />);
 
@@ -95,13 +101,6 @@ describe('DayDetailSheet', () => {
   });
 
   describe('editing existing records', () => {
-    it('should render each logged record as a button', () => {
-      mockRecords.push(makeRecord());
-      render(<DayDetailSheet {...defaultProps} />);
-
-      expect(screen.getByRole('button', { name: /edit medium flow/i })).toBeInTheDocument();
-    });
-
     it('should call onEditRecord with the full record when tapped', () => {
       const record = makeRecord();
       mockRecords.push(record);

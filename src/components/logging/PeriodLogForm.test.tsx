@@ -1,30 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { addDays, format } from 'date-fns';
 import { PeriodLogForm } from './PeriodLogForm';
+import { addRecords as mockAddRecords, updateRecord as mockUpdateRecord } from '../../lib/recordWrites';
 
-// Mock useRecords hook
-const mockAddRecord = vi.fn(() => Promise.resolve());
-const mockUpdateRecord = vi.fn(() => Promise.resolve());
 const mockDeleteRecord = vi.fn(() => Promise.resolve());
-const mockRefresh = vi.fn(() => Promise.resolve());
+
+vi.mock('../../lib/recordWrites', () => ({ addRecords: vi.fn(), updateRecord: vi.fn() }));
 
 vi.mock('../../hooks/useRecords', () => ({
-  useRecords: () => ({
-    addRecord: mockAddRecord,
-    updateRecord: mockUpdateRecord,
-    deleteRecord: mockDeleteRecord,
-    refresh: mockRefresh,
-  }),
-}));
-
-// Mock useCycles hook
-const mockStartNewCycle = vi.fn(() => Promise.resolve());
-
-vi.mock('../../hooks/useCycles', () => ({
-  useCycles: () => ({
-    startNewCycle: mockStartNewCycle,
-    currentCycle: null,
-  }),
+  useRecords: () => ({ deleteRecord: mockDeleteRecord }),
 }));
 
 // Mock logger
@@ -67,25 +52,19 @@ describe('PeriodLogForm', () => {
   });
 
   describe('rendering', () => {
-    it('should render the form when isOpen is true', () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      expect(screen.getByText('Log Period')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-    });
-
     it('should not render content when isOpen is false', () => {
       render(<PeriodLogForm {...defaultProps} isOpen={false} />);
 
       expect(screen.queryByText('Log Period')).not.toBeInTheDocument();
     });
 
-    it('should display the date label', () => {
-      const testDate = new Date('2024-03-15').getTime();
+    it('identifies a new entry by type and local date and offers no deletion', () => {
+      const testDate = new Date(2024, 2, 15).getTime();
       render(<PeriodLogForm {...defaultProps} date={testDate} />);
 
+      expect(screen.getByRole('dialog', { name: 'Log Period' })).toBeInTheDocument();
       expect(screen.getByText('March 15, 2024')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     });
 
     it('should display mode toggle buttons', () => {
@@ -111,58 +90,33 @@ describe('PeriodLogForm', () => {
       const saveButton = screen.getByRole('button', { name: 'Save' });
       expect(saveButton).toBeDisabled();
     });
-
-    it('should enable Save button when flow intensity is selected', () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      // Click on a flow intensity
-      const mediumFlow = screen.getByText('Medium');
-      fireEvent.click(mediumFlow);
-
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      expect(saveButton).not.toBeDisabled();
-    });
   });
 
   describe('form submission - single day mode', () => {
-    it('should call addRecord when saving a new period log', async () => {
-      render(<PeriodLogForm {...defaultProps} />);
+    it('saves the first period entry at local midnight', async () => {
+      const day = new Date(2024, 2, 15).getTime();
+      render(<PeriodLogForm {...defaultProps} date={new Date(2024, 2, 15, 16).getTime()} />);
 
       // Select flow intensity
       const mediumFlow = screen.getByText('Medium');
       fireEvent.click(mediumFlow);
 
-      // Click save
       const saveButton = screen.getByRole('button', { name: 'Save' });
+      expect(saveButton).toBeEnabled();
       fireEvent.click(saveButton);
 
       await waitFor(() => {
-        expect(mockAddRecord).toHaveBeenCalledWith({
+        expect(mockAddRecords).toHaveBeenCalledWith([{
           type: 'period',
           data: expect.objectContaining({
+            date: day,
             flowIntensity: 'medium',
           }),
           tags: [],
-        });
+        }]);
       });
 
       expect(defaultProps.onClose).toHaveBeenCalled();
-    });
-
-    it('should start a new cycle when no current cycle exists', async () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      // Select flow intensity
-      const mediumFlow = screen.getByText('Medium');
-      fireEvent.click(mediumFlow);
-
-      // Click save
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      fireEvent.click(saveButton);
-
-      await waitFor(() => {
-        expect(mockStartNewCycle).toHaveBeenCalled();
-      });
     });
 
     it('should call updateRecord when editing an existing record', async () => {
@@ -175,6 +129,8 @@ describe('PeriodLogForm', () => {
       };
 
       render(<PeriodLogForm {...defaultProps} existingRecord={existingRecord} />);
+
+      expect(screen.getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
 
       // Change flow intensity
       const heavyFlow = screen.getByText('Heavy');
@@ -198,15 +154,75 @@ describe('PeriodLogForm', () => {
   });
 
   describe('multi-day mode', () => {
-    it('should show date range inputs when Multiple Days is selected', () => {
-      render(<PeriodLogForm {...defaultProps} />);
+    it('saves each local day in the range, including both endpoints', async () => {
+      render(<PeriodLogForm {...defaultProps} date={new Date(2024, 2, 9).getTime()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Multiple Days' }));
+      fireEvent.change(screen.getByLabelText('End Date'), { target: { value: '2024-03-11' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-      // Click Multiple Days mode
-      const multiDayButton = screen.getByText('Multiple Days');
-      fireEvent.click(multiDayButton);
+      await waitFor(() => expect(defaultProps.onClose).toHaveBeenCalledOnce());
+      expect(mockAddRecords).toHaveBeenCalledOnce();
+      expect(mockAddRecords).toHaveBeenCalledWith([9, 10, 11].map(day => ({
+        type: 'period',
+        data: expect.objectContaining({ date: new Date(2024, 2, day).getTime(), flowIntensity: 'medium' }),
+        tags: [],
+      })));
+    });
 
-      expect(screen.getByText('Start Date')).toBeInTheDocument();
-      expect(screen.getByText('End Date')).toBeInTheDocument();
+    it('rejects a reversed range without creating a cycle or losing the draft', async () => {
+      render(<PeriodLogForm {...defaultProps} date={new Date(2024, 2, 9).getTime()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Multiple Days' }));
+      fireEvent.change(screen.getByLabelText('Start Date'), { target: { value: '2024-03-10' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith(expect.stringMatching(/start date/i), 'error'));
+      expect(mockAddRecords).not.toHaveBeenCalled();
+      expect(defaultProps.onClose).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Start Date')).toHaveValue('2024-03-10');
+    });
+
+    it('refuses a range that runs past today and keeps the draft', async () => {
+      const today = new Date();
+      const tomorrow = format(addDays(today, 1), 'yyyy-MM-dd');
+      render(<PeriodLogForm {...defaultProps} date={today.getTime()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Multiple Days' }));
+      fireEvent.change(screen.getByLabelText('End Date'), { target: { value: tomorrow } });
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith(expect.stringMatching(/future/i), 'error'));
+      expect(mockAddRecords).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('End Date')).toHaveValue(tomorrow);
+    });
+
+    it('asks for a second Save before logging an unusually long range', async () => {
+      render(<PeriodLogForm {...defaultProps} date={new Date(2024, 2, 1).getTime()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Multiple Days' }));
+      fireEvent.change(screen.getByLabelText('End Date'), { target: { value: '2024-03-15' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('15 days');
+      expect(mockAddRecords).not.toHaveBeenCalled();
+
+      // Changing the dates withdraws the confirmation.
+      fireEvent.change(screen.getByLabelText('End Date'), { target: { value: '2024-03-16' } });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('16 days');
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(mockAddRecords).toHaveBeenCalledOnce());
+    });
+
+    it('logs a 14-day range without asking', async () => {
+      render(<PeriodLogForm {...defaultProps} date={new Date(2024, 2, 1).getTime()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Multiple Days' }));
+      fireEvent.change(screen.getByLabelText('End Date'), { target: { value: '2024-03-14' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(mockAddRecords).toHaveBeenCalledOnce());
     });
 
     it('should not show mode toggle for existing records', () => {
@@ -226,26 +242,6 @@ describe('PeriodLogForm', () => {
   });
 
   describe('delete functionality', () => {
-    it('should not show Delete button for new records', () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    });
-
-    it('should show Delete button for existing records', () => {
-      const existingRecord = {
-        id: 'test-id',
-        data: {
-          date: Date.now(),
-          flowIntensity: 'medium' as const,
-        },
-      };
-
-      render(<PeriodLogForm {...defaultProps} existingRecord={existingRecord} />);
-
-      expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
-    });
-
     it('should call deleteRecord when Delete is clicked', async () => {
       const existingRecord = {
         id: 'test-id',
@@ -270,15 +266,6 @@ describe('PeriodLogForm', () => {
   });
 
   describe('cancel functionality', () => {
-    it('should call onClose when Cancel is clicked', () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      const cancelButton = screen.getByRole('button', { name: 'Cancel' });
-      fireEvent.click(cancelButton);
-
-      expect(defaultProps.onClose).toHaveBeenCalled();
-    });
-
     it('should reset mode when cancelled', () => {
       render(<PeriodLogForm {...defaultProps} />);
 
@@ -293,19 +280,12 @@ describe('PeriodLogForm', () => {
       fireEvent.click(cancelButton);
 
       expect(defaultProps.onClose).toHaveBeenCalled();
+      expect(screen.queryByLabelText('Start Date')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Single Day' })).toHaveAttribute('aria-pressed', 'true');
     });
   });
 
   describe('notes field', () => {
-    it('should allow entering notes', () => {
-      render(<PeriodLogForm {...defaultProps} />);
-
-      const notesInput = screen.getByPlaceholderText('Any additional notes...');
-      fireEvent.change(notesInput, { target: { value: 'Test note' } });
-
-      expect(notesInput).toHaveValue('Test note');
-    });
-
     it('should include notes in saved data', async () => {
       render(<PeriodLogForm {...defaultProps} />);
 
@@ -322,34 +302,18 @@ describe('PeriodLogForm', () => {
       fireEvent.click(saveButton);
 
       await waitFor(() => {
-        expect(mockAddRecord).toHaveBeenCalledWith({
+        expect(mockAddRecords).toHaveBeenCalledWith([{
           type: 'period',
           data: expect.objectContaining({
             notes: 'Test note',
           }),
           tags: [],
-        });
+        }]);
       });
     });
   });
 
   describe('existing record initialization', () => {
-    it('should pre-populate form with existing flow intensity', () => {
-      const existingRecord = {
-        id: 'test-id',
-        data: {
-          date: Date.now(),
-          flowIntensity: 'heavy' as const,
-        },
-      };
-
-      render(<PeriodLogForm {...defaultProps} existingRecord={existingRecord} />);
-
-      // The heavy option should be selected (check for styling)
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      expect(saveButton).not.toBeDisabled();
-    });
-
     it('should pre-populate form with existing notes', () => {
       const existingRecord = {
         id: 'test-id',

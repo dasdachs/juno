@@ -43,6 +43,8 @@ export function SetupStepView({ wizard }: { wizard: ReturnType<typeof useProfile
         <WeekStartStep
           value={setupData.weekStartsOn}
           onChange={(value) => setSetupData({ ...setupData, weekStartsOn: value })}
+          dateFormat={wizard.dateFormat}
+          onDateFormatChange={(value) => setSetupData({ ...setupData, dateFormat: value })}
           {...nav}
         />
       );
@@ -50,10 +52,12 @@ export function SetupStepView({ wizard }: { wizard: ReturnType<typeof useProfile
       return (
         <LastPeriodStep
           value={setupData.lastPeriodStart}
+          dateFormat={wizard.dateFormat}
           onChange={(value) => setSetupData({ ...setupData, lastPeriodStart: value })}
           onComplete={handleComplete}
           onBack={goBack}
           isSubmitting={isSubmitting}
+          error={wizard.error}
         />
       );
   }

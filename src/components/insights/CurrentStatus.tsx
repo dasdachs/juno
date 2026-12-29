@@ -7,14 +7,20 @@ interface CurrentStatusProps {
 }
 
 export function CurrentStatus({ currentCycleDay, daysUntilPeriod }: CurrentStatusProps) {
+  const estimateHasPassed = daysUntilPeriod !== null && daysUntilPeriod < 0;
+  const estimateIsToday = daysUntilPeriod === 0;
+  let estimate: string | number = daysUntilPeriod ?? '-';
+  if (estimateHasPassed) estimate = 'Passed';
+  if (estimateIsToday) estimate = 'Today';
+
   return (
     <InsightsSection title="Current Status">
       <div className="stat-grid">
         <StatCard emphasis label="Cycle Day" value={currentCycleDay ?? '-'} />
         <StatCard
           emphasis
-          label="Days Until Period"
-          value={daysUntilPeriod !== null ? daysUntilPeriod : '-'}
+          label={estimateHasPassed || estimateIsToday ? 'Estimated Period Start' : 'Days Until Period'}
+          value={estimate}
         />
       </div>
     </InsightsSection>

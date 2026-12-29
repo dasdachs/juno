@@ -5,7 +5,7 @@ import { LogFormActions } from './LogFormActions';
 describe('LogFormActions', () => {
   const defaultProps = {
     onSave: vi.fn(),
-    onCancel: vi.fn(),
+    guard: { isAsking: false, requestClose: vi.fn(), keepEditing: vi.fn(), discard: vi.fn() },
     canSave: true,
     isSubmitting: false,
   };

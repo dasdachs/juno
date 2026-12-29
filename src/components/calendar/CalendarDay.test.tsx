@@ -43,11 +43,6 @@ describe('CalendarDay', () => {
     expect(screen.getByText('15')).toBeInTheDocument();
   });
 
-  it('should be a button so it is reachable by keyboard', () => {
-    render(<CalendarDay day={makeDay()} onClick={onClick} />);
-    expect(screen.getByRole('button')).toBeInTheDocument();
-  });
-
   it('should call onClick when activated', () => {
     const day = makeDay();
     render(<CalendarDay day={day} onClick={onClick} />);

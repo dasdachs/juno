@@ -1,3 +1,4 @@
+import { parseISO } from 'date-fns';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { HealthRecord } from '../../lib/types';
 import { Card, List } from '../ui';
@@ -15,7 +16,7 @@ export function HistoryDayGroup({ group, onEdit }: HistoryDayGroupProps) {
 
   return (
     <section className="stack tight">
-      <h3 className="section-title">{formatLong(new Date(group.dateKey), true)}</h3>
+      <h3 className="section-title">{formatLong(parseISO(group.dateKey), true)}</h3>
       <Card variant="outlined" className="list-card">
         <List className="wrapping">
           {group.records.map((record) => (

@@ -1,10 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { AuthProvider, useAuth } from './AuthContext';
 import type { ReactNode } from 'react';
-
-// Use a very long timeout to avoid the session timer firing during tests
-const LONG_TIMEOUT = 24 * 60 * 60 * 1000; // 24 hours
 
 // Mock crypto module
 vi.mock('../lib/crypto', () => ({
@@ -22,7 +19,7 @@ vi.mock('../lib/db', () => ({
   getSettings: vi.fn(() =>
     Promise.resolve({
       id: 'primary',
-      sessionTimeout: 24 * 60 * 60 * 1000, // 24 hours to avoid timer issues
+      sessionTimeout: 15 * 60 * 1000,
       periodReminderEnabled: false,
       periodReminderDays: 3,
     })
@@ -40,121 +37,62 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers({ shouldAdvanceTime: false });
-    (crypto.isUnlocked as ReturnType<typeof vi.fn>).mockReturnValue(false);
-    (db.getSettings as ReturnType<typeof vi.fn>).mockResolvedValue({
-      id: 'primary',
-      sessionTimeout: LONG_TIMEOUT,
-      periodReminderEnabled: false,
-      periodReminderDays: 3,
-    });
+    vi.mocked(crypto.isUnlocked).mockReturnValue(false);
+    vi.mocked(db.hasExistingVault).mockResolvedValue(false);
   });
 
-  afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
+  async function renderAuth() {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    return result;
+  }
 
   describe('initialization', () => {
     it('should initialize crypto and check for existing vault', async () => {
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
+      vi.mocked(db.hasExistingVault).mockResolvedValue(true);
+      const result = await renderAuth();
 
       expect(crypto.initCrypto).toHaveBeenCalled();
       expect(db.hasExistingVault).toHaveBeenCalled();
-    });
-
-    it('should set hasVault based on existing vault', async () => {
-      (db.hasExistingVault as ReturnType<typeof vi.fn>).mockResolvedValue(true);
-
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
       expect(result.current.hasVault).toBe(true);
-    });
-
-    it('should set isAuthenticated if already unlocked', async () => {
-      (crypto.isUnlocked as ReturnType<typeof vi.fn>).mockReturnValue(true);
-
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.isAuthenticated).toBe(true);
+      expect(result.current.isAuthenticated).toBe(false);
     });
   });
 
   describe('unlock', () => {
-    it('should return true on successful unlock and call crypto.unlock', async () => {
-      (crypto.unlock as ReturnType<typeof vi.fn>).mockResolvedValue(true);
+    it('unlocks without persisting an unlock timestamp', async () => {
+      vi.mocked(crypto.unlock).mockResolvedValue(true);
 
-      const { result } = renderHook(() => useAuth(), { wrapper });
+      const result = await renderAuth();
 
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      let success: boolean;
       await act(async () => {
-        success = await result.current.unlock('password123');
+        await expect(result.current.unlock('password123')).resolves.toBe(true);
       });
 
-      expect(success!).toBe(true);
       expect(crypto.unlock).toHaveBeenCalledWith('password123');
-    });
-
-    it('should return false on failed unlock', async () => {
-      (crypto.unlock as ReturnType<typeof vi.fn>).mockResolvedValue(false);
-
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      let success: boolean;
-      await act(async () => {
-        success = await result.current.unlock('wrongpassword');
-      });
-
-      expect(success!).toBe(false);
-      expect(result.current.isAuthenticated).toBe(false);
-    });
-
-    it('should not persist an unlock timestamp on successful unlock', async () => {
-      (crypto.unlock as ReturnType<typeof vi.fn>).mockResolvedValue(true);
-
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      await act(async () => {
-        await result.current.unlock('password123');
-      });
-
+      expect(result.current.isAuthenticated).toBe(true);
       expect(db.updateSettings).not.toHaveBeenCalledWith(
         expect.objectContaining({ lastUnlockedAt: expect.anything() })
       );
     });
+
+    it('stays locked when the password is rejected', async () => {
+      vi.mocked(crypto.unlock).mockResolvedValueOnce(false);
+      const result = await renderAuth();
+
+      await act(async () => {
+        await expect(result.current.unlock('wrongpassword')).resolves.toBe(false);
+      });
+
+      expect(result.current.isAuthenticated).toBe(false);
+    });
   });
 
   describe('lock', () => {
-    it('should call crypto.lock', async () => {
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
+    it('locks an unlocked session and stays locked on repeated requests', async () => {
+      vi.mocked(crypto.isUnlocked).mockReturnValue(true);
+      const result = await renderAuth();
+      expect(result.current.isAuthenticated).toBe(true);
 
       act(() => {
         result.current.lock();
@@ -162,35 +100,23 @@ describe('AuthContext', () => {
 
       expect(crypto.lock).toHaveBeenCalled();
       expect(result.current.isAuthenticated).toBe(false);
+
+      act(() => result.current.lock());
+      expect(result.current.isAuthenticated).toBe(false);
     });
   });
 
   describe('createNewVault', () => {
-    it('should call crypto.createVault with password', async () => {
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
+    it('creates an unlocked vault without persisting an unlock timestamp', async () => {
+      const result = await renderAuth();
 
       await act(async () => {
         await result.current.createNewVault('newpassword');
       });
 
       expect(crypto.createVault).toHaveBeenCalledWith('newpassword');
-    });
-
-    it('should not persist an unlock timestamp on vault creation', async () => {
-      const { result } = renderHook(() => useAuth(), { wrapper });
-
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      await act(async () => {
-        await result.current.createNewVault('newpassword');
-      });
-
+      expect(result.current.hasVault).toBe(true);
+      expect(result.current.isAuthenticated).toBe(true);
       expect(db.updateSettings).not.toHaveBeenCalledWith(
         expect.objectContaining({ lastUnlockedAt: expect.anything() })
       );
@@ -199,18 +125,12 @@ describe('AuthContext', () => {
 
   describe('changePassword', () => {
     it('should call crypto changePassword', async () => {
-      const { result } = renderHook(() => useAuth(), { wrapper });
+      const result = await renderAuth();
 
-      await vi.waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      let success: boolean;
       await act(async () => {
-        success = await result.current.changePassword('current', 'newpassword');
+        await expect(result.current.changePassword('current', 'newpassword')).resolves.toBe(true);
       });
 
-      expect(success!).toBe(true);
       expect(crypto.changePassword).toHaveBeenCalledWith('current', 'newpassword');
     });
   });

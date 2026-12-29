@@ -64,6 +64,10 @@ body.light {
   --on-flow-low: #40000f;
   --on-flow-high: #ffffff;
 
+  /* QR codes stay dark on light in both schemes: scanners expect it */
+  --qr-ink: #000000;
+  --qr-paper: #ffffff;
+
   --font: Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 

@@ -117,8 +117,8 @@ describe('crypto format v3', () => {
       const cycle = makeCycle();
       const rJson = JSON.stringify(encryptRecord(record));
       const cJson = JSON.stringify(encryptCycleData(cycle));
-      expect(rJson).not.toContain('note');
-      expect(rJson).not.toContain('ZEBRA');
+      expect(rJson).not.toContain('"note"');
+      expect(rJson).not.toContain(SECRET_TEXT);
       expect(rJson).not.toContain(String(record.updatedAt));
       expect(rJson).not.toContain(String(record.createdAt));
       expect(cJson).not.toContain(String(cycle.startDate));
@@ -171,9 +171,7 @@ describe('crypto format v3', () => {
       expect(() => decryptRecord({ ...b, nonce: a.nonce, ciphertext: a.ciphertext })).toThrow();
     });
 
-    it('rejects a decrypted item whose inner id differs from the wrapper id (same key)', () => {
-      // Encrypt item X under key(ids=B) is impossible via the API, so check
-      // that swapping across kinds with the same id also fails.
+    it('rejects a record and cycle swapped across entity types with the same ID', () => {
       const id = generateId();
       const rec = encryptRecord(makeNote(SECRET_TEXT, { id }));
       const cyc = encryptCycleData({ ...makeCycle(), id });

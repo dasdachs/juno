@@ -19,6 +19,7 @@ export function buildDayLabel(day: DayData, formatLong: FormatLong): string {
     parts.push('predicted period');
   }
 
+  if (day.suppliedStart) parts.push('period start');
   if (day.cycleDay) parts.push(`cycle day ${day.cycleDay}`);
 
   const logged = [

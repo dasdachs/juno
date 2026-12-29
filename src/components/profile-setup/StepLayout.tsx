@@ -7,15 +7,16 @@ interface StepLayoutProps {
   /** Material Symbol shown next to the title. */
   icon?: string;
   onBack: () => void;
+  backDisabled?: boolean;
   children: ReactNode;
 }
 
 /** Shared frame for a wizard step: back button, question, explanation, then the controls. */
-export function StepLayout({ title, description, icon, onBack, children }: StepLayoutProps) {
+export function StepLayout({ title, description, icon, onBack, backDisabled, children }: StepLayoutProps) {
   return (
     <div className="stack">
       <div>
-        <Button variant="text" icon="chevron_left" onClick={onBack}>
+        <Button variant="text" icon="chevron_left" onClick={onBack} disabled={backDisabled}>
           Back
         </Button>
       </div>

@@ -1,0 +1,47 @@
+name: Verify changes (Forgejo)
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: ['feature/**', main]
+
+jobs:
+  verify:
+    if: vars.JUNO_FORGEJO_CHECKS_ENABLED == 'true'
+    runs-on: juno-node24
+    timeout-minutes: 15
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm ci
+      - name: Check squash title and manifest versions
+        if: forgejo.event_name == 'pull_request'
+        run: node scripts/ci/check-pr.mjs "$GITHUB_EVENT_PATH"
+      - run: npm run lint
+      - run: npm run test:run
+      - run: npm run test:ci
+      - name: Build browser assets with the feature commit label
+        env:
+          JUNO_BUILD_KIND: ${{ startsWith(forgejo.ref, 'refs/heads/feature/') && 'preview' || '' }}
+          JUNO_BUILD_SHA: ${{ forgejo.sha }}
+        run: |
+          if [ -z "$JUNO_BUILD_KIND" ]; then unset JUNO_BUILD_KIND; fi
+          npm run build
+      - name: Browser tests (when available)
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts["test:e2e"] ? 0 : 1)'; then
+            npx --no-install playwright install chromium
+            npm run test:e2e
+          fi
+      - name: Upload the verified static preview assets
+        if: forgejo.event_name == 'push' && startsWith(forgejo.ref, 'refs/heads/feature/')
+        uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: preview-${{ forgejo.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1

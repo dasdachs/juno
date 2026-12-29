@@ -15,7 +15,8 @@ import {
   createVault,
   changePassword as changePwd,
 } from '../lib/crypto';
-import { hasExistingVault, getSettings } from '../lib/db';
+import { discardVaultKey, hasExistingVault, getSettings } from '../lib/db';
+import { requestPersistentStorage } from '../lib/persistentStorage';
 import { onVaultEvent } from '../lib/vaultEvents';
 
 export interface VaultContextType {
@@ -24,7 +25,8 @@ export interface VaultContextType {
   isVaultUnlocked: boolean;
   unlock: (password: string) => Promise<boolean>;
   lock: () => void;
-  createNewVault: (password: string) => Promise<void>;
+  /** `fill` runs before the vault opens; if it fails, no vault is left behind. */
+  createNewVault: (password: string, fill?: () => Promise<unknown>) => Promise<void>;
   changePassword: (current: string, newPassword: string) => Promise<boolean>;
 }
 
@@ -56,6 +58,10 @@ export function VaultProvider({ children }: VaultProviderProps) {
     }
     initialize();
   }, []);
+
+  useEffect(() => {
+    if (isVaultUnlocked) void requestPersistentStorage();
+  }, [isVaultUnlocked]);
 
   // Another tab changed the password (new vault key) or erased everything:
   // what this tab holds is no longer valid, so lock at once.
@@ -189,8 +195,20 @@ export function VaultProvider({ children }: VaultProviderProps) {
     }
   }, []);
 
-  const createNewVault = useCallback(async (password: string): Promise<void> => {
+  const createNewVault = useCallback(async (password: string, fill?: () => Promise<unknown>): Promise<void> => {
+    // Another tab may have made one since this screen opened. Replacing its
+    // key would make everything saved there unreadable.
+    if (await hasExistingVault()) {
+      throw new Error('This device already has a vault. Reload the page to unlock it.');
+    }
     await createVault(password);
+    try {
+      await fill?.();
+    } catch (error) {
+      lockVault();
+      await discardVaultKey();
+      throw error;
+    }
     setHasVault(true);
     setIsVaultUnlocked(true);
   }, []);

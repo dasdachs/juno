@@ -1,62 +1,54 @@
-import { useMemo } from 'react';
-import { useSwipeable } from 'react-swipeable';
-import { CalendarHeader } from './CalendarHeader';
-import { CalendarGrid } from './CalendarGrid';
-import { CalendarLegend } from './CalendarLegend';
-import { CycleStatus } from './CycleStatus';
-import { useCalendarMonth } from './useCalendarMonth';
-import { usePredictions } from '../../hooks/usePredictions';
 import { useProfile } from '../../hooks/useProfile';
-import { useRecords } from '../../hooks/useRecords';
-import type { DayData } from '../../lib/types';
+import type { usePredictions } from '../../hooks/usePredictions';
+import { useDateFormat } from '../../contexts/DateFormatContext';
+import { CycleStatus } from './CycleStatus';
+import { MonthOverview } from './MonthOverview';
+import type { DayData, HealthRecord } from '../../lib/types';
 
 interface CalendarProps {
+  predictions: ReturnType<typeof usePredictions>;
+  records: HealthRecord[];
+  recordsLoading: boolean;
+  getRecordsByDate: (date: number) => HealthRecord[];
   onDaySelect: (day: DayData) => void;
+  onCheckIn: () => void;
+  onLogPeriod: () => void;
 }
 
-export function Calendar({ onDaySelect }: CalendarProps) {
-  const view = useCalendarMonth();
+export function Calendar(props: CalendarProps) {
+  const { predictions, records, recordsLoading, getRecordsByDate, onDaySelect, onCheckIn, onLogPeriod } = props;
   const { profile } = useProfile();
-  const { records } = useRecords();
-  const { getMonthData, currentCycleDay, daysUntilPeriod, prediction } = usePredictions();
-
-  const monthData = useMemo(() => {
-    return getMonthData(view.year, view.month, records);
-  }, [view.year, view.month, records, getMonthData]);
-
-  const swipeHandlers = useSwipeable({
-    onSwipedLeft: view.nextMonth,
-    onSwipedRight: view.prevMonth,
-    trackMouse: false,
-    trackTouch: true,
-    delta: 50,
-  });
+  const { today: todayTimestamp, getMonthData, currentCycleDay, daysUntilPeriod, prediction, isLoading } = predictions;
+  const { formatLong } = useDateFormat();
+  const now = new Date(todayTimestamp);
+  const today = getMonthData(now.getFullYear(), now.getMonth(), records).days.find(day => day.isToday)!;
 
   return (
-    <div className="stack" {...swipeHandlers}>
-      <CycleStatus
-        currentCycleDay={currentCycleDay}
-        daysUntilPeriod={daysUntilPeriod}
-        confidence={prediction?.confidence}
-      />
-
-      <CalendarHeader
-        year={view.year}
-        month={view.month}
-        onPrevMonth={view.prevMonth}
-        onNextMonth={view.nextMonth}
-        onToday={view.today}
-        onMonthChange={view.setMonth}
-        onYearChange={view.setYear}
-      />
-
-      <CalendarGrid
-        days={monthData.days}
-        weekStartsOn={profile?.weekStartsOn ?? 0}
-        onDayClick={onDaySelect}
-      />
-
-      <CalendarLegend />
+    <div className="cycle-home">
+      <header className="cycle-home-heading">
+        <p className="supporting">{formatLong(now, true)}</p>
+        <h1>Your cycle, your pace</h1>
+        <p>A little space to notice how you feel.</p>
+      </header>
+      <div className="cycle-home-content">
+        <CycleStatus
+          currentCycleDay={currentCycleDay}
+          daysUntilPeriod={daysUntilPeriod}
+          confidence={prediction?.confidence}
+          isPeriodToday={today.isPeriod}
+          isLoading={isLoading || recordsLoading}
+          recordCount={getRecordsByDate(todayTimestamp).length}
+          onCheckIn={onCheckIn}
+          onLogPeriod={onLogPeriod}
+          onViewToday={() => onDaySelect(today)}
+        />
+        <MonthOverview
+          getMonthData={getMonthData}
+          records={records}
+          weekStartsOn={profile?.weekStartsOn ?? 0}
+          onDaySelect={onDaySelect}
+        />
+      </div>
     </div>
   );
 }

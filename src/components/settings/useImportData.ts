@@ -39,6 +39,8 @@ export function useImportData(onClose: () => void, onSuccess: () => void) {
       onSuccess();
       onClose();
     } catch (err) {
+      // Back to the form: the error and the password to correct are both there
+      setShowConfirm(false);
       setError(err instanceof Error ? err.message : 'Import failed');
     } finally {
       setIsImporting(false);

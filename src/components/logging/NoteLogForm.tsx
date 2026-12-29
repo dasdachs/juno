@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BottomSheet, TextField } from '../ui';
 import { LogFormActions } from './LogFormActions';
+import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { NoteData } from '../../lib/types';
@@ -9,6 +10,8 @@ import { startOfDay } from '../../lib/predictions';
 interface NoteLogFormProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Runs after a save or delete. Defaults to `onClose`. */
+  onComplete?: () => void;
   date: number;
   existingRecord?: {
     id: string;
@@ -16,7 +19,7 @@ interface NoteLogFormProps {
   };
 }
 
-export function NoteLogForm({ isOpen, onClose, date, existingRecord }: NoteLogFormProps) {
+export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord }: NoteLogFormProps) {
   const { formatLong } = useDateFormat();
   const [title, setTitle] = useState(existingRecord?.data.title ?? '');
   const [content, setContent] = useState(existingRecord?.data.content ?? '');
@@ -34,11 +37,12 @@ export function NoteLogForm({ isOpen, onClose, date, existingRecord }: NoteLogFo
     savedToast: existingRecord ? 'Note updated' : 'Note saved',
     logName: 'note',
     noun: 'note',
-    onClose,
+    onClose: onComplete ?? onClose,
   });
+  const guard = useDraftGuard([title, content], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={existingRecord ? 'Edit Note' : 'Add Note'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Note' : 'Add Note'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <TextField type="text" label="Title (optional)" placeholder="Note title..." value={title} onChange={setTitle} />
@@ -52,7 +56,7 @@ export function NoteLogForm({ isOpen, onClose, date, existingRecord }: NoteLogFo
         />
         <LogFormActions
           onSave={handleSave}
-          onCancel={onClose}
+          guard={guard}
           onDelete={handleDelete}
           canSave={canSave}
           isSubmitting={isSubmitting}

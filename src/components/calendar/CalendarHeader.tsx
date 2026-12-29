@@ -1,10 +1,7 @@
-import { useMemo } from 'react';
-import { IconButton, Select } from '../ui';
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
+import { useState } from 'react';
+import { format } from 'date-fns';
+import { Button, IconButton } from '../ui';
+import { MonthPicker } from './MonthPicker';
 
 interface CalendarHeaderProps {
   year: number;
@@ -12,51 +9,31 @@ interface CalendarHeaderProps {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onToday: () => void;
-  onMonthChange: (month: number) => void;
-  onYearChange: (year: number) => void;
+  onSelectMonth: (year: number, month: number) => void;
 }
 
 export function CalendarHeader({
-  year,
-  month,
-  onPrevMonth,
-  onNextMonth,
-  onToday,
-  onMonthChange,
-  onYearChange,
+  year, month, onPrevMonth, onNextMonth, onToday, onSelectMonth,
 }: CalendarHeaderProps) {
-  const yearRange = useMemo(() => {
-    const currentYear = new Date().getFullYear();
-    const years = [];
-    for (let y = currentYear - 10; y <= currentYear + 2; y++) {
-      years.push(y);
-    }
-    return years;
-  }, []);
+  const [isPickerOpen, setPickerOpen] = useState(false);
+  const monthLabel = format(new Date(year, month, 1), 'MMMM yyyy');
 
   return (
-    <div className="calendar-header">
-      <IconButton icon="chevron_left" label="Previous month" onClick={onPrevMonth} />
-
-      <Select hideLabel label="Month" value={month} onChange={(v) => onMonthChange(parseInt(v))}>
-        {MONTH_NAMES.map((name, index) => (
-          <option key={index} value={index}>
-            {name}
-          </option>
-        ))}
-      </Select>
-
-      <Select hideLabel label="Year" value={year} onChange={(v) => onYearChange(parseInt(v))}>
-        {yearRange.map((y) => (
-          <option key={y} value={y}>
-            {y}
-          </option>
-        ))}
-      </Select>
-
-      <IconButton icon="today" label="Today" onClick={onToday} />
-
-      <IconButton icon="chevron_right" label="Next month" onClick={onNextMonth} />
-    </div>
+    <>
+      <div className="calendar-header">
+        <h3 aria-live="polite">
+          <Button variant="text" className="calendar-month-trigger" icon="expand_more"
+            aria-label={`Choose month, ${monthLabel}`} aria-haspopup="dialog"
+            onClick={() => setPickerOpen(true)}>{monthLabel}</Button>
+        </h3>
+        <div className="calendar-navigation">
+          <Button variant="text" onClick={onToday}>Today</Button>
+          <IconButton icon="chevron_left" label="Previous month" onClick={onPrevMonth} />
+          <IconButton icon="chevron_right" label="Next month" onClick={onNextMonth} />
+        </div>
+      </div>
+      {isPickerOpen && <MonthPicker year={year} month={month} onClose={() => setPickerOpen(false)}
+        onSelect={(nextYear, nextMonth) => { onSelectMonth(nextYear, nextMonth); setPickerOpen(false); }} />}
+    </>
   );
 }

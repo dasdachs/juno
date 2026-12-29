@@ -5,22 +5,24 @@ import type { PasswordFields } from './usePasswordFields';
 interface PasswordInputsProps {
   fields: PasswordFields;
   hasVault: boolean;
+  label?: string;
+  autoFocus?: boolean;
 }
 
 /** Password field with reveal toggle; adds strength meter and confirmation when creating. */
-export function PasswordInputs({ fields, hasVault }: PasswordInputsProps) {
+export function PasswordInputs({ fields, hasVault, label = 'Password', autoFocus = true }: PasswordInputsProps) {
   const { password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword } = fields;
 
   return (
     <>
       <TextField
         id="password"
-        label="Password"
+        label={label}
         type={showPassword ? 'text' : 'password'}
         value={password}
         onChange={setPassword}
         placeholder={hasVault ? 'Enter password' : 'Create a strong password'}
-        autoFocus
+        autoFocus={autoFocus}
         required
         trailing={
           <IconButton

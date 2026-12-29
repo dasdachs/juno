@@ -7,10 +7,11 @@ interface PasswordRevealFieldProps {
   onChange: (value: string) => void;
   show: boolean;
   onToggle: () => void;
+  autoFocus?: boolean;
 }
 
 /** Password field with a trailing button that shows or hides what was typed. */
-export function PasswordRevealField({ label, placeholder, value, onChange, show, onToggle }: PasswordRevealFieldProps) {
+export function PasswordRevealField({ label, placeholder, value, onChange, show, onToggle, autoFocus }: PasswordRevealFieldProps) {
   return (
     <TextField
       type={show ? 'text' : 'password'}
@@ -18,6 +19,7 @@ export function PasswordRevealField({ label, placeholder, value, onChange, show,
       value={value}
       onChange={onChange}
       placeholder={placeholder}
+      autoFocus={autoFocus}
       trailing={
         <IconButton
           className="field-action"

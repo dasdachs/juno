@@ -110,24 +110,4 @@ describe('ErrorBoundary', () => {
       writable: true,
     });
   });
-
-  it('should display error icon', () => {
-    render(<TestWrapper shouldThrow={true} />);
-
-    // The Material Symbol warning icon should be present
-    const icon = document.querySelector('i[aria-hidden="true"]');
-    expect(icon).toBeInTheDocument();
-    expect(icon).toHaveTextContent('warning');
-  });
-
-  it('should have correct button styles', () => {
-    render(<TestWrapper shouldThrow={true} />);
-
-    const tryAgainButton = screen.getByRole('button', { name: 'Try Again' });
-    const reloadButton = screen.getByRole('button', { name: 'Reload App' });
-
-    // Secondary action is an outlined button, primary action a filled one
-    expect(tryAgainButton).toHaveClass('border');
-    expect(reloadButton).not.toHaveClass('border');
-  });
 });

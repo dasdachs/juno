@@ -4,8 +4,7 @@ import { DataSection } from '../components/settings/DataSection';
 import { PreferencesSection } from '../components/settings/PreferencesSection';
 import { ProfileLinkCard } from '../components/settings/ProfileLinkCard';
 import { SecuritySection } from '../components/settings/SecuritySection';
-import { SyncSettings } from '../components/settings/SyncSettings';
-import { Button, Card } from '../components/ui';
+import { Button } from '../components/ui';
 
 export function SettingsPage() {
   const { lock } = useAuth();
@@ -18,13 +17,7 @@ export function SettingsPage() {
       <SecuritySection />
       <PreferencesSection />
 
-      <section>
-        <h2 className="section-title">Sync</h2>
-        <Card variant="outlined" className="settings-card">
-          <SyncSettings />
-        </Card>
-      </section>
-
+      {/* SyncSettings stays off this page until pulling a sync file works. */}
       <DataSection />
       <AboutCard />
 

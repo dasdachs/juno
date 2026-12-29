@@ -1,5 +1,5 @@
 import { FlowIntensityPicker } from '../common/FlowIntensityPicker';
-import { BottomSheet, SegmentedButton } from '../ui';
+import { BottomSheet, Notice, SegmentedButton } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
 import { PeriodDateRange } from './PeriodDateRange';
@@ -10,6 +10,8 @@ import type { PeriodData } from '../../lib/types';
 interface PeriodLogFormProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Runs after a save or delete. Defaults to `onClose`. */
+  onComplete?: () => void;
   date: number;
   existingRecord?: {
     id: string;
@@ -22,12 +24,12 @@ const MODES: Array<{ value: PeriodLogMode; label: string }> = [
   { value: 'multi', label: 'Multiple Days' },
 ];
 
-export function PeriodLogForm({ isOpen, onClose, date, existingRecord }: PeriodLogFormProps) {
+export function PeriodLogForm({ isOpen, onClose, onComplete, date, existingRecord }: PeriodLogFormProps) {
   const { formatLong } = useDateFormat();
-  const form = usePeriodLogForm({ date, existingRecord, onClose });
+  const form = usePeriodLogForm({ date, existingRecord, onClose, onComplete });
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={form.handleClose} title={existingRecord ? 'Edit Period' : 'Log Period'}>
+    <BottomSheet isOpen={isOpen} onClose={form.guard.requestClose} title={existingRecord ? 'Edit Period' : 'Log Period'}>
       <div className="stack">
         {!existingRecord && (
           <>
@@ -45,9 +47,14 @@ export function PeriodLogForm({ isOpen, onClose, date, existingRecord }: PeriodL
         )}
         <FlowIntensityPicker value={form.flowIntensity} onChange={form.setFlowIntensity} />
         <NotesField value={form.notes} onChange={form.setNotes} />
+        {form.longRangeDays && (
+          <Notice tone="error">
+            That is {form.longRangeDays} days of period. Check the dates, or tap Save again to log them all.
+          </Notice>
+        )}
         <LogFormActions
           onSave={form.handleSave}
-          onCancel={form.handleClose}
+          guard={form.guard}
           onDelete={form.handleDelete}
           canSave={form.canSave}
           isSubmitting={form.isSubmitting}

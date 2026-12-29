@@ -11,13 +11,14 @@ import type { PeriodData, SymptomData, MoodData, IntimacyData, NoteData } from '
 interface LogFormHostProps {
   activeLog: ActiveLog | null;
   onClose: () => void;
+  onComplete: () => void;
 }
 
 /**
  * Renders whichever log form is currently active. Only the active form is
  * mounted, so each one seeds its state from props on open and unmounts on close.
  */
-export function LogFormHost({ activeLog, onClose }: LogFormHostProps) {
+export function LogFormHost({ activeLog, onClose, onComplete }: LogFormHostProps) {
   if (!activeLog) return null;
 
   // Forms seed their state from props on mount, so each target needs its own
@@ -26,6 +27,7 @@ export function LogFormHost({ activeLog, onClose }: LogFormHostProps) {
   const shared = {
     isOpen: true,
     onClose,
+    onComplete,
     date: activeLog.date,
   };
 
@@ -47,12 +49,9 @@ export function LogFormHost({ activeLog, onClose }: LogFormHostProps) {
 
 /**
  * Owns "which log form is open" for a page, and renders it.
- *
- * Usage:
- *   const { openLog, openEdit, logForm } = useLogForm();
- *   return <>{...page}{logForm}</>;
+ * `onSaved` runs after a save or delete, but not when the form is dismissed.
  */
-export function useLogForm() {
+export function useLogForm(onSaved?: () => void) {
   const [activeLog, setActiveLog] = useState<ActiveLog | null>(null);
 
   const openLog = useCallback((type: RecordType, date: number) => {
@@ -63,15 +62,18 @@ export function useLogForm() {
     setActiveLog({ type: record.type, date: recordDate(record), record });
   }, []);
 
-  const closeLog = useCallback(() => {
-    setActiveLog(null);
-  }, []);
+  const closeLog = useCallback(() => setActiveLog(null), []);
+
+  const completeLog = () => {
+    closeLog();
+    onSaved?.();
+  };
 
   return {
     activeLog,
     openLog,
     openEdit,
     closeLog,
-    logForm: <LogFormHost activeLog={activeLog} onClose={closeLog} />,
+    logForm: <LogFormHost activeLog={activeLog} onClose={closeLog} onComplete={completeLog} />,
   };
 }

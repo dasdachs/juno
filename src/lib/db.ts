@@ -154,6 +154,11 @@ export async function hasExistingVault(): Promise<boolean> {
   return keyStore !== undefined;
 }
 
+/** Undo a vault creation that could not be completed. */
+export async function discardVaultKey(): Promise<void> {
+  await db.keyStore.clear();
+}
+
 export async function getSettings(): Promise<AppSettings> {
   let settings = await db.settings.get('primary');
   if (!settings) {

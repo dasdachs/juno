@@ -55,31 +55,19 @@ describe('NoteLogForm', () => {
   });
 
   describe('rendering', () => {
-    it('should render the form when isOpen is true', () => {
-      render(<NoteLogForm {...defaultProps} />);
-
-      expect(screen.getByText('Add Note')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-    });
-
     it('should not render content when isOpen is false', () => {
       render(<NoteLogForm {...defaultProps} isOpen={false} />);
 
       expect(screen.queryByText('Add Note')).not.toBeInTheDocument();
     });
 
-    it('should display the date label', () => {
-      const testDate = new Date('2024-03-15').getTime();
+    it('identifies a new entry by type and local date and offers no deletion', () => {
+      const testDate = new Date(2024, 2, 15).getTime();
       render(<NoteLogForm {...defaultProps} date={testDate} />);
 
+      expect(screen.getByRole('dialog', { name: 'Add Note' })).toBeInTheDocument();
       expect(screen.getByText('March 15, 2024')).toBeInTheDocument();
-    });
-
-    it('should display a text area for the note', () => {
-      render(<NoteLogForm {...defaultProps} />);
-
-      expect(screen.getByPlaceholderText('Write your note...')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     });
   });
 
@@ -89,16 +77,6 @@ describe('NoteLogForm', () => {
 
       const saveButton = screen.getByRole('button', { name: 'Save' });
       expect(saveButton).toBeDisabled();
-    });
-
-    it('should enable Save button when note content is entered', () => {
-      render(<NoteLogForm {...defaultProps} />);
-
-      const noteInput = screen.getByPlaceholderText('Write your note...');
-      fireEvent.change(noteInput, { target: { value: 'My test note' } });
-
-      const saveButton = screen.getByRole('button', { name: 'Save' });
-      expect(saveButton).not.toBeDisabled();
     });
 
     it('should disable Save button for whitespace-only content', () => {
@@ -120,8 +98,8 @@ describe('NoteLogForm', () => {
       const noteInput = screen.getByPlaceholderText('Write your note...');
       fireEvent.change(noteInput, { target: { value: 'My test note' } });
 
-      // Click save
       const saveButton = screen.getByRole('button', { name: 'Save' });
+      expect(saveButton).toBeEnabled();
       fireEvent.click(saveButton);
 
       await waitFor(() => {
@@ -135,6 +113,7 @@ describe('NoteLogForm', () => {
       });
 
       expect(defaultProps.onClose).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('Note saved');
     });
 
     it('should call updateRecord when editing an existing note', async () => {
@@ -190,26 +169,6 @@ describe('NoteLogForm', () => {
   });
 
   describe('delete functionality', () => {
-    it('should not show Delete button for new notes', () => {
-      render(<NoteLogForm {...defaultProps} />);
-
-      expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    });
-
-    it('should show Delete button for existing notes', () => {
-      const existingRecord = {
-        id: 'test-id',
-        data: {
-          date: Date.now(),
-          content: 'Test note',
-        },
-      };
-
-      render(<NoteLogForm {...defaultProps} existingRecord={existingRecord} />);
-
-      expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
-    });
-
     it('should call deleteRecord when Delete is clicked', async () => {
       const existingRecord = {
         id: 'test-id',
@@ -262,19 +221,6 @@ describe('NoteLogForm', () => {
   });
 
   describe('user feedback', () => {
-    it('should confirm a successful save', async () => {
-      render(<NoteLogForm {...defaultProps} />);
-
-      fireEvent.change(screen.getByPlaceholderText('Write your note...'), {
-        target: { value: 'Some note' },
-      });
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-      await waitFor(() => {
-        expect(mockShowToast).toHaveBeenCalledWith('Note saved');
-      });
-    });
-
     it('should surface a save failure to the user instead of failing silently', async () => {
       mockAddRecord.mockRejectedValueOnce(new Error('disk full'));
 

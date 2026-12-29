@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '../contexts/ThemeContext';
 import { SettingsPage } from './SettingsPage';
 import { db } from '../lib/db';
 
@@ -24,18 +25,29 @@ vi.mock('../contexts/DateFormatContext', () => ({
 describe('SettingsPage preferences', () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
   });
 
   beforeEach(async () => {
     await resetDb();
+    // The theme is read from localStorage, which this jsdom setup does not provide
+    vi.stubGlobal('localStorage', { getItem: () => null });
     mockSetDateFormat.mockClear();
+  });
+
+  it('labels an unversioned build as development in About', async () => {
+    render(<ThemeProvider><MemoryRouter><SettingsPage /></MemoryRouter></ThemeProvider>);
+    expect(await screen.findByText('Development build')).toBeInTheDocument();
+    await screen.findByText('Date Format');
   });
 
   it('shows the three date format options with a live preview', async () => {
     render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter>
+          <SettingsPage />
+        </MemoryRouter>
+      </ThemeProvider>
     );
 
     await waitFor(() => expect(screen.getByText('Date Format')).toBeInTheDocument());
@@ -47,9 +59,11 @@ describe('SettingsPage preferences', () => {
 
   it('marks the currently selected style as active', async () => {
     render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter>
+          <SettingsPage />
+        </MemoryRouter>
+      </ThemeProvider>
     );
 
     await waitFor(() => expect(screen.getByText('Date Format')).toBeInTheDocument());
@@ -59,9 +73,11 @@ describe('SettingsPage preferences', () => {
 
   it('calls setDateFormat when a different style is chosen', async () => {
     render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter>
+          <SettingsPage />
+        </MemoryRouter>
+      </ThemeProvider>
     );
 
     await waitFor(() => expect(screen.getByText('Date Format')).toBeInTheDocument());
@@ -94,11 +110,13 @@ describe('SettingsPage delete all data', () => {
 
   it('only deletes once DELETE is typed; then locks, wipes storage and reloads', async () => {
     const mockStorageClear = vi.fn();
-    vi.stubGlobal('localStorage', { clear: mockStorageClear });
+    vi.stubGlobal('localStorage', { clear: mockStorageClear, getItem: () => null });
     render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter>
+          <SettingsPage />
+        </MemoryRouter>
+      </ThemeProvider>
     );
     await waitFor(() => expect(screen.getByText('Date Format')).toBeInTheDocument());
 

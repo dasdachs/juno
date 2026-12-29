@@ -1,0 +1,45 @@
+import { useState, type FormEvent } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
+import { importPayload, openBackup } from '../../lib/exportImport';
+import { checkPasswordStrength } from '../../lib/passwordPolicy';
+import { useBackupFile } from '../settings/useBackupFile';
+import { usePasswordFields } from './usePasswordFields';
+
+/** State and submit handler for creating a vault from a backup file. */
+export function useRestoreBackup() {
+  const { createNewVault } = useAuth();
+  const { showToast } = useToast();
+  const fields = usePasswordFields();
+  const [backupPassword, setBackupPassword] = useState('');
+  const [showBackupPassword, setShowBackupPassword] = useState(false);
+  const { password, confirmPassword, setError, setIsLoading } = fields;
+  const backup = useBackupFile(setError);
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!backup.fileContent) return;
+    const problem = checkPasswordStrength(password)
+      ?? (password !== confirmPassword ? 'Passwords do not match' : null);
+    setError(problem ?? '');
+    if (problem) return;
+
+    setIsLoading(true);
+    try {
+      // Open the backup first: a wrong password must not leave an empty vault.
+      const payload = await openBackup(backup.fileContent, backupPassword);
+      await createNewVault(password, () => importPayload(payload, 'replace'));
+      showToast('Backup restored');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The backup could not be restored');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    fields, backup, onSubmit,
+    backupPassword, setBackupPassword, showBackupPassword, setShowBackupPassword,
+    canSubmit: Boolean(backup.manifest && backupPassword),
+  };
+}

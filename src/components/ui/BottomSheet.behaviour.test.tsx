@@ -98,7 +98,7 @@ describe('BottomSheet', () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
-  it('should keep Tab focus inside the sheet', () => {
+  it('wraps Tab and Shift+Tab between the last control and the close button', () => {
     render(
       <BottomSheet {...defaultProps}>
         <button>first</button>
@@ -106,11 +106,27 @@ describe('BottomSheet', () => {
       </BottomSheet>
     );
 
+    const first = screen.getByRole('button', { name: 'Close Log Period' });
     const last = screen.getByRole('button', { name: 'last' });
     last.focus();
     fireEvent.keyDown(document, { key: 'Tab' });
+    expect(first).toHaveFocus();
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(last).toHaveFocus();
+  });
+
+  it('keeps focus where the user is typing when the parent passes a new onClose', () => {
+    const latest = vi.fn();
+    const { rerender } = render(
+      <BottomSheet {...defaultProps} onClose={() => {}}><input aria-label="Notes" /></BottomSheet>
+    );
+    screen.getByLabelText('Notes').focus();
+
+    rerender(<BottomSheet {...defaultProps} onClose={latest}><input aria-label="Notes" /></BottomSheet>);
+    expect(screen.getByLabelText('Notes')).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(latest).toHaveBeenCalledOnce();
   });
 });

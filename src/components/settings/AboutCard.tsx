@@ -7,7 +7,7 @@ export function AboutCard() {
         <Icon name="info" />
         <div className="max">
           <p className="headline">Juno</p>
-          <p className="supporting">Version 1.0.0</p>
+          <p className="supporting">{__JUNO_BUILD_LABEL__}</p>
           <p className="small-text muted">
             Your data is encrypted and stored locally on this device.
           </p>

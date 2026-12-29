@@ -1,11 +1,14 @@
 import { RECORD_TYPE_META } from '../../lib/recordTypeMeta';
-import type { HealthRecord, NoteData } from '../../lib/types';
+import type { CycleData, HealthRecord, NoteData } from '../../lib/types';
 import { Icon, List, ListItem } from '../ui';
 import { describeRecord } from './describeRecord';
 
 interface DayRecordListProps {
   records: HealthRecord[];
   onEdit: (record: HealthRecord) => void;
+  /** A cycle start on this day that has no entry of its own. */
+  suppliedStart?: CycleData;
+  onEditStart: (start: CycleData) => void;
 }
 
 function headlineFor(record: HealthRecord): string {
@@ -19,14 +22,26 @@ function supportingFor(record: HealthRecord): string {
 }
 
 /** The entries logged on one day; tapping one opens it for editing. */
-export function DayRecordList({ records, onEdit }: DayRecordListProps) {
-  if (records.length === 0) return null;
+export function DayRecordList({ records, onEdit, suppliedStart, onEditStart }: DayRecordListProps) {
+  if (records.length === 0 && !suppliedStart) return null;
 
   return (
     <section>
       <h4 className="section-title">Logged Data</h4>
       <p className="supporting">Tap an entry to edit or delete it.</p>
       <List>
+        {suppliedStart && (
+          <ListItem
+            icon={RECORD_TYPE_META.period.icon}
+            iconTone={RECORD_TYPE_META.period.tone}
+            headline="Period start"
+            supporting="From setup or older data"
+            trailing={<Icon name="edit" />}
+            onClick={() => onEditStart(suppliedStart)}
+            focusKey={suppliedStart.id}
+            ariaLabel="Edit period start"
+          />
+        )}
         {records.map((record) => (
           <ListItem
             key={record.id}
@@ -36,6 +51,7 @@ export function DayRecordList({ records, onEdit }: DayRecordListProps) {
             supporting={supportingFor(record)}
             trailing={<Icon name="edit" />}
             onClick={() => onEdit(record)}
+            focusKey={record.id}
             ariaLabel={`Edit ${describeRecord(record)}`}
           />
         ))}

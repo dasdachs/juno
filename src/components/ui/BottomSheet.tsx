@@ -12,11 +12,13 @@ export interface BottomSheetProps {
   closeLabel?: string;
   /** Accessible name of the backdrop. Defaults to `Close`. */
   scrimLabel?: string;
+  /** `data-focus-key` of the control to focus on opening. Defaults to the close button. */
+  initialFocus?: string;
 }
 
 /** MD3 modal bottom sheet: drag handle, title row, scrollable content. */
-export function BottomSheet({ isOpen, onClose, title, children, closeLabel, scrimLabel }: BottomSheetProps) {
-  const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose);
+export function BottomSheet({ isOpen, onClose, title, children, closeLabel, scrimLabel, initialFocus }: BottomSheetProps) {
+  const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose, initialFocus);
 
   if (!isOpen) return null;
 

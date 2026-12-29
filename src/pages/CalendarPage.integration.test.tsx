@@ -13,26 +13,10 @@ import type { DayData, HealthRecord } from '../lib/types';
 // one record type, so a tap in the calendar actually deletes the right record.
 
 const mockDeleteRecord = vi.fn(() => Promise.resolve());
-const mockUpdateRecord = vi.fn(() => Promise.resolve());
-const mockAddRecord = vi.fn(() => Promise.resolve());
-const mockRefresh = vi.fn(() => Promise.resolve());
 const mockRecords: HealthRecord[] = [];
 
 vi.mock('../hooks/useRecords', () => ({
-  useRecords: () => ({
-    addRecord: mockAddRecord,
-    updateRecord: mockUpdateRecord,
-    deleteRecord: mockDeleteRecord,
-    refresh: mockRefresh,
-    getRecordsByDate: () => mockRecords,
-  }),
-}));
-
-vi.mock('../hooks/useCycles', () => ({
-  useCycles: () => ({
-    startNewCycle: vi.fn(() => Promise.resolve()),
-    currentCycle: null,
-  }),
+  useRecords: () => ({ deleteRecord: mockDeleteRecord }),
 }));
 
 vi.mock('../lib/logger', () => ({
@@ -98,9 +82,11 @@ function Harness() {
     <>
       <DayDetailSheet
         day={selectedDay}
+        records={mockRecords}
         onClose={() => setSelectedDay(null)}
         onLog={() => {}}
         onEditRecord={handleEdit}
+        onEditStart={() => {}}
       />
       {logForm}
     </>

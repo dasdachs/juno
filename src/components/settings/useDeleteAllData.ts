@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { clearAllData } from '../../lib/db';
 
@@ -27,11 +27,10 @@ export function useDeleteAllData() {
     window.location.reload();
   };
 
-  // Stable identity: the dialog re-runs its focus handling when onClose changes
-  const handleCancel = useCallback(() => {
+  const handleCancel = () => {
     setShowDeleteConfirm(false);
     setDeleteConfirmText('');
-  }, []);
+  };
 
   return {
     showDeleteConfirm,

@@ -43,6 +43,7 @@ function isRecord(value: unknown): boolean {
     isTime(value.updatedAt) &&
     isOptionalTime(value.deletedAt) &&
     isObject(value.data) &&
+    (value.type !== 'period' || !!value.deletedAt || isTime(value.data.date)) &&
     Array.isArray(value.tags) &&
     value.tags.every((tag) => typeof tag === 'string')
   );
@@ -56,6 +57,12 @@ function isCycle(value: unknown): boolean {
     isTime(value.startDate) &&
     isOptionalTime(value.endDate) &&
     isOptionalTime(value.periodEndDate) &&
+    (value.derived === undefined || (
+      isObject(value.derived) &&
+      Object.entries(value.derived).every(([key, flag]) =>
+        ['start', 'period', 'end'].includes(key) && flag === true
+      )
+    )) &&
     isOptionalTime(value.deletedAt)
   );
 }

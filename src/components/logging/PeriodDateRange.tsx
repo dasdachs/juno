@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { TextField } from '../ui';
 import { openDatePicker } from '../../lib/dateFormat';
 
@@ -15,10 +16,13 @@ export function PeriodDateRange({ startDate, endDate, onStartChange, onEndChange
   const isValidRange = startDate && endDate && new Date(startDate) <= new Date(endDate);
   const dayCount = Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / DAY_MS) + 1;
 
+  const today = format(new Date(), 'yyyy-MM-dd');
+
   return (
     <div className="stack">
       <TextField
         type="date"
+        max={today}
         label="Start Date"
         value={startDate}
         onChange={onStartChange}
@@ -27,6 +31,7 @@ export function PeriodDateRange({ startDate, endDate, onStartChange, onEndChange
       />
       <TextField
         type="date"
+        max={today}
         label="End Date"
         value={endDate}
         onChange={onEndChange}

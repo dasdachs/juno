@@ -259,35 +259,4 @@ describe('useProfile', () => {
       expect(result.current.profile).not.toBeNull();
     });
   });
-
-  describe('hasCompletedSetup', () => {
-    it('should be false when profile is null', async () => {
-      (db.userProfile.get as ReturnType<typeof vi.fn>).mockResolvedValue(undefined);
-
-      const { result } = renderHook(() => useProfile());
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.hasCompletedSetup).toBe(false);
-    });
-
-    it('should be true when profile exists', async () => {
-      const mockEncrypted = {
-        id: 'primary',
-        nonce: 'test-nonce',
-        ciphertext: 'test-ciphertext',
-      };
-      (db.userProfile.get as ReturnType<typeof vi.fn>).mockResolvedValue(mockEncrypted);
-
-      const { result } = renderHook(() => useProfile());
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.hasCompletedSetup).toBe(true);
-    });
-  });
 });

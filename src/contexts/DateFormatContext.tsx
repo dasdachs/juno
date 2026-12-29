@@ -17,7 +17,7 @@ interface DateFormatContextValue {
 const DateFormatContext = createContext<DateFormatContextValue | null>(null);
 
 export function DateFormatProvider({ children }: { children: ReactNode }) {
-  const [dateFormat, setDateFormatState] = useState<DateFormatStyle>('us');
+  const [dateFormat, setDateFormatState] = useState(inferDateFormatStyle);
 
   useEffect(() => {
     getSettings().then((settings) => {

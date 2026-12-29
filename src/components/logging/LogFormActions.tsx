@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Button } from '../ui';
+import { DiscardPrompt } from './DiscardPrompt';
+import type { DraftGuard } from './useDraftGuard';
 
 interface LogFormActionsProps {
   onSave: () => void;
-  onCancel: () => void;
+  /** Cancel goes through the guard, which asks first when there are changes. */
+  guard: DraftGuard;
   /** Omit when creating a new entry — the Delete button only shows when editing. */
   onDelete?: () => void;
   canSave: boolean;
@@ -13,7 +16,7 @@ interface LogFormActionsProps {
 /**
  * Shared footer for every log form: Delete (two-step, when editing), Cancel, Save.
  */
-export function LogFormActions({ onSave, onCancel, onDelete, canSave, isSubmitting }: LogFormActionsProps) {
+export function LogFormActions({ onSave, guard, onDelete, canSave, isSubmitting }: LogFormActionsProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const handleDeleteClick = () => {
@@ -24,6 +27,8 @@ export function LogFormActions({ onSave, onCancel, onDelete, canSave, isSubmitti
     setConfirmingDelete(false);
     onDelete?.();
   };
+
+  if (guard.isAsking) return <DiscardPrompt guard={guard} />;
 
   return (
     <div className="stack tight log-actions">
@@ -44,7 +49,7 @@ export function LogFormActions({ onSave, onCancel, onDelete, canSave, isSubmitti
           </Button>
         )}
         <span className="log-actions-spacer" />
-        <Button variant="text" onClick={onCancel}>
+        <Button variant="text" onClick={guard.requestClose}>
           Cancel
         </Button>
         <Button onClick={onSave} disabled={!canSave || isSubmitting}>

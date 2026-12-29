@@ -30,7 +30,7 @@ export function ImportForm({ form }: { form: ImportDataState }) {
       {manifest && <ImportStrategyPicker strategy={form.strategy} onChange={form.setStrategy} />}
 
       {error && (
-        <div className="row small-text error-text">
+        <div role="alert" className="row small-text error-text">
           <Icon name="error" size="small" />
           {error}
         </div>

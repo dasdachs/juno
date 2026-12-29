@@ -1,3 +1,4 @@
+import { addDays, differenceInCalendarDays } from 'date-fns';
 import type { CycleData, CyclePrediction, UserProfile } from './types';
 
 // ============================================
@@ -6,22 +7,20 @@ import type { CycleData, CyclePrediction, UserProfile } from './types';
 
 const DEFAULT_CYCLE_LENGTH = 28;
 const DEFAULT_PERIOD_LENGTH = 5;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
 
 /**
- * Calculate weighted average with exponential recency bias
- * More recent values get higher weights
+ * Values are ordered oldest first. Each older value gets two-thirds
+ * the weight of the value after it.
  */
 function calculateWeightedAverage(values: number[]): number {
   if (values.length === 0) return 0;
   if (values.length === 1) return values[0];
 
-  // Exponential weights: most recent gets highest weight
-  const weights = values.map((_, i) => Math.pow(1.5, values.length - 1 - i));
+  const weights = values.map((_, i) => Math.pow(1.5, i - (values.length - 1)));
   const totalWeight = weights.reduce((a, b) => a + b, 0);
   const weightedSum = values.reduce((sum, val, i) => sum + val * weights[i], 0);
 
@@ -70,12 +69,17 @@ export interface PredictionInput {
  * Predict the next menstrual cycle based on historical data
  *
  * Algorithm:
- * 1. Uses last 6-12 cycles for prediction (configurable)
+ * 1. Uses up to 12 of the most recent completed cycles
  * 2. Applies weighted moving average with recency bias
  * 3. Calculates confidence based on cycle consistency
  */
 export function predictNextCycle(input: PredictionInput): CyclePrediction | null {
-  const { cycles, profile } = input;
+  const { profile } = input;
+  const cycles = [...input.cycles].sort((a, b) => a.startDate - b.startDate);
+  const currentCycle = cycles[cycles.length - 1];
+  if (!currentCycle) {
+    return null;
+  }
 
   // Filter cycles with valid cycle lengths and get most recent
   const completedCycles = cycles
@@ -99,17 +103,8 @@ export function predictNextCycle(input: PredictionInput): CyclePrediction | null
       ? calculateWeightedAverage(periodLengths)
       : profile.averagePeriodLength || DEFAULT_PERIOD_LENGTH;
 
-  // Get current cycle start date
-  const currentCycle = cycles[cycles.length - 1];
-  if (!currentCycle) {
-    return null;
-  }
-
-  const currentCycleStart = currentCycle.startDate;
-
-  // Calculate predictions
-  const nextPeriodStart = currentCycleStart + avgCycleLength * MS_PER_DAY;
-  const nextPeriodEnd = nextPeriodStart + avgPeriodLength * MS_PER_DAY;
+  const nextPeriodStart = startOfDay(addDays(currentCycle.startDate, avgCycleLength).getTime());
+  const nextPeriodEnd = startOfDay(addDays(nextPeriodStart, avgPeriodLength).getTime());
 
   // Determine confidence
   const stdDev = calculateStdDev(cycleLengths);
@@ -128,22 +123,19 @@ export function predictNextCycle(input: PredictionInput): CyclePrediction | null
 /**
  * Get the current day of the cycle (1-indexed)
  */
-export function getCurrentCycleDay(cycleStartDate: number): number {
-  const today = startOfDay(Date.now());
-  const cycleStart = startOfDay(cycleStartDate);
-  const daysDiff = Math.floor((today - cycleStart) / MS_PER_DAY);
-  return daysDiff + 1;
+export function getCurrentCycleDay(cycleStartDate: number, today = Date.now()): number {
+  return getCycleDayForDate(today, cycleStartDate);
 }
 
 /**
- * Get days until the next predicted period
+ * Get days until the estimated start, with negative days for a past estimate.
  */
 export function getDaysUntilNextPeriod(
   currentCycleStart: number,
-  avgCycleLength: number
+  avgCycleLength: number,
+  today = Date.now()
 ): number {
-  const cycleDay = getCurrentCycleDay(currentCycleStart);
-  return Math.max(0, avgCycleLength - cycleDay + 1);
+  return differenceInCalendarDays(addDays(currentCycleStart, avgCycleLength), today);
 }
 
 /**
@@ -157,7 +149,7 @@ export function isDateInPredictedPeriod(
   const periodStart = startOfDay(prediction.nextPeriodStart);
   const periodEnd = startOfDay(prediction.nextPeriodEnd);
 
-  return dateStart >= periodStart && dateStart <= periodEnd;
+  return dateStart >= periodStart && dateStart < periodEnd;
 }
 
 /**
@@ -167,10 +159,7 @@ export function getCycleDayForDate(
   date: number,
   cycleStartDate: number
 ): number {
-  const dateStart = startOfDay(date);
-  const cycleStart = startOfDay(cycleStartDate);
-  const daysDiff = Math.floor((dateStart - cycleStart) / MS_PER_DAY);
-  return daysDiff + 1;
+  return differenceInCalendarDays(date, cycleStartDate) + 1;
 }
 
 // ============================================
@@ -218,9 +207,9 @@ export interface CycleStatistics {
 }
 
 export function calculateCycleStatistics(cycles: CycleData[]): CycleStatistics | null {
-  const completedCycles = cycles.filter(
-    (c) => c.cycleLength && c.cycleLength > 0
-  );
+  const completedCycles = cycles
+    .filter((c) => c.cycleLength && c.cycleLength > 0)
+    .sort((a, b) => a.startDate - b.startDate);
 
   if (completedCycles.length === 0) {
     return null;

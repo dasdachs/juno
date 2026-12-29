@@ -3,6 +3,7 @@ import { SymptomPicker } from '../common/SymptomPicker';
 import { BottomSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
+import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { SymptomEntry, SymptomData } from '../../lib/types';
@@ -11,6 +12,8 @@ import { startOfDay } from '../../lib/predictions';
 interface SymptomLogFormProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Runs after a save or delete. Defaults to `onClose`. */
+  onComplete?: () => void;
   date: number;
   existingRecord?: {
     id: string;
@@ -18,7 +21,7 @@ interface SymptomLogFormProps {
   };
 }
 
-export function SymptomLogForm({ isOpen, onClose, date, existingRecord }: SymptomLogFormProps) {
+export function SymptomLogForm({ isOpen, onClose, onComplete, date, existingRecord }: SymptomLogFormProps) {
   const { formatLong } = useDateFormat();
   const [symptoms, setSymptoms] = useState<SymptomEntry[]>(existingRecord?.data.symptoms ?? []);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
@@ -31,18 +34,19 @@ export function SymptomLogForm({ isOpen, onClose, date, existingRecord }: Sympto
     getData: (): SymptomData => ({ date: startOfDay(date), symptoms, notes: notes.trim() || undefined }),
     savedToast: existingRecord ? 'Symptoms updated' : 'Symptoms saved',
     logName: 'symptom log',
-    onClose,
+    onClose: onComplete ?? onClose,
   });
+  const guard = useDraftGuard([symptoms, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={existingRecord ? 'Edit Symptoms' : 'Log Symptoms'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Symptoms' : 'Log Symptoms'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <SymptomPicker value={symptoms} onChange={setSymptoms} />
         <NotesField value={notes} onChange={setNotes} />
         <LogFormActions
           onSave={handleSave}
-          onCancel={onClose}
+          guard={guard}
           onDelete={handleDelete}
           canSave={canSave}
           isSubmitting={isSubmitting}
