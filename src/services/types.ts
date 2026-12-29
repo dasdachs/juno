@@ -26,6 +26,19 @@ export interface VaultService {
   onEvent(listener: (event: VaultEvent) => void): Unsubscribe;
 }
 
+/** Unlocking with the device's fingerprint, face or screen lock. */
+export interface BiometricsService {
+  isAvailable(): Promise<boolean>;
+  /** False again after a password change, which retires the old key. */
+  isEnabled(): Promise<boolean>;
+  /** To be asked before `enable`: an unattended open vault is not enough. */
+  checkPassword(password: string): Promise<boolean>;
+  /** False if the user dismissed the prompt. Throws BiometricsUnsupported. */
+  enable(): Promise<boolean>;
+  disable(): Promise<void>;
+  unlock(): Promise<boolean>;
+}
+
 export interface SettingsService {
   get(): Promise<AppSettings>;
   update(changes: Partial<AppSettings>): Promise<void>;
@@ -84,6 +97,7 @@ export interface SyncService {
 
 export interface Services {
   vault: VaultService;
+  biometrics: BiometricsService;
   settings: SettingsService;
   records: RecordsService;
   cycles: CyclesService;

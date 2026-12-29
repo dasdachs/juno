@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useVault } from '../contexts/VaultContext';
 import { Card } from './ui';
+import { BiometricUnlock } from './unlock/BiometricUnlock';
 import { CantUnlock } from './unlock/CantUnlock';
 import { FirstRunOptions } from './unlock/FirstRunOptions';
 import { PairDevice } from './unlock/PairDevice';
@@ -22,6 +23,7 @@ export function UnlockScreen() {
 
         {mode === 'restore' && <RestoreBackup onBack={backToStart} />}
         {mode === 'pair' && <PairDevice onBack={backToStart} />}
+        {mode === 'unlock' && <BiometricUnlock />}
         {(mode === 'unlock' || mode === 'create') && <PasswordForm />}
         {mode === 'unlock' && <CantUnlock />}
         {mode === 'create' && <FirstRunOptions onChoose={setMode} />}

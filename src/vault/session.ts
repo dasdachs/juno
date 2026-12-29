@@ -3,6 +3,7 @@
 
 import sodium from 'libsodium-wrappers-sumo';
 import type {
+  DeviceKeyStore,
   HealthRecord,
   EncryptedRecord,
   KeyStore,
@@ -19,12 +20,14 @@ import {
   CURRENT_FORMAT_VERSION,
   CYCLE_CONTEXT,
   decryptItem,
+  DEVICE_KEY_CONTEXT,
   deriveKeyFromPassword,
   encryptItem,
   initCrypto,
   PROFILE_CONTEXT,
   RECORD_CONTEXT,
   type EncryptedEnvelope,
+  utf8,
 } from './primitives';
 import { scrubCycleIfDeleted, scrubIfDeleted } from './tombstones';
 
@@ -172,6 +175,89 @@ export async function verifyPassword(password: string): Promise<boolean> {
   }
 }
 
+// ============================================
+// DEVICE KEY (biometric unlock)
+// ============================================
+//
+// A passkey on this device can derive a secret after checking the user's
+// fingerprint, face or screen lock. The vault key is wrapped under it, next
+// to the password-wrapped copy, which stays the way in when this one fails.
+
+const DEVICE_KEY_ID = 'device';
+
+function deviceWrappingKey(secret: Uint8Array): Uint8Array {
+  return sodium.crypto_generichash(
+    sodium.crypto_secretbox_KEYBYTES,
+    utf8(DEVICE_KEY_CONTEXT),
+    new Uint8Array(secret)
+  );
+}
+
+/** Let `secret` open the vault too. The vault must be unlocked. */
+export async function addDeviceKey(
+  { credentialId, salt, secret }: { credentialId: Uint8Array; salt: Uint8Array; secret: Uint8Array }
+): Promise<void> {
+  const wrappingKey = deviceWrappingKey(secret);
+  try {
+    await db.transaction('rw', db.keyStore, async () => {
+      if (!(await isVaultKeyCurrent()) || !vaultKey || !unlockedKeyTag) throw new Error('Vault is locked');
+      const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
+      const row: DeviceKeyStore = {
+        id: DEVICE_KEY_ID,
+        credentialId: arrayToBase64(new Uint8Array(credentialId)),
+        salt: arrayToBase64(new Uint8Array(salt)),
+        encryptedVaultKey: arrayToBase64(sodium.crypto_secretbox_easy(vaultKey, nonce, wrappingKey)),
+        vaultKeyNonce: arrayToBase64(nonce),
+        issuedFor: unlockedKeyTag,
+      };
+      await db.keyStore.put(row);
+    });
+  } finally {
+    sodium.memzero(wrappingKey);
+  }
+}
+
+async function readDeviceKey(): Promise<DeviceKeyStore | null> {
+  const row = (await db.keyStore.get(DEVICE_KEY_ID)) as DeviceKeyStore | undefined;
+  const primary = await db.keyStore.get('primary');
+  return row && primary && row.issuedFor === primary.encryptedVaultKey ? row : null;
+}
+
+/** What the passkey must be asked, or null if this device has no usable key. */
+export async function getDeviceKeyRequest(): Promise<{ credentialId: Uint8Array; salt: Uint8Array } | null> {
+  await initCrypto();
+  const row = await readDeviceKey();
+  return row && { credentialId: base64ToArray(row.credentialId), salt: base64ToArray(row.salt) };
+}
+
+export async function removeDeviceKey(): Promise<void> {
+  await db.keyStore.delete(DEVICE_KEY_ID);
+}
+
+export async function unlockWithDeviceKey(secret: Uint8Array): Promise<boolean> {
+  await initCrypto();
+  const row = await readDeviceKey();
+  if (!row) return false;
+
+  const wrappingKey = deviceWrappingKey(secret);
+  try {
+    const key = sodium.crypto_secretbox_open_easy(
+      base64ToArray(row.encryptedVaultKey),
+      base64ToArray(row.vaultKeyNonce),
+      wrappingKey
+    );
+    lock();
+    vaultKey = key;
+    unlockedKeyTag = row.issuedFor;
+  } catch {
+    return false;
+  } finally {
+    sodium.memzero(wrappingKey);
+  }
+  await upgradeLegacyCiphertexts();
+  return true;
+}
+
 export async function changePassword(
   currentPassword: string,
   newPassword: string
@@ -253,6 +339,8 @@ export async function changePassword(
         }
       }
       await db.keyStore.put(newKeyStore);
+      // Wraps the old key, and only the passkey could wrap the new one
+      await db.keyStore.delete(DEVICE_KEY_ID);
     });
 
     // Any other open tab still holds the old key: make it lock.

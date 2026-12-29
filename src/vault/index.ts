@@ -29,6 +29,7 @@ export {
 } from './primitives';
 
 export {
+  addDeviceKey,
   changePassword,
   createVault,
   decryptCycleData,
@@ -37,10 +38,13 @@ export {
   encryptCycleData,
   encryptRecord,
   encryptUserProfile,
+  getDeviceKeyRequest,
   isUnlocked,
   isVaultKeyCurrent,
   lock,
+  removeDeviceKey,
   unlock,
+  unlockWithDeviceKey,
   verifyPassword,
 } from './session';
 

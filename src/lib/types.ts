@@ -207,6 +207,14 @@ export interface KeyStore {
   vaultKeyNonce: string;
 }
 
+/** The vault key wrapped a second time, under a secret held by a passkey. */
+export interface DeviceKeyStore extends KeyStore {
+  /** Which passkey to ask. `salt` is the input it derives the secret from. */
+  credentialId: string;
+  /** The password-wrapped key this belongs to; a mismatch means it is stale. */
+  issuedFor: string;
+}
+
 // ============================================
 // APP SETTINGS
 // ============================================

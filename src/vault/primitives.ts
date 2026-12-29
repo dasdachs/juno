@@ -68,6 +68,7 @@ export async function deriveKeyFromPassword(
 export const RECORD_CONTEXT = 'junoREC\0';
 export const CYCLE_CONTEXT = 'junoCYC\0';
 export const PROFILE_CONTEXT = 'junoPRF\0';
+export const DEVICE_KEY_CONTEXT = 'junoDEV\0';
 
 /**
  * Derive a deterministic numeric subkey ID from a string ID.

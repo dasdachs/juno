@@ -35,6 +35,11 @@ export function fakeServices(overrides: Overrides = {}) {
       create: done(), discard: done(), unlock: vi.fn().mockResolvedValue(true), lock: vi.fn(),
       changePassword: vi.fn().mockResolvedValue(true), erase: done(), onEvent,
     },
+    biometrics: {
+      isAvailable: vi.fn().mockResolvedValue(false), isEnabled: vi.fn().mockResolvedValue(false),
+      checkPassword: vi.fn().mockResolvedValue(true), enable: vi.fn().mockResolvedValue(true),
+      disable: done(), unlock: vi.fn().mockResolvedValue(true),
+    },
     settings: { get: vi.fn().mockResolvedValue(SETTINGS), update: done() },
     records: { observe: observe(), add: done(), update: done(), remove: done() },
     cycles: { observe: observe(), moveStart: done(), removeStart: done() },

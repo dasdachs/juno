@@ -1,4 +1,5 @@
 import { backupService } from './encrypted/backupService';
+import { biometricsService } from './encrypted/biometricsService';
 import { cyclesService } from './encrypted/cyclesService';
 import { profileService } from './encrypted/profileService';
 import { recordsService } from './encrypted/recordsService';
@@ -11,6 +12,7 @@ import type { Services } from './types';
 export function createServices(): Services {
   return {
     vault: vaultService,
+    biometrics: biometricsService,
     settings: settingsService,
     records: recordsService,
     cycles: cyclesService,
