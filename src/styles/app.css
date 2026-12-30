@@ -204,6 +204,8 @@ button.plain.list-action {
   text-align: start;
 }
 button.plain.list-action:hover { background-color: var(--active); }
+/* BeerCSS only stretches and wraps text that sits directly in the <li>, not inside a button. */
+.list-action > .max { flex: 1; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 
 .icon-badge {
   flex: none;
