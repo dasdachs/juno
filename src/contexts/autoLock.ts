@@ -1,18 +1,15 @@
-import type { SettingsService, VaultService } from '../services/types';
+import { readLockLimits, STRICT, type LockServices } from './lockLimits';
 
 const ACTIVITY_EVENTS = ['mousemove', 'keydown', 'click', 'touchstart'] as const;
 
-/** Applies until the settings are read, and whenever they cannot be. */
-const STRICT = { sessionTimeout: 5 * 60_000, autoLockOnHidden: true, autoLockGracePeriod: 30_000 };
-
 /**
  * Locks after a time without input, after a time hidden, and at once when the
- * page is being put away. Returns a function that stops watching.
+ * page is being put away; never while the user chose to stay unlocked. Returns a function that stops watching.
  *
  * Phones suspend timers in the background, so the clock decides: the deadline
  * is checked again on return, before anything counts as activity.
  */
-export function startAutoLock(vault: VaultService, settings: SettingsService, lock: () => void) {
+export function startAutoLock(services: LockServices, lock: () => void) {
   let limits = STRICT;
   let lastActivity = Date.now();
   let hiddenAt = document.hidden ? Date.now() : null;
@@ -32,7 +29,7 @@ export function startAutoLock(vault: VaultService, settings: SettingsService, lo
       hiddenAt !== null && limits.autoLockOnHidden ? hiddenAt + limits.autoLockGracePeriod : Infinity;
     const remaining = Math.min(idleEnd, hiddenEnd) - Date.now();
     if (remaining <= 0) lockNow();
-    else timer = setTimeout(check, remaining);
+    else if (remaining < Infinity) timer = setTimeout(check, remaining);
   };
 
   const handleActivity = () => {
@@ -51,10 +48,10 @@ export function startAutoLock(vault: VaultService, settings: SettingsService, lo
   };
 
   const readSettings = async () => {
-    limits = await settings.get().catch(() => STRICT);
+    limits = await readLockLimits(services);
     check();
   };
-  const stopSettings = vault.onEvent((event) => {
+  const stopSettings = services.vault.onEvent((event) => {
     if (event === 'settings') void readSettings();
   });
 

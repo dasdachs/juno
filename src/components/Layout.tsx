@@ -1,5 +1,6 @@
 import { Outlet, useNavigate } from 'react-router-dom';
-import { useVault } from '../contexts/VaultContext';
+import { useLockApp } from '../hooks/useLockApp';
+import { InstallNotice } from './install/InstallNotice';
 import { ThemeToggle } from './ThemeToggle';
 import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
 
@@ -11,11 +12,11 @@ const NAV_ITEMS = [
 ];
 
 export function Layout() {
-  const { lock } = useVault();
+  const lockApp = useLockApp();
   const navigate = useNavigate();
 
   const handleLock = () => {
-    lock();
+    lockApp();
     navigate('/');
   };
 
@@ -40,6 +41,7 @@ export function Layout() {
       />
 
       <main className="responsive">
+        <InstallNotice />
         <Outlet />
       </main>
 

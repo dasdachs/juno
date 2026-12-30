@@ -7,6 +7,7 @@ import type {
   HealthRecord,
   EncryptedRecord,
   KeyStore,
+  OpenKeyStore,
   CycleData,
   EncryptedCycleData,
   UserProfile,
@@ -14,6 +15,7 @@ import type {
 } from '../lib/types';
 import { db } from './db';
 import { announce } from './events';
+import { OPEN_KEY_ID, unwrapOpenKey, wrapOpenKey } from './openKey';
 import {
   arrayToBase64,
   base64ToArray,
@@ -258,9 +260,56 @@ export async function unlockWithDeviceKey(secret: Uint8Array): Promise<boolean> 
   return true;
 }
 
+// ============================================
+// OPEN KEY (staying unlocked)
+// ============================================
+//
+// While the user chooses to stay unlocked, a usable copy of the vault key
+// stays on the device. Whoever can read this browser's storage can use it.
+
+/** Let the vault open without a password from now on. It must be unlocked. */
+export async function keepOpenKey(): Promise<void> {
+  if (!vaultKey || !unlockedKeyTag) throw new Error('Vault is locked');
+  const issuedFor = unlockedKeyTag;
+  const existing = (await db.keyStore.get(OPEN_KEY_ID)) as unknown as OpenKeyStore | undefined;
+  if (existing?.issuedFor === issuedFor) return;
+  if (!vaultKey) throw new Error('Vault is locked');
+
+  const row = await wrapOpenKey(vaultKey, issuedFor);
+  await db.transaction('rw', db.keyStore, async () => {
+    // Locked, or rotated, while the key was being wrapped
+    if (!(await isVaultKeyCurrent()) || unlockedKeyTag !== issuedFor) throw new Error('Vault is locked');
+    await db.keyStore.put(row as unknown as KeyStore);
+  });
+}
+
+/** The kept key only; an open vault stays open. */
+export async function forgetOpenKey(): Promise<void> {
+  await db.keyStore.delete(OPEN_KEY_ID);
+}
+
+/** False if there is no kept key, or it is stale or damaged. */
+export async function openWithKeptKey(): Promise<boolean> {
+  await initCrypto();
+  const row = (await db.keyStore.get(OPEN_KEY_ID)) as unknown as OpenKeyStore | undefined;
+  const primary = await db.keyStore.get('primary');
+  if (!row || !primary || row.issuedFor !== primary.encryptedVaultKey) return false;
+  try {
+    const key = await unwrapOpenKey(row);
+    lock();
+    vaultKey = key;
+    unlockedKeyTag = row.issuedFor;
+  } catch {
+    return false;
+  }
+  await upgradeLegacyCiphertexts();
+  return true;
+}
+
 export async function changePassword(
   currentPassword: string,
-  newPassword: string
+  newPassword: string,
+  { keepOpen = false }: { keepOpen?: boolean } = {}
 ): Promise<boolean> {
   await initCrypto();
 
@@ -314,6 +363,11 @@ export async function changePassword(
       sodium.memzero(newMasterKey);
     }
 
+    // Before the transaction, which would not survive waiting for WebCrypto
+    const openKey = keepOpen
+      ? await wrapOpenKey(newVaultKey, newKeyStore.encryptedVaultKey).catch(() => null)
+      : null;
+
     const tables = [
       { table: db.records, context: RECORD_CONTEXT },
       { table: db.cycles, context: CYCLE_CONTEXT },
@@ -341,6 +395,9 @@ export async function changePassword(
       await db.keyStore.put(newKeyStore);
       // Wraps the old key, and only the passkey could wrap the new one
       await db.keyStore.delete(DEVICE_KEY_ID);
+      await db.keyStore.delete(OPEN_KEY_ID);
+      // Locked meanwhile: then it stays locked
+      if (openKey && vaultKey) await db.keyStore.put(openKey as unknown as KeyStore);
     });
 
     // Any other open tab still holds the old key: make it lock.

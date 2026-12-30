@@ -39,6 +39,38 @@ export interface BiometricsService {
   unlock(): Promise<boolean>;
 }
 
+/** Opening without a password until the user locks. For the installed app only. */
+export interface StayUnlockedService {
+  isAvailable(): boolean;
+  /** Available and turned on. */
+  isActive(): Promise<boolean>;
+  /** False if the password is wrong. The vault must be unlocked. */
+  enable(password: string): Promise<boolean>;
+  /** Also deletes the kept key. The vault stays open. */
+  disable(): Promise<void>;
+  /** Keep the open vault's key on this device. Does nothing unless active. */
+  keep(): Promise<void>;
+  /** Open the vault with the kept key. False if the password is needed. */
+  resume(): Promise<boolean>;
+  /** The user locked: delete the kept key and lock every other window. */
+  forget(): Promise<void>;
+}
+
+/**
+ * How Juno can be installed from here: the browser's own dialog, the iOS Share
+ * menu, the browser menu, or not at all (also when installed or dismissed).
+ */
+export type InstallOption = 'dialog' | 'ios-share' | 'browser-menu' | 'none';
+
+export interface InstallService {
+  /** Calls `onOption` with the current option and again after every change. */
+  observe(onOption: (option: InstallOption) => void): Unsubscribe;
+  /** Opens the browser's dialog. Only for the 'dialog' option, from a tap. */
+  install(): Promise<void>;
+  /** Do not suggest it again in this browser. */
+  dismiss(): void;
+}
+
 export interface SettingsService {
   get(): Promise<AppSettings>;
   update(changes: Partial<AppSettings>): Promise<void>;
@@ -98,6 +130,8 @@ export interface SyncService {
 export interface Services {
   vault: VaultService;
   biometrics: BiometricsService;
+  stayUnlocked: StayUnlockedService;
+  install: InstallService;
   settings: SettingsService;
   records: RecordsService;
   cycles: CyclesService;

@@ -15,7 +15,11 @@ export default function App({ services }: { services: Services }) {
       <ServicesProvider value={services}>
         <ThemeProvider>
           <BrowserRouter>
-            <VaultProvider vault={services.vault} settings={services.settings}>
+            <VaultProvider
+              vault={services.vault}
+              settings={services.settings}
+              stayUnlocked={services.stayUnlocked}
+            >
               <ToastProvider>
                 <DateFormatProvider settings={services.settings}>
                   <RootRouter />

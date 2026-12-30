@@ -215,6 +215,17 @@ export interface DeviceKeyStore extends KeyStore {
   issuedFor: string;
 }
 
+/** The vault key kept so that the installed app opens without a password. */
+export interface OpenKeyStore {
+  id: 'open';
+  /** Non-extractable: scripts can use it but not read it. */
+  wrappingKey: CryptoKey;
+  iv: Uint8Array;
+  wrappedKey: Uint8Array;
+  /** The password-wrapped key this belongs to; a mismatch means it is stale. */
+  issuedFor: string;
+}
+
 // ============================================
 // APP SETTINGS
 // ============================================
@@ -226,6 +237,8 @@ export interface AppSettings {
   periodReminderDays: number;
   autoLockOnHidden: boolean;
   autoLockGracePeriod: number;
+  /** Installed app only. Undefined for older settings, which counts as off. */
+  stayUnlocked?: boolean;
   deviceId?: string;
   syncAdapter?: string;
   lastSyncAt?: number;

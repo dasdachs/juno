@@ -7,7 +7,7 @@ const CHECK_INTERVAL = 60 * 60 * 1000;
 /**
  * Registers the service worker and reports when a new version is waiting.
  * Nothing changes under the user until `applyUpdate` is called; the page then
- * reloads, which locks the vault.
+ * reloads, which drops drafts and may lock the vault.
  */
 export function usePWAUpdate() {
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>();

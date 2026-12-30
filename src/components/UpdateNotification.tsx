@@ -15,7 +15,7 @@ export function UpdateNotification() {
       <div className="max">
         <div className="headline">Update ready</div>
         <div className="small-text">
-          Save anything you are writing first. Juno reloads and asks for your password.
+          Save anything you are writing first. Juno reloads and may ask for your password.
         </div>
       </div>
       <Button variant="text" className="inverse-primary-text" onClick={dismiss} disabled={isUpdating}>

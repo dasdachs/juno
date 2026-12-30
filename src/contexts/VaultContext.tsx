@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react';
-import type { SettingsService, VaultService } from '../services/types';
 import { startAutoLock } from './autoLock';
 import { createFilledVault } from './createFilledVault';
+import type { LockServices } from './lockLimits';
 import { useVaultStatus } from './useVaultStatus';
 
 export interface VaultContextType {
@@ -11,7 +11,8 @@ export interface VaultContextType {
   unlock: (password: string) => Promise<boolean>;
   /** Unlock by other means than the password; `open` says whether it worked. */
   unlockWith: (open: () => Promise<boolean>) => Promise<boolean>;
-  lock: () => void;
+  /** Rejects if Juno is locked now but may open without a password next time. */
+  lock: () => Promise<void>;
   /** `fill` runs before the vault opens; if it fails, no vault is left behind. */
   createNewVault: (password: string, fill?: () => Promise<unknown>) => Promise<void>;
   changePassword: (current: string, newPassword: string) => Promise<boolean>;
@@ -19,19 +20,17 @@ export interface VaultContextType {
 
 const VaultContext = createContext<VaultContextType | null>(null);
 
-interface VaultProviderProps {
-  vault: VaultService;
-  settings: SettingsService;
+interface VaultProviderProps extends LockServices {
   children: ReactNode;
 }
 
-export function VaultProvider({ vault, settings, children }: VaultProviderProps) {
-  const { setHasVault, setIsVaultUnlocked, lockNow, ...status } = useVaultStatus(vault);
+export function VaultProvider({ vault, settings, stayUnlocked, children }: VaultProviderProps) {
+  const { setHasVault, setIsVaultUnlocked, lockNow, ...status } = useVaultStatus(vault, stayUnlocked);
   const { isVaultUnlocked } = status;
 
   useEffect(() => {
-    if (isVaultUnlocked) return startAutoLock(vault, settings, lockNow);
-  }, [isVaultUnlocked, vault, settings, lockNow]);
+    if (isVaultUnlocked) return startAutoLock({ vault, settings, stayUnlocked }, lockNow);
+  }, [isVaultUnlocked, vault, settings, stayUnlocked, lockNow]);
 
   const unlockWith = useCallback(async (open: () => Promise<boolean>) => {
     const success = await open();
@@ -55,7 +54,7 @@ export function VaultProvider({ vault, settings, children }: VaultProviderProps)
     [vault]
   );
 
-  const value = { ...status, unlock, unlockWith, lock: lockNow, createNewVault, changePassword };
+  const value = { ...status, unlock, unlockWith, createNewVault, changePassword };
   return <VaultContext.Provider value={value}>{children}</VaultContext.Provider>;
 }
 
