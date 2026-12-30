@@ -62,10 +62,20 @@ test('a failed replace explains itself next to the password field', async ({ pag
   await expect(page.getByLabel('Backup Password', { exact: true })).toBeVisible();
 });
 
-test('Settings offers a theme on every screen size and no unfinished sync', async ({ page }) => {
+test('one header button cycles the theme on every screen size, and Settings has no unfinished sync', async ({ page }, testInfo) => {
   await createVault(page);
+  const body = page.locator('body');
+  await button(page, 'Theme: auto. Switch to dark').click();
+  await expect(body).toHaveClass('dark');
+  await page.screenshot({ path: testInfo.outputPath('theme-dark.png') });
+  await button(page, 'Theme: dark. Switch to light').click();
+  await expect(body).toHaveClass('light');
+  await page.screenshot({ path: testInfo.outputPath('theme-light.png') });
+  await button(page, 'Theme: light. Switch to auto').click();
+  await page.screenshot({ path: testInfo.outputPath('theme-auto.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(body).toHaveClass('dark');
+  await expect(button(page, 'Theme: auto. Switch to light')).toBeVisible();
   await visibleLink(page, 'Settings').click();
-  await page.getByRole('main').getByRole('button', { name: 'Dark theme' }).click();
-  await expect(page.locator('body')).toHaveClass('dark');
   await expect(page.getByRole('button', { name: /Pull/ })).toHaveCount(0);
 });

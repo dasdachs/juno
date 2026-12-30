@@ -1,6 +1,6 @@
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useVault } from '../contexts/VaultContext';
-import ThemeSwitcher from './settings/ThemeSwitcher';
+import { ThemeToggle } from './ThemeToggle';
 import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
 
 const NAV_ITEMS = [
@@ -23,7 +23,6 @@ export function Layout() {
     <div className="app-shell">
       <NavigationBar variant="drawer" items={NAV_ITEMS}>
         <div className="max" />
-        <ThemeSwitcher />
         <Button variant="text" icon="lock" onClick={handleLock}>
           Lock App
         </Button>
@@ -32,7 +31,12 @@ export function Layout() {
       <TopAppBar
         title="Juno"
         leading={<span className="app-mark" aria-hidden="true">J</span>}
-        actions={<IconButton icon="lock" label="Lock app" onClick={handleLock} />}
+        actions={
+          <>
+            <ThemeToggle />
+            <IconButton icon="lock" label="Lock app" onClick={handleLock} />
+          </>
+        }
       />
 
       <main className="responsive">

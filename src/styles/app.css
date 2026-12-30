@@ -72,6 +72,8 @@ button.calendar-day:focus-visible {
 /* ---------- App shell ---------- */
 
 .top-app-bar { background-color: var(--surface); z-index: 10; }
+/* Fixed rem gaps push the actions off a phone screen at 200% text. */
+.top-app-bar > nav { gap: min(1rem, 2.5vw); }
 /* BeerCSS's default nav gap otherwise overflows four destinations at large text sizes. */
 .app-shell > nav.bottom { gap: 0; }
 .app-shell > nav.bottom > a:not(.button, .chip) { min-inline-size: 0; flex: 1; }
