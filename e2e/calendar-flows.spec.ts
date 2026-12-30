@@ -40,7 +40,6 @@ test('a period check-in immediately updates the companion and the day marker', a
   await page.getByRole('button', { name: 'Check in today', exact: true }).click();
   await page.getByRole('button', { name: 'Period', exact: true }).click();
   await page.getByRole('button', { name: 'Medium', exact: true }).click();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Period logged today', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: TODAY })).toHaveAccessibleName(/period logged, Medium flow, cycle day 1/);
   for (const theme of ['light', 'dark'] as const) {

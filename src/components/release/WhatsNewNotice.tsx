@@ -11,23 +11,24 @@ const MAX_NOTES = 3;
 /** Shows what changed after an update, until it is closed. A first visit has nothing to compare with. */
 export function WhatsNewNotice({ release = CURRENT_RELEASE }) {
   const { settings } = useServices();
-  const [isNew, setIsNew] = useState(false);
-  const { label, notes } = release;
+  const [isNew, setIsNew] = useState(Boolean(release.isExample));
+  const { label, notes, isExample } = release;
 
   useEffect(() => {
-    if (notes.length === 0) return;
+    if (notes.length === 0 || isExample) return;
     settings.get()
       .then(({ seenRelease }) => {
         if (seenRelease === undefined) return settings.update({ seenRelease: label });
         setIsNew(seenRelease !== label);
       })
       .catch((error) => logger.error('Could not check for release notes:', error));
-  }, [settings, label, notes]);
+  }, [settings, label, notes, isExample]);
 
   if (!isNew) return null;
 
   const close = () => {
     setIsNew(false);
+    if (isExample) return;
     settings.update({ seenRelease: label })
       .catch((error) => logger.error('Could not remember the release notes as read:', error));
   };

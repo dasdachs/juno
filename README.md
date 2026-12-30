@@ -66,7 +66,7 @@ Design: [docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md](doc
 - `main` is the only release branch and deploys to the live site, `junoapp.dev`.
 - For now it publishes betas: `1.0.0-beta.1`, `1.0.0-beta.2` and so on. Setting `betaFromMain` to `false` in `release.config.mjs` makes the next release the stable `1.0.0`.
 
-After an update, Juno shows the titles of that release's `feat:`, `fix:` and `perf:` commits once, and keeps them under Settings > About > What's new. They are built into the app (`scripts/ci/release-notes.mjs`), so write titles that users can understand.
+After an update, Juno shows the titles of that release's `feat:`, `fix:` and `perf:` commits once, and keeps them under Settings > About > What's new. They are built into the app (`scripts/ci/release-notes.mjs`), so write titles that users can understand. `npm run dev` shows example notes.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` and `perf:` make a patch release, `feat:` a minor one, `feat!:` a major one. `docs:`, `chore:` and `test:` do not release. Use squash merges, and never edit the version in `package.json`.
 

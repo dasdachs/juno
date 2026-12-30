@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { SymptomPicker } from '../common/SymptomPicker';
-import { BottomSheet } from '../ui';
+import { CenteredSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
 import { useDraftGuard } from './useDraftGuard';
@@ -39,7 +39,7 @@ export function SymptomLogForm({ isOpen, onClose, onComplete, date, existingReco
   const guard = useDraftGuard([symptoms, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Symptoms' : 'Log Symptoms'}>
+    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Symptoms' : 'Log Symptoms'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <SymptomPicker value={symptoms} onChange={setSymptoms} />
@@ -52,6 +52,6 @@ export function SymptomLogForm({ isOpen, onClose, onComplete, date, existingReco
           isSubmitting={isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

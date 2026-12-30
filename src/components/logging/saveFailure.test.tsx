@@ -23,7 +23,10 @@ it.each([
     name: 'a period day conflict',
     form: <PeriodLogForm {...props} />,
     field: notes,
-    fill: () => fireEvent.click(screen.getByRole('button', { name: 'Medium' })),
+    fill: () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add a note' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    },
     error: new PeriodDayConflict(),
     message: new PeriodDayConflict().message,
   },
@@ -37,5 +40,17 @@ it.each([
 
   expect(screen.getByRole('alert')).toHaveTextContent(message);
   expect(field()).toHaveValue('my draft');
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it('keeps a choice that could not be saved on tap, and offers Save', async () => {
+  const add = vi.fn().mockRejectedValue(new Error('disk full'));
+  await renderWithServices(<PeriodLogForm {...props} />, fakeServices({ records: { add } }).services);
+  fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+  await flush();
+
+  expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save");
+  expect(screen.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   expect(onClose).not.toHaveBeenCalled();
 });

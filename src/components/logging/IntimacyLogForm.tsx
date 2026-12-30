@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { BottomSheet } from '../ui';
+import { CenteredSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
-import { useDraftGuard } from './useDraftGuard';
-import { useLogSubmit } from './useLogSubmit';
+import { QuickSaveHint } from './QuickSaveHint';
+import { useIntimacyLogForm } from './useIntimacyLogForm';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { IntimacyType, IntimacyData } from '../../lib/types';
 import { INTIMACY_TYPE_LABELS } from '../../lib/types';
-import { startOfDay } from '../../lib/predictions';
 
 interface IntimacyLogFormProps {
   isOpen: boolean;
@@ -25,22 +23,10 @@ const INTIMACY_OPTIONS: IntimacyType[] = ['protected', 'unprotected', 'other'];
 
 export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRecord }: IntimacyLogFormProps) {
   const { formatLong } = useDateFormat();
-  const [type, setType] = useState<IntimacyType | null>(existingRecord?.data.type ?? null);
-  const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
-
-  const { isSubmitting, handleSave, handleDelete } = useLogSubmit({
-    type: 'intimacy',
-    existingId: existingRecord?.id,
-    canSave: Boolean(type),
-    getData: (): IntimacyData => ({ date: startOfDay(date), type: type!, notes: notes.trim() || undefined }),
-    savedToast: existingRecord ? 'Intimacy updated' : 'Intimacy saved',
-    logName: 'intimacy log',
-    onClose: onComplete ?? onClose,
-  });
-  const guard = useDraftGuard([type, notes], onClose);
+  const form = useIntimacyLogForm({ date, existingRecord, onClose, onComplete });
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Intimacy' : 'Log Intimacy'}>
+    <CenteredSheet isOpen={isOpen} onClose={form.guard.requestClose} title={existingRecord ? 'Edit Intimacy' : 'Log Intimacy'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <div className="stack tight">
@@ -51,23 +37,29 @@ export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRec
                 key={option}
                 type="button"
                 className="tile"
-                aria-pressed={type === option}
-                onClick={() => setType(option)}
+                aria-pressed={form.type === option}
+                onClick={() => void form.chooseType(option)}
               >
                 {INTIMACY_TYPE_LABELS[option]}
               </button>
             ))}
           </div>
         </div>
-        <NotesField value={notes} onChange={setNotes} />
-        <LogFormActions
-          onSave={handleSave}
-          guard={guard}
-          onDelete={handleDelete}
-          canSave={Boolean(type)}
-          isSubmitting={isSubmitting}
-        />
+        {form.isQuick ? (
+          <QuickSaveHint onAddNote={form.showDetails} />
+        ) : (
+          <>
+            <NotesField value={form.notes} onChange={form.setNotes} />
+            <LogFormActions
+              onSave={form.handleSave}
+              guard={form.guard}
+              onDelete={form.handleDelete}
+              canSave={Boolean(form.type)}
+              isSubmitting={form.isSubmitting}
+            />
+          </>
+        )}
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

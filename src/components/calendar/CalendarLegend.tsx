@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BottomSheet, IconButton } from '../ui';
+import { CenteredSheet, IconButton } from '../ui';
 import { FLOW_INTENSITY_LABELS, type FlowIntensity } from '../../lib/types';
 
 const FLOW_SCALE: FlowIntensity[] = ['spotting', 'light', 'medium', 'heavy', 'very_heavy'];
@@ -15,7 +15,7 @@ export function CalendarLegend() {
         <span className="legend-item"><span className="dot check-in-dot" aria-hidden="true" />Check-in</span>
         <IconButton icon="help_outline" label="About the calendar markers" onClick={() => setOpen(true)} />
       </div>
-      <BottomSheet isOpen={isOpen} title="A guide to your days" onClose={() => setOpen(false)}>
+      <CenteredSheet isOpen={isOpen} title="A guide to your days" onClose={() => setOpen(false)}>
         <div className="stack calendar-guide">
           <p><strong>Filled circles</strong> are periods you have logged. The shade reflects your flow.</p>
           <div className="flow-guide">
@@ -31,7 +31,7 @@ export function CalendarLegend() {
           <p><strong>An outer ring</strong> marks today. It stays visible alongside a period or estimate.</p>
           <p className="supporting">Using a keyboard? Tab to the days, then use the arrow keys to move and Enter to open a day.</p>
         </div>
-      </BottomSheet>
+      </CenteredSheet>
     </>
   );
 }

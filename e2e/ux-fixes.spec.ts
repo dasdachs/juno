@@ -9,6 +9,7 @@ test('period notes survive real typing, including spaces', async ({ page }) => {
   await createVault(page);
   await button(page, 'Check in today').click();
   await button(page, 'Period').click();
+  await button(page, 'Add a note').click();
   await button(page, 'Medium').click();
   const notes = page.getByLabel('Notes (optional)', { exact: true });
   await notes.click();
@@ -25,7 +26,6 @@ test.describe('west of UTC', () => {
     await page.getByRole('button', { name: /November 20, 2026/ }).click();
     await button(page, 'Log Period').click();
     await button(page, 'Medium').click();
-    await button(page, 'Save').click();
     await button(page, 'Close').click();
     await visibleLink(page, 'History').click();
     await expect(page.getByRole('heading', { name: 'Friday, November 20, 2026' })).toBeVisible();

@@ -9,6 +9,7 @@ test('both period shortcuts edit the same entry and deleting it in History clear
 
   await button('Check in today').click();
   await button('Period').click();
+  await button('Add a note').click();
   await button('Light').click();
   await page.getByPlaceholder('Any additional notes...').fill('Before work');
   await button('Save').click();
@@ -54,7 +55,6 @@ test('removing a later period reopens the cycle supplied during setup', async ({
   await button('Check in today').click();
   await button('Period').click();
   await button('Medium').click();
-  await button('Save').click();
   await expect(page.getByRole('button', { name: TODAY })).toHaveAccessibleName(/cycle day 1$/);
   await page.getByRole('button', { name: TODAY }).click();
   await button('Log Period').click();

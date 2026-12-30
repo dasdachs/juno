@@ -239,30 +239,29 @@ dialog.modal {
 dialog.sheet {
   display: flex;
   flex-direction: column;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  inline-size: min(36rem, calc(100% - 2rem));
+  min-inline-size: 0; /* BeerCSS sets 20rem, a whole small phone */
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2rem);
+  margin: 0;
   padding: 0;
   overflow: hidden;
-  max-block-size: 85dvh;
-  border-radius: 1.75rem 1.75rem 0 0;
+  border-radius: 1.75rem;
   background-color: var(--surface-container-low);
 }
-.sheet-handle {
-  flex: none;
-  inline-size: 2rem;
-  block-size: 0.25rem;
-  margin: 1rem auto 0.25rem;
-  border-radius: 0.125rem;
-  background-color: var(--on-surface-variant);
-  opacity: 0.4;
-}
-.sheet-header { flex: none; padding: 0 0.5rem 0 1.5rem; }
+.sheet-header { flex: none; padding: 0.75rem 0.5rem 0 1.5rem; }
 .sheet-header > h6 { margin: 0; font-size: 1.125rem; }
-.sheet-content { overflow-y: auto; padding: 0.5rem 1.5rem calc(1.5rem + var(--bottom)); }
+.sheet-content { overflow-y: auto; padding: 0.5rem 1.5rem 1.5rem; }
 
-@media only screen and (min-width: 601px) {
-  dialog.sheet {
-    inline-size: 40rem;
-    inset-inline-start: calc(50% - 20rem);
-  }
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .snackbar { cursor: default; }
