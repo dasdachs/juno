@@ -4,6 +4,7 @@ import { Card } from './ui';
 import { BiometricUnlock } from './unlock/BiometricUnlock';
 import { CantUnlock } from './unlock/CantUnlock';
 import { FirstRunOptions } from './unlock/FirstRunOptions';
+import { HomeScreenNotice } from './unlock/HomeScreenNotice';
 import { PairDevice } from './unlock/PairDevice';
 import { PasswordForm } from './unlock/PasswordForm';
 import { RestoreBackup } from './unlock/RestoreBackup';
@@ -20,6 +21,7 @@ export function UnlockScreen() {
     <main className="centered-screen">
       <Card variant="elevated" className="onboarding-card stack">
         <UnlockIntro mode={mode} />
+        {!hasVault && <HomeScreenNotice />}
 
         {mode === 'restore' && <RestoreBackup onBack={backToStart} />}
         {mode === 'pair' && <PairDevice onBack={backToStart} />}
