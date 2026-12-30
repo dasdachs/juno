@@ -14,13 +14,14 @@ Juno is a privacy-focused period tracking PWA. All user data is encrypted client
 
 - Uses libsodium (Argon2id + XSalsa20-Poly1305 via `crypto_secretbox`)
 - Password → master key → vault key derivation
-- Vault key held in memory only while unlocked; cleared via `sodium.memzero()` on lock
+- Vault key held in memory only while unlocked; cleared via `sodium.memzero()` on lock. The one exception is staying unlocked, below
 - All records, cycles, and profile data encrypted before storage
 - Stored rows are `{id, nonce, ciphertext, version}` only: entry type, dates and timestamps live inside the ciphertext and must never be copied into plaintext columns or indexes (filter/sort after decryption)
 - Format v3: per-item key = keyed BLAKE2b over context + full ID; plaintext padded to 256-byte blocks; v2 rows are re-encrypted on unlock
 - One damaged row must never block writes or erase data: read tables with `readRows`; period history keeps cycles whose logs are unreadable. Transactions that rebuild it include `keyStore`, for the stale-key check
 - Deletions leave content-free tombstones (records and cycles); backups and sync files are passphrase-sealed (`sealWithPassword`)
 - Biometric unlock (opt-in): `keyStore` row `device` holds the vault key wrapped under a passkey's PRF secret (`src/lib/passkey.ts`). A password change deletes it. Turning it on asks for the password first
+- Stay unlocked (installed app only, on for new vaults): `keyStore` row `open` holds the vault key wrapped by a non-extractable WebCrypto key (`src/vault/openKey.ts`). `stayUnlockedService` decides when; the vault does not know about the setting or the installed app. The user's Lock deletes the row and locks every window; automatic locking clears memory only
 - Changing the password rotates the vault key and re-encrypts every row; other tabs are told to lock via `src/vault/events.ts`
 - No remote resources: the avatar is an embedded `data:` image, and CSP `img-src` has no `https:`
 - See `docs/reviews/SECURITY_REVIEW_2026-11-10.md` for the latest audit and open items
@@ -34,7 +35,7 @@ Juno is a privacy-focused period tracking PWA. All user data is encrypted client
 
 ### Services and dependency injection (`src/services/`)
 
-- `types.ts` defines one interface per service (vault, settings, records, cycles, profile, backup, transfer, sync); `encrypted/` implements them on the vault
+- `types.ts` defines one interface per service (vault, biometrics, stayUnlocked, install, settings, records, cycles, profile, backup, transfer, sync); `encrypted/` implements them on the vault
 - `main.tsx` calls `createServices()` and passes the result to `<App services={...}>`; `App.tsx` composes every provider and gives it what it needs as props
 - Components and hooks call `useServices()`. ESLint rejects imports of the vault, storage modules or implementations from UI code (type-only imports are fine)
 - Pure code (predictions, `calendarMonth`, date formats, password policy) stays plain functions, imported directly
@@ -79,8 +80,9 @@ Each record stores encrypted JSON containing typed data (`PeriodData`, `Intimacy
 
 Options live in `vite.pwa.ts` (`vite-plugin-pwa`):
 
-- `registerType: 'prompt'`: a new version waits until the user accepts it in `UpdateNotification`. Do not add `skipWaiting`; the reload locks the vault and drops drafts
+- `registerType: 'prompt'`: a new version waits until the user accepts it in `UpdateNotification`. Do not add `skipWaiting`; the reload drops drafts and may lock the vault
 - `src/hooks/usePWAUpdate.ts` is the only place that registers the service worker; it also checks for updates hourly and when the app returns to the foreground
+- `src/services/installService.ts` knows how Juno can be installed from this browser; `InstallNotice` shows it. It is created at startup because browsers announce their dialog early. Browser and OS checks live in `src/lib/platform.ts` and take the window, for tests
 - The precache holds the whole app; no runtime caching
 
 ### Device Onboarding by QR (`src/lib/transfer/`)

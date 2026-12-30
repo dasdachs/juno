@@ -1,5 +1,4 @@
-import { isIosBrowserTab } from '../../lib/platform';
-import { Button, Notice } from '../ui';
+import { Button } from '../ui';
 import { CodeScanner } from './CodeScanner';
 import { PairPasswordForm } from './PairPasswordForm';
 import { usePairDevice } from './usePairDevice';
@@ -10,12 +9,6 @@ export function PairDevice({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      {isIosBrowserTab() && (
-        <Notice tone="warning" title="Add Juno to your Home Screen first">
-          Tap Share, then Add to Home Screen, and continue from there. The Home Screen app
-          cannot see data saved in this browser.
-        </Notice>
-      )}
       {pairing.hasData ? (
         <PairPasswordForm pairing={pairing} />
       ) : (

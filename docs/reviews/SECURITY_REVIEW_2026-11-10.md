@@ -106,6 +106,7 @@ None is Medium or above. Each is here because it is a judgement call or a larger
 
 - **Old data on disk.** Erasing a field or re-encrypting a row writes a new version; the browser's storage engine can keep the old bytes until it compacts. A forensic image taken soon after upgrading may still hold old plaintext columns or old ciphertexts. The same applies to copies of the browser profile and to backup or sync files made before this change — in particular, **any existing `.junosync` file is plaintext and should be deleted.**
 - **While unlocked**, the key and decrypted entries are in page memory.
+- **While staying unlocked** (added 2026-12-30, installed app only, on for new vaults), a usable key is also stored on the device. A seized, opened device or a copy of the browser profile then needs no password. Locking or turning the setting off deletes the key, though old bytes can linger as described above.
 - **A weak password** can be guessed offline from a seized device; Argon2 only slows it.
 - **Someone who can write to IndexedDB** can delete rows or roll them back to older versions; encryption detects forgery, not deletion.
 - **File names, sizes and dates** of backups and sync files are visible without the password.

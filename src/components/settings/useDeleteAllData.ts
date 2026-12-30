@@ -13,7 +13,8 @@ export function useDeleteAllData() {
   const handleDeleteAllData = async () => {
     if (deleteConfirmText !== 'DELETE') return;
 
-    lock();
+    // Erasing takes the kept key too, so a failure here changes nothing
+    await lock().catch(() => {});
     try {
       await vault.erase();
     } catch {

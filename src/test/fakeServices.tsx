@@ -40,6 +40,12 @@ export function fakeServices(overrides: Overrides = {}) {
       checkPassword: vi.fn().mockResolvedValue(true), enable: vi.fn().mockResolvedValue(true),
       disable: done(), unlock: vi.fn().mockResolvedValue(true),
     },
+    stayUnlocked: {
+      isAvailable: vi.fn(() => false), isActive: vi.fn().mockResolvedValue(false),
+      enable: vi.fn().mockResolvedValue(true), disable: done(), keep: done(),
+      resume: vi.fn().mockResolvedValue(false), forget: done(),
+    },
+    install: { observe: observe(), install: done(), dismiss: vi.fn() },
     settings: { get: vi.fn().mockResolvedValue(SETTINGS), update: done() },
     records: { observe: observe(), add: done(), update: done(), remove: done() },
     cycles: { observe: observe(), moveStart: done(), removeStart: done() },
@@ -62,7 +68,11 @@ export function providers(services: Services) {
   return ({ children }: { children: ReactNode }) => (
     <ServicesProvider value={services}>
       <MemoryRouter>
-        <VaultProvider vault={services.vault} settings={services.settings}>
+        <VaultProvider
+          vault={services.vault}
+          settings={services.settings}
+          stayUnlocked={services.stayUnlocked}
+        >
           <ToastProvider>
             <DateFormatProvider settings={services.settings}>{children}</DateFormatProvider>
           </ToastProvider>

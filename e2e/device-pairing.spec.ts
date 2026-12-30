@@ -7,27 +7,44 @@ const password = (page: Page) => page.getByLabel('Password', { exact: true });
 /** Replace the camera with a canvas that shows whatever `point` is given. */
 async function installCamera(page: Page) {
   await page.addInitScript(() => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 });
     const context = canvas.getContext('2d')!;
     const tracks: MediaStreamTrack[] = [];
+    const lean = (image: HTMLImageElement, side: number) => {
+      const leaning = new OffscreenCanvas(side, side);
+      const rows = leaning.getContext('2d')!;
+      for (let y = 0; y < side; y++) {
+        const width = side * (0.88 + (0.12 * y) / side);
+        rows.drawImage(image, 0, (y / side) * image.height, image.width, image.height / side,
+          (side - width) / 2, y, width, 1);
+      }
+      return leaning;
+    };
     Object.assign(window, {
       cameraIsOff: () => tracks.length > 0 && tracks.every((track) => track.readyState === 'ended'),
       pointCameraAt: async (png: string) => {
         const image = new Image();
         image.src = png;
         await image.decode();
-        // A hand-held shot: tilted, a little out of focus, on a grey background
+        // One phone filming another from where it can focus: the code fills 40% of
+        // the height, slightly soft and rotated, on a grey background, and the
+        // phones are not parallel, so the far edge is narrower
+        const { width, height } = canvas;
+        const side = height * 0.4;
         context.fillStyle = 'gray';
-        context.fillRect(0, 0, 1280, 720);
+        context.fillRect(0, 0, width, height);
         context.save();
-        context.translate(640, 360);
+        context.translate(width / 2, height / 2);
         context.rotate(0.1);
-        context.filter = 'blur(0.7px)';
-        context.drawImage(image, -280, -280, 560, 560);
+        context.filter = `blur(${height * 0.002}px)`;
+        context.drawImage(lean(image, side), -side / 2, -side / 2);
         context.restore();
       },
     });
-    navigator.mediaDevices.getUserMedia = async () => {
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      // Like a real camera, give the resolution that was asked for
+      const video = constraints?.video as { width: { ideal: number }; height: { ideal: number } };
+      Object.assign(canvas, { width: video.width.ideal, height: video.height.ideal });
       const stream = canvas.captureStream();
       tracks.push(...stream.getTracks());
       return stream;
@@ -69,7 +86,10 @@ test('a new device is set up by scanning the old one', async ({ page, browser },
   await installCamera(fresh);
   await fresh.clock.setFixedTime(new Date('2026-11-21T12:00:00+01:00'));
   await fresh.goto('/');
+  // The reader comes with the app. It is not part of the transfer.
+  const reader = fresh.waitForResponse(/zxing_reader.*\.wasm/);
   await button(fresh, 'Set up from another device').click();
+  await reader;
   await expect(fresh.getByText('Looking for a code...')).toBeVisible();
   await fresh.screenshot({ path: testInfo.outputPath('3-scan.png') });
   fresh.on('request', (request) => {

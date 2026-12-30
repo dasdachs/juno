@@ -9,7 +9,7 @@ async function open(overrides: Parameters<typeof fakeServices>[0] = {}) {
   const { services, emit } = fakeServices(overrides);
   const { result } = renderHook(() => useVault(), { wrapper: providers(services) });
   await flush();
-  return { vault: services.vault, emit, result };
+  return { vault: services.vault, stayUnlocked: services.stayUnlocked, emit, result };
 }
 
 function setHidden(hidden: boolean) {
@@ -74,6 +74,21 @@ describe('VaultProvider locking', () => {
     expect(result.current.isVaultUnlocked).toBe(true);
   });
 
+  it('never locks by itself while the user stays unlocked, but still when asked', async () => {
+    const isActive = vi.fn().mockResolvedValue(true);
+    const { vault, stayUnlocked, result } = await open({ stayUnlocked: { isActive } });
+    act(() => setHidden(true));
+    await flush(24 * 60 * MINUTE);
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(vault.lock).not.toHaveBeenCalled();
+    expect(stayUnlocked.forget).not.toHaveBeenCalled();
+
+    await act(() => result.current.lock());
+    expect(vault.lock).toHaveBeenCalled();
+    expect(stayUnlocked.forget).toHaveBeenCalled();
+    expect(result.current.isVaultUnlocked).toBe(false);
+  });
+
   it('locks synchronously on pagehide', async () => {
     const { vault } = await open();
     act(() => {
@@ -83,6 +98,7 @@ describe('VaultProvider locking', () => {
   });
 
   it.each([
+    ['locked', 0],
     ['rotated', 0],
     ['wiped', 1],
   ] as const)("locks when another tab reports '%s'", async (event, reloads) => {

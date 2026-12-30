@@ -13,7 +13,7 @@ export {
   updateSettings,
 } from './db';
 
-export { onVaultEvent, type VaultEvent } from './events';
+export { announceLocked, onVaultEvent, type VaultEvent } from './events';
 
 export {
   fromUtf8,
@@ -38,10 +38,13 @@ export {
   encryptCycleData,
   encryptRecord,
   encryptUserProfile,
+  forgetOpenKey,
   getDeviceKeyRequest,
   isUnlocked,
   isVaultKeyCurrent,
+  keepOpenKey,
   lock,
+  openWithKeptKey,
   removeDeviceKey,
   unlock,
   unlockWithDeviceKey,

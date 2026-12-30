@@ -11,6 +11,7 @@ import {
   unlock,
 } from '../../vault';
 import type { VaultService } from '../types';
+import { stayUnlockedService } from './stayUnlockedService';
 
 export const vaultService: VaultService = {
   init: initCrypto,
@@ -20,7 +21,8 @@ export const vaultService: VaultService = {
   discard: discardVaultKey,
   unlock,
   lock,
-  changePassword,
+  changePassword: async (current, next) =>
+    changePassword(current, next, { keepOpen: await stayUnlockedService.isActive() }),
   erase: clearAllData,
   onEvent: onVaultEvent,
 };

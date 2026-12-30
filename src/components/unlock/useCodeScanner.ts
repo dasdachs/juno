@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { openCamera } from '../../lib/transfer/camera';
-import { readCode } from '../../lib/transfer/readCode';
+import { prepareReader, readCode } from '../../lib/transfer/readCode';
 
 /** A pause between reads leaves time to draw the camera view and progress. */
 const SCAN_PAUSE = 30;
@@ -17,23 +17,31 @@ export function useCodeScanner(onText: (text: string) => void) {
     let timer: ReturnType<typeof setTimeout>;
     const canvas = document.createElement('canvas');
 
-    const scan = () => {
-      const text = videoRef.current && readCode(videoRef.current, canvas);
+    const fail = (err: unknown) => {
+      stop();
+      if (!isStopped) setError(err instanceof Error ? err.message : 'The camera could not be started');
+    };
+
+    const scan = async () => {
+      const text = videoRef.current && (await readCode(videoRef.current, canvas));
+      if (isStopped) return;
       if (text) onText(text);
-      timer = setTimeout(scan, SCAN_PAUSE);
+      timer = setTimeout(() => void scan().catch(fail), SCAN_PAUSE);
     };
 
     const start = async () => {
+      const reader = prepareReader();
+      reader.catch(() => {}); // reported below, once the camera is running
       try {
         stream = await openCamera();
         const video = videoRef.current;
         if (isStopped || !video) return stop();
         video.srcObject = stream;
         await video.play();
-        if (!isStopped) scan();
+        await reader;
+        if (!isStopped) await scan();
       } catch (err) {
-        stop();
-        if (!isStopped) setError(err instanceof Error ? err.message : 'The camera could not be started');
+        fail(err);
       }
     };
 

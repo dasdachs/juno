@@ -677,7 +677,13 @@ From `/docs/archive/PLAN.md`:
 
 **Additional Features:**
 - Data backup/restore
-- Push notifications/reminders
+- [ ] **TODO: Period reminders by server push.** Deferred until the current issues are tested. Not designed yet; settle these first:
+  - A PWA cannot reliably schedule its own notification while closed, so a server must send it. This ends "no server communication" for users who opt in: update the privacy wording and get a security review
+  - The server needs each device's push subscription and a send time, and that timing can reveal a cycle. Decide what it stores, for how long, and how opting out deletes it. Compare with a fixed daily push, which reveals no cycle timing
+  - Notification text stays neutral, as it shows on the lock screen
+  - The reminder date can only be computed while the vault is unlocked, and must not be stored in plaintext on the device
+  - iPhone and iPad need iOS 16.4+, the Home Screen app, and a tap to ask for permission
+  - `periodReminderEnabled` and `periodReminderDays` exist in settings but nothing uses them yet
 - Import from other period apps
 - ML-powered predictions (see ML.md)
 

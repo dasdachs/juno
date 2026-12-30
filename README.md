@@ -25,7 +25,7 @@ See [docs/README.md](docs/README.md) for developer guides, reviews and archived 
 
 ## PWA Updates
 
-A new version downloads in the background and then waits. Nothing changes until the user taps **Update** on the banner, because the reload locks the vault and drops unsaved input. **Later** hides the banner until the app is next opened. Closing every Juno tab and window also lets a waiting version take over.
+A new version downloads in the background and then waits. Nothing changes until the user taps **Update** on the banner, because the reload drops unsaved input and may lock the vault. **Later** hides the banner until the app is next opened. Closing every Juno tab and window also lets a waiting version take over.
 
 Juno looks for a new version when it opens, when it returns to the foreground, and once an hour.
 
@@ -45,7 +45,13 @@ Design: [docs/superpowers/specs/2026-12-29-pwa-and-device-pairing-design.md](doc
 
 ## Locking and unlocking
 
-Juno locks after 30 minutes without input, or 5 minutes in the background. Both can be changed under Settings > Security. Closing or reloading Juno always locks it, because the key is only ever held in memory.
+**In a browser tab**, Juno locks after 30 minutes without input, or 5 minutes in the background. Both can be changed under Settings > Security. Closing or reloading the tab always locks it, because a tab only holds the key in memory.
+
+**In the installed app**, Juno stays unlocked, also after it is closed or updated, until you tap Lock. Settings > Security > Stay unlocked turns this off, and the limits above then apply. It is on for new vaults; if you used Juno before this existed, turn it on there.
+
+- Staying unlocked keeps a usable key on the device. Whoever can open the device can open Juno, and a copy of the browser's storage may be enough to read the data. Locking deletes that key.
+- On Android and desktop the installed app normally shares storage with the browser it came from. Tabs do not use the key, but it is in that storage.
+- The password is still needed after locking and cannot be recovered.
 
 **Unlock with fingerprint or face** (Settings > Security, off by default) avoids retyping the password. The device keeps a passkey that yields a secret once it has checked the user, and that secret opens the vault. Nothing is sent anywhere.
 

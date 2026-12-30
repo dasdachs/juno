@@ -1,13 +1,13 @@
-import { useVault } from '../contexts/VaultContext';
 import { AboutCard } from '../components/settings/AboutCard';
 import { DataSection } from '../components/settings/DataSection';
 import { PreferencesSection } from '../components/settings/PreferencesSection';
 import { ProfileLinkCard } from '../components/settings/ProfileLinkCard';
 import { SecuritySection } from '../components/settings/SecuritySection';
 import { Button } from '../components/ui';
+import { useLockApp } from '../hooks/useLockApp';
 
 export function SettingsPage() {
-  const { lock } = useVault();
+  const lockApp = useLockApp();
 
   return (
     <div className="page-container settings-page">
@@ -21,7 +21,7 @@ export function SettingsPage() {
       <DataSection />
       <AboutCard />
 
-      <Button variant="tonal" icon="lock" fullWidth onClick={lock}>
+      <Button variant="tonal" icon="lock" fullWidth onClick={lockApp}>
         Lock App
       </Button>
     </div>
