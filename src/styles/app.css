@@ -117,7 +117,8 @@ button.calendar-day:focus-visible {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   background-color: var(--on-primary);
-  mask: url('/juno-mark.svg') center / contain no-repeat;
+  /* Embedded: the bar first shows after unlock or pairing, which must not touch the network. */
+  mask: url('../assets/juno-mark.svg?inline') center / contain no-repeat;
 }
 
 /* ---------- FAB ---------- */
