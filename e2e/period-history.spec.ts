@@ -56,7 +56,7 @@ test('removing a later period reopens the cycle supplied during setup', async ({
   await button('Medium').click();
   await button('Save').click();
   await expect(page.getByRole('button', { name: TODAY })).toHaveAccessibleName(/cycle day 1$/);
-  await button('View today').click();
+  await page.getByRole('button', { name: TODAY }).click();
   await button('Log Period').click();
   await button('Delete').click();
   await button('Confirm Delete').click();

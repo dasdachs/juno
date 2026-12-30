@@ -6,6 +6,8 @@ type ResolvedTheme = 'light' | 'dark';
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: ResolvedTheme;
+  /** What the device asks for, whatever the user chose here. */
+  systemTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
 }
 
@@ -58,7 +60,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, systemTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

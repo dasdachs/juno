@@ -13,12 +13,10 @@ test('a real vault can browse months and inspect today', async ({ page }, testIn
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('a supportive check-in precedes the month instead of a floating scheduler action', async ({ page }, testInfo) => {
+test('check-in stays in view: docked below the month on phones, beside it on desktop', async ({ page }, testInfo) => {
   await createVault(page);
   await expect(page.getByRole('heading', { name: 'Your cycle, your pace' })).toBeVisible();
-  const heading = await page.getByRole('heading', { name: 'Your cycle, your pace' }).boundingBox();
   const companion = await page.getByRole('article', { name: 'Your cycle today' }).boundingBox();
-  expect(heading!.y + heading!.height).toBeLessThan(companion!.y);
   if (testInfo.project.name === 'mobile') {
     expect(companion!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
   }
@@ -27,7 +25,11 @@ test('a supportive check-in precedes the month instead of a floating scheduler a
   await expect(checkIn).toBeInViewport();
   const actionBox = await checkIn.boundingBox();
   const monthBox = await month.boundingBox();
-  if (testInfo.project.name === 'mobile') expect(actionBox!.y).toBeLessThan(monthBox!.y);
+  if (testInfo.project.name === 'mobile') {
+    expect(actionBox!.y).toBeGreaterThan(monthBox!.y);
+    const today = await page.getByRole('button', { name: TODAY }).boundingBox();
+    expect(today!.y + today!.height).toBeLessThan(companion!.y);
+  }
   else expect(actionBox!.x).toBeLessThan(monthBox!.x);
   await expect(page.locator('button.fab')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('companion-empty.png'), fullPage: true });

@@ -89,7 +89,7 @@ test('light and dark layouts stay usable with small screens and larger text', as
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: testInfo.outputPath('companion-320-dark.png'), fullPage: true });
     }
-    await page.getByRole('button', { name: 'View today', exact: true }).click();
+    await page.getByRole('button', { name: TODAY }).click();
     const tiles = page.getByRole('dialog').locator('.tile');
     const tileSizes = await tiles.evaluateAll(elements => elements.map(element => {
       const label = element.querySelector('span')!.getBoundingClientRect();

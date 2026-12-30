@@ -15,7 +15,8 @@ test('today stays anchored while browsing; notes update immediately and survive 
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('1 entry today', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Choose month, October 2026' })).toBeVisible();
-  await page.getByRole('button', { name: 'View today', exact: true }).click();
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await page.getByRole('button', { name: TODAY }).click();
   await expect(page.getByRole('dialog', { name: TODAY })).toBeVisible();
   await page.getByRole('button', { name: 'Edit A quiet morning' }).click();
   await page.getByLabel('Content', { exact: true }).fill('Feeling rested after a walk.');
@@ -24,7 +25,7 @@ test('today stays anchored while browsing; notes update immediately and survive 
   await page.reload();
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Unlock Vault', exact: true }).click();
-  await page.getByRole('button', { name: 'View today', exact: true }).click();
+  await page.getByRole('button', { name: TODAY }).click();
   await expect(page.getByText('Feeling rested after a walk.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Edit A quiet morning' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();

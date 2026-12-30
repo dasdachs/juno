@@ -60,6 +60,29 @@ button.calendar-day:focus-visible {
 }
 .centered-screen > * { inline-size: min(26rem, calc(100vw - 2rem)); }
 
+.unlock-logo::before {
+  content: '';
+  display: block;
+  inline-size: min(12rem, 100%);
+  aspect-ratio: 300 / 128;
+  margin-inline: auto;
+  background-color: var(--primary);
+  mask: url('/juno-logo.svg') center / contain no-repeat;
+}
+
+.unlock-logo > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (forced-colors: active) {
+  .unlock-logo::before { display: none; }
+  .unlock-logo > span { position: static; clip-path: none; }
+}
+
 .progress-screen {
   min-block-size: 100dvh;
   display: grid;
@@ -72,6 +95,8 @@ button.calendar-day:focus-visible {
 /* ---------- App shell ---------- */
 
 .top-app-bar { background-color: var(--surface); z-index: 10; }
+/* Fixed rem gaps push the actions off a phone screen at 200% text. */
+.top-app-bar > nav { gap: min(1rem, 2.5vw); }
 /* BeerCSS's default nav gap otherwise overflows four destinations at large text sizes. */
 .app-shell > nav.bottom { gap: 0; }
 .app-shell > nav.bottom > a:not(.button, .chip) { min-inline-size: 0; flex: 1; }
@@ -84,9 +109,16 @@ button.calendar-day:focus-visible {
   border-radius: 50%;
   display: inline-grid;
   place-content: center;
-  font-weight: 700;
   background-color: var(--primary);
-  color: var(--on-primary);
+}
+
+.app-mark::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background-color: var(--on-primary);
+  /* Embedded: the bar first shows after unlock or pairing, which must not touch the network. */
+  mask: url('../assets/juno-mark.svg?inline') center / contain no-repeat;
 }
 
 /* ---------- FAB ---------- */
