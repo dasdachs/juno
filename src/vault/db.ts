@@ -169,6 +169,7 @@ export async function getSettings(): Promise<AppSettings> {
       periodReminderDays: 3,
       autoLockOnHidden: true,
       autoLockGracePeriod: 5 * 60 * 1000, // 5 minutes
+      stayUnlocked: true,
       dateFormat: inferDateFormatStyle(),
     };
     await db.settings.put(settings);

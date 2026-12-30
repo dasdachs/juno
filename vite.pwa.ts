@@ -2,8 +2,8 @@ import type { VitePWAOptions } from 'vite-plugin-pwa'
 
 /**
  * A new version downloads in the background and then waits. Only the user's
- * tap on the update banner activates it, because the reload that follows locks
- * the vault and drops unsaved input. See src/hooks/usePWAUpdate.ts, which is
+ * tap on the update banner activates it, because the reload that follows drops
+ * unsaved input and, unless the user stays unlocked, locks the vault. See src/hooks/usePWAUpdate.ts, which is
  * the one place that registers the service worker.
  */
 export const pwaOptions: Partial<VitePWAOptions> = {

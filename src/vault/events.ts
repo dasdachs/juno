@@ -5,9 +5,10 @@
 //   holding the old key would write rows nothing can open, so it must lock.
 // - 'wiped': all data was deleted. Other tabs must lock and reload rather
 //   than quietly recreate the database.
+// - 'locked': the user locked Juno. That covers every open window.
 // - 'settings': app settings changed (same tab only).
 
-export type VaultEvent = 'rotated' | 'wiped' | 'settings';
+export type VaultEvent = 'rotated' | 'wiped' | 'locked' | 'settings';
 
 type Listener = (event: VaultEvent) => void;
 
@@ -19,7 +20,7 @@ function getChannel(): BroadcastChannel | null {
   if (channel || typeof BroadcastChannel === 'undefined') return channel;
   channel = new BroadcastChannel(CHANNEL_NAME);
   channel.onmessage = (message: MessageEvent) => {
-    if (message.data === 'rotated' || message.data === 'wiped') {
+    if (message.data === 'rotated' || message.data === 'wiped' || message.data === 'locked') {
       emitLocal(message.data);
     }
   };
@@ -32,13 +33,16 @@ export function emitLocal(event: VaultEvent): void {
 }
 
 /** Notify other tabs (not this one). */
-export function announce(event: 'rotated' | 'wiped'): void {
+export function announce(event: Exclude<VaultEvent, 'settings'>): void {
   try {
     getChannel()?.postMessage(event);
   } catch {
     // Channel unavailable: other tabs fail closed on their next decrypt
   }
 }
+
+/** Lock every other open window too. */
+export const announceLocked = () => announce('locked');
 
 export function onVaultEvent(listener: Listener): () => void {
   getChannel();
