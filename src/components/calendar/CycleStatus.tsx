@@ -1,4 +1,5 @@
 import { Button, Card, Icon } from '../ui';
+import { cx } from '../ui/cx';
 
 interface CycleStatusProps {
   currentCycleDay: number | null | undefined;
@@ -46,7 +47,7 @@ export function CycleStatus({
         {!isLoading && !isPeriodToday && daysUntilPeriod !== null && (
           <p className="supporting">
             {confidence === 'low' ? 'An early estimate' : 'An estimate, not a deadline'}
-            {' · Cycles can vary.'}
+            <span className="companion-caveat"> · Cycles can vary.</span>
           </p>
         )}
       </div>
@@ -56,7 +57,7 @@ export function CycleStatus({
         <p className="supporting">Your flow, your mood, or anything on your mind.</p>
       </div>
       {!isLoading && (
-        <div className="companion-today">
+        <div className={cx('companion-today', recordCount > 0 && 'has-entries')}>
           <span className="supporting">
             {recordCount ? `${recordCount} ${recordCount === 1 ? 'entry' : 'entries'} today` : 'Take it one day at a time.'}
           </span>
