@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { openDatePicker } from '../../lib/dateFormat';
 import type { CycleData } from '../../lib/types';
 import { LogFormActions } from '../logging/LogFormActions';
-import { BottomSheet, TextField } from '../ui';
+import { CenteredSheet, TextField } from '../ui';
 import { usePeriodStartForm } from './usePeriodStartForm';
 
 interface PeriodStartFormProps {
@@ -17,7 +17,7 @@ export function PeriodStartForm({ start, onClose, onComplete }: PeriodStartFormP
   const form = usePeriodStartForm(start, onClose, onComplete);
 
   return (
-    <BottomSheet isOpen onClose={form.guard.requestClose} title="Edit period start">
+    <CenteredSheet isOpen onClose={form.guard.requestClose} title="Edit period start">
       <div className="stack">
         <p className="supporting">Your cycle days and estimates are counted from this date.</p>
         <TextField
@@ -36,6 +36,6 @@ export function PeriodStartForm({ start, onClose, onComplete }: PeriodStartFormP
           isSubmitting={form.isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

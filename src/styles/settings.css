@@ -16,9 +16,6 @@
 /* Option chips/tiles that belong to the list row above them */
 .settings-options { padding: 0 1rem 1rem; }
 
-.settings-about { margin-block-start: 1.5rem; }
-.settings-about p { margin: 0; }
-
 /* Icon button placed inside a text field as its trailing action */
 .field > button.field-action {
   position: absolute;

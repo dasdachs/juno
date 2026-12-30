@@ -12,7 +12,7 @@ export { Radio } from './Radio';
 export { SegmentedButton } from './SegmentedButton';
 export { List, ListItem } from './List';
 export { Dialog } from './Dialog';
-export { BottomSheet } from './BottomSheet';
+export { CenteredSheet } from './CenteredSheet';
 export { Snackbar } from './Snackbar';
 export { Progress } from './Progress';
 export { TopAppBar } from './TopAppBar';

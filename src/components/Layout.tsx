@@ -1,14 +1,15 @@
-import { Outlet, useNavigate } from 'react-router-dom';
-import { useLockApp } from '../hooks/useLockApp';
-import { InstallNotice } from './install/InstallNotice';
-import { ThemeToggle } from './ThemeToggle';
-import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
+import { Outlet, useNavigate } from "react-router-dom";
+import { useLockApp } from "../hooks/useLockApp";
+import { InstallNotice } from "./install/InstallNotice";
+import { WhatsNewNotice } from "./release/WhatsNewNotice";
+import { ThemeToggle } from "./ThemeToggle";
+import { Button, IconButton, NavigationBar, TopAppBar } from "./ui";
 
 const NAV_ITEMS = [
-  { to: '/', icon: 'calendar_month', label: 'Calendar' },
-  { to: '/insights', icon: 'trending_up', label: 'Insights' },
-  { to: '/history', icon: 'history', label: 'History' },
-  { to: '/settings', icon: 'settings', label: 'Settings' },
+  { to: "/", icon: "calendar_month", label: "Calendar" },
+  { to: "/insights", icon: "trending_up", label: "Insights" },
+  { to: "/history", icon: "history", label: "History" },
+  { to: "/settings", icon: "settings", label: "Settings" },
 ];
 
 export function Layout() {
@@ -17,7 +18,7 @@ export function Layout() {
 
   const handleLock = () => {
     lockApp();
-    navigate('/');
+    navigate("/");
   };
 
   return (
@@ -41,6 +42,7 @@ export function Layout() {
       />
 
       <main className="responsive">
+        <WhatsNewNotice />
         <InstallNotice />
         <Outlet />
       </main>

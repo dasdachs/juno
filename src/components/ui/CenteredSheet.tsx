@@ -3,7 +3,7 @@ import { useDialog } from '../../hooks/useDialog';
 import { Scrim } from './Scrim';
 import { IconButton } from './IconButton';
 
-export interface BottomSheetProps {
+export interface CenteredSheetProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
@@ -16,8 +16,8 @@ export interface BottomSheetProps {
   initialFocus?: string;
 }
 
-/** MD3 modal bottom sheet: drag handle, title row, scrollable content. */
-export function BottomSheet({ isOpen, onClose, title, children, closeLabel, scrimLabel, initialFocus }: BottomSheetProps) {
+/** Modal in the middle of the screen: title row, scrollable content. */
+export function CenteredSheet({ isOpen, onClose, title, children, closeLabel, scrimLabel, initialFocus }: CenteredSheetProps) {
   const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose, initialFocus);
 
   if (!isOpen) return null;
@@ -25,8 +25,7 @@ export function BottomSheet({ isOpen, onClose, title, children, closeLabel, scri
   return (
     <>
       <Scrim onClose={onClose} label={scrimLabel} />
-      <dialog ref={dialogRef} open className="bottom active sheet" aria-modal="true" aria-label={title} tabIndex={-1}>
-        <div className="sheet-handle" aria-hidden="true" />
+      <dialog ref={dialogRef} open className="active sheet" aria-modal="true" aria-label={title} tabIndex={-1}>
         <nav className="sheet-header">
           <h6 className="max">{title}</h6>
           <IconButton icon="close" label={closeLabel ?? `Close ${title}`} onClick={onClose} />

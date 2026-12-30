@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BottomSheet, TextField } from '../ui';
+import { CenteredSheet, TextField } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
@@ -42,7 +42,7 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
   const guard = useDraftGuard([title, content], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Note' : 'Add Note'}>
+    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Note' : 'Add Note'}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <TextField type="text" label="Title (optional)" placeholder="Note title..." value={title} onChange={setTitle} />
@@ -62,6 +62,6 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
           isSubmitting={isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

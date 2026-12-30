@@ -1,4 +1,4 @@
-import { BottomSheet } from '../ui';
+import { CenteredSheet } from '../ui';
 import { RecordTypeTiles } from '../calendar/RecordTypeTiles';
 import type { RecordType } from '../../lib/types';
 
@@ -19,8 +19,8 @@ export function QuickLogSheet({
   initialFocus,
 }: QuickLogSheetProps) {
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={title} initialFocus={initialFocus}>
+    <CenteredSheet isOpen={isOpen} onClose={onClose} title={title} initialFocus={initialFocus}>
       <RecordTypeTiles onSelect={onSelect} />
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

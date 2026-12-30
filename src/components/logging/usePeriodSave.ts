@@ -25,8 +25,8 @@ export function usePeriodSave(draft: PeriodDraft) {
   const { showToast } = useToast();
   const { records } = useServices();
 
-  return async (): Promise<boolean | void> => {
-    const { existingId, flowIntensity, notes, mode } = draft;
+  return async (flowIntensity = draft.flowIntensity): Promise<boolean | void> => {
+    const { existingId, notes, mode } = draft;
     if (!flowIntensity) return false;
     const dataFor = (date: number): PeriodData => ({ date, flowIntensity, notes: notes.trim() || undefined });
     const normalizedDate = startOfDay(draft.date);
