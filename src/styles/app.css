@@ -271,9 +271,10 @@ dialog.sheet {
 article.notice { display: flex; align-items: flex-start; gap: 0.75rem; }
 article.notice .headline { font-weight: 500; }
 article.notice p { margin: 0; }
-.install-notice { position: relative; margin-block-end: 1rem; }
-.install-notice > article.notice { padding-inline-end: 3.5rem; }
-.install-notice > button { position: absolute; inset: 0.25rem 0.25rem auto auto; margin: 0; }
+.page-notice { position: relative; margin-block-end: 1rem; }
+.page-notice > article.notice { padding-inline-end: 3.5rem; }
+.page-notice > button { position: absolute; inset: 0.25rem 0.25rem auto auto; margin: 0; }
+.release-notes > ul { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.25rem; }
 
 /* ---------- Shared flow swatches (calendar and logging) ---------- */
 

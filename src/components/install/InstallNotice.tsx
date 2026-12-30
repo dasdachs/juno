@@ -21,7 +21,7 @@ export function InstallNotice() {
   if (option === 'none') return null;
 
   return (
-    <div className="install-notice">
+    <div className="page-notice">
       <Notice icon="install_mobile" title="Install Juno as an app">
         <p>{HOW_TO[option]}</p>
         {option === 'dialog' && (

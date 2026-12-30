@@ -1,5 +1,6 @@
 import { feedbackMailto, FEEDBACK_EMAIL, NEW_ISSUE_URL, SOURCE_URL } from '../../lib/projectLinks';
 import { Card, Icon, List, ListItem } from '../ui';
+import { ReleaseNotesRow } from './ReleaseNotesRow';
 
 /** Version, ways to reach the developer, and the source code. */
 export function AboutCard() {
@@ -9,6 +10,7 @@ export function AboutCard() {
       <Card variant="outlined" className="settings-card">
         <List>
           <ListItem icon="info" headline="Juno" supporting={__JUNO_BUILD_LABEL__} />
+          <ReleaseNotesRow />
           <ListItem
             icon="mail"
             headline="Send feedback"

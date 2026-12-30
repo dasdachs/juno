@@ -239,6 +239,8 @@ export interface AppSettings {
   autoLockGracePeriod: number;
   /** Installed app only. Undefined for older settings, which counts as off. */
   stayUnlocked?: boolean;
+  /** Build label whose release notes were last closed. */
+  seenRelease?: string;
   deviceId?: string;
   syncAdapter?: string;
   lastSyncAt?: number;

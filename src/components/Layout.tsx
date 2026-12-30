@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useLockApp } from '../hooks/useLockApp';
 import { InstallNotice } from './install/InstallNotice';
+import { WhatsNewNotice } from './release/WhatsNewNotice';
 import { ThemeToggle } from './ThemeToggle';
 import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
 
@@ -41,6 +42,7 @@ export function Layout() {
       />
 
       <main className="responsive">
+        <WhatsNewNotice />
         <InstallNotice />
         <Outlet />
       </main>
