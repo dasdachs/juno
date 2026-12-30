@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#fb7185;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#e11d48;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <circle cx="50" cy="50" r="45" fill="url(#grad)"/>
-  <text x="50" y="65" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="700" fill="white" text-anchor="middle">J</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img">
+  <title>Juno Peacock</title>
+  <rect x="2" y="2" width="124" height="124" rx="27" fill="#91002d"/>
+  <g fill="#ffd9dc" transform="translate(7.040 8.040) scale(0.89)">
+    <path d="M18 42C30 44 38 59 44 72C50 85 54 92 56 105C33 94 13 77 13 56C13 50 15 45 18 42Z"/>
+    <path d="M110 42C98 44 90 59 84 72C78 85 74 92 72 105C95 94 115 77 115 56C115 50 113 45 110 42Z"/>
+    <path fill-rule="evenodd" d="M64 16C50 16 40 27 40 43C40 61 51 71 57 85C61 94 63 102 64 111C65 102 67 94 71 85C77 71 88 61 88 43C88 27 78 16 64 16ZM64 27C73 27 79 34 79 43C79 53 71 61 64 66C57 61 49 53 49 43C49 34 55 27 64 27Z"/>
+    <circle cx="64" cy="43" r="6.5"/>
+  </g>
 </svg>

@@ -30,7 +30,7 @@ export function Layout() {
 
       <TopAppBar
         title="Juno"
-        leading={<span className="app-mark" aria-hidden="true">J</span>}
+        leading={<span className="app-mark" aria-hidden="true" />}
         actions={
           <>
             <ThemeToggle />

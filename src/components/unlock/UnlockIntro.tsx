@@ -1,5 +1,3 @@
-import { Icon } from '../ui';
-
 export type SetupMode = 'create' | 'restore' | 'pair';
 
 const INSTRUCTION: Record<SetupMode | 'unlock', string> = {
@@ -13,12 +11,7 @@ const INSTRUCTION: Record<SetupMode | 'unlock', string> = {
 export function UnlockIntro({ mode }: { mode: SetupMode | 'unlock' }) {
   return (
     <header className="center-align stack tight">
-      <div>
-        <span className="icon-badge large primary-container">
-          <Icon name="shield" size="large" />
-        </span>
-      </div>
-      <h1 className="h4">Juno</h1>
+      <h1 className="h4 unlock-logo"><span>Juno</span></h1>
       <p className="muted">{INSTRUCTION[mode]}</p>
     </header>
   );
