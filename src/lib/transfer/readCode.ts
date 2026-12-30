@@ -1,9 +1,21 @@
-import decodeQR from 'qr/decode.js';
+import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader';
+import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
 
-const MAX_SIZE = 800;
+/** Full HD. More pixels cost time and add nothing at this code size. */
+const MAX_SIZE = 1080;
+const OPTIONS: ReaderOptions = { formats: ['QRCode'], maxNumberOfSymbols: 1 };
+
+/** Load the reader from the app itself: by default it would come from a CDN. */
+export async function prepareReader(): Promise<void> {
+  try {
+    await prepareZXingModule({ overrides: { locateFile: () => wasmUrl }, fireImmediately: true });
+  } catch {
+    throw new Error('The code reader could not be loaded. Close Juno, open it again and retry.');
+  }
+}
 
 /** Text of the QR code in the middle square of the current video frame, if any. */
-export function readCode(video: HTMLVideoElement, canvas: HTMLCanvasElement): string | null {
+export async function readCode(video: HTMLVideoElement, canvas: HTMLCanvasElement): Promise<string | null> {
   const side = Math.min(video.videoWidth, video.videoHeight);
   if (side === 0) return null;
 
@@ -16,9 +28,6 @@ export function readCode(video: HTMLVideoElement, canvas: HTMLCanvasElement): st
   const left = (video.videoWidth - side) / 2;
   const top = (video.videoHeight - side) / 2;
   context.drawImage(video, left, top, side, side, 0, 0, size, size);
-  try {
-    return decodeQR(context.getImageData(0, 0, size, size));
-  } catch {
-    return null; // no readable code in this frame
-  }
+  const [code] = await readBarcodes(context.getImageData(0, 0, size, size), OPTIONS);
+  return code?.text ?? null;
 }

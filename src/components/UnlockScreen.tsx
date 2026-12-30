@@ -8,6 +8,7 @@ import { PairDevice } from './unlock/PairDevice';
 import { PasswordForm } from './unlock/PasswordForm';
 import { RestoreBackup } from './unlock/RestoreBackup';
 import { UnlockFooter } from './unlock/UnlockFooter';
+import { VaultLocationNotice } from './unlock/VaultLocationNotice';
 import { UnlockIntro, type SetupMode } from './unlock/UnlockIntro';
 
 export function UnlockScreen() {
@@ -20,6 +21,7 @@ export function UnlockScreen() {
     <main className="centered-screen">
       <Card variant="elevated" className="onboarding-card stack">
         <UnlockIntro mode={mode} />
+        <VaultLocationNotice hasVault={hasVault} />
 
         {mode === 'restore' && <RestoreBackup onBack={backToStart} />}
         {mode === 'pair' && <PairDevice onBack={backToStart} />}
