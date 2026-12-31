@@ -15,7 +15,7 @@ export function InstallNotice() {
   if (option === 'none') return null;
 
   return (
-    <div className="install-notice">
+    <div className="page-notice">
       <Notice icon="install_mobile" title={t('install.title')}>
         <p>{t(`install.howTo.${option}`)}</p>
         {option === 'dialog' && (

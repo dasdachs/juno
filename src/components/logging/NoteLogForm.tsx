@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BottomSheet, TextField } from '../ui';
+import { CenteredSheet, TextField } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
@@ -44,16 +44,11 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
   const guard = useDraftGuard([title, content], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.note.editTitle' : 'logging.note.title')}>
+    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.note.editTitle' : 'logging.note.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
-        <TextField
-          type="text"
-          label={t('logging.note.titleLabel')}
-          placeholder={t('logging.note.titlePlaceholder')}
-          value={title}
-          onChange={setTitle}
-        />
+        <TextField type="text" label={t('logging.note.titleLabel')}
+          placeholder={t('logging.note.titlePlaceholder')} value={title} onChange={setTitle} />
         <TextField
           multiline
           rows={5}
@@ -70,6 +65,6 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
           isSubmitting={isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

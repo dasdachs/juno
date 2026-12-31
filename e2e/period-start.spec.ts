@@ -49,7 +49,6 @@ test('a late period says so and can be logged from the home card', async ({ page
   await button(page, 'Log period').click();
   await expect(page.getByRole('dialog', { name: 'Log Period' })).toBeVisible();
   await button(page, 'Medium').click();
-  await button(page, 'Save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Period logged today' })).toBeVisible();
   await expect(page.getByRole('button', { name: TODAY })).toHaveAccessibleName(/cycle day 1$/);

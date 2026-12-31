@@ -5,9 +5,13 @@ import { pwaOptions } from './vite.pwa'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 import { resolveBuildLabel } from './scripts/ci/build-label.mjs'
+import { resolveReleaseNotes } from './scripts/ci/release-notes.mjs'
 
 export default defineConfig({
-  define: { __JUNO_BUILD_LABEL__: JSON.stringify(resolveBuildLabel(process.env)) },
+  define: {
+    __JUNO_BUILD_LABEL__: JSON.stringify(resolveBuildLabel(process.env)),
+    __JUNO_RELEASE_NOTES__: JSON.stringify(resolveReleaseNotes(process.env, __dirname)),
+  },
   plugins: [
     react(),
     beerLocalFonts(),

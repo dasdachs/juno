@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Button, Card, Icon } from '../ui';
+import { cx } from '../ui/cx';
 
 interface CycleStatusProps {
   currentCycleDay: number | null | undefined;
@@ -47,6 +48,7 @@ export function CycleStatus({
         {!isLoading && !isPeriodToday && daysUntilPeriod !== null && (
           <p className="supporting">
             {t(confidence === 'low' ? 'cycleStatus.earlyEstimate' : 'cycleStatus.estimate')}
+            <span className="companion-caveat"> {t('cycleStatus.caveat')}</span>
           </p>
         )}
       </div>
@@ -56,7 +58,7 @@ export function CycleStatus({
         <p className="supporting">{t('cycleStatus.checkInHint')}</p>
       </div>
       {!isLoading && (
-        <div className="companion-today">
+        <div className={cx('companion-today', recordCount > 0 && 'has-entries')}>
           <span className="supporting">
             {recordCount ? t('cycleStatus.entriesToday', { count: recordCount }) : t('cycleStatus.noEntriesToday')}
           </span>

@@ -60,6 +60,29 @@ button.calendar-day:focus-visible {
 }
 .centered-screen > * { inline-size: min(26rem, calc(100vw - 2rem)); }
 
+.unlock-logo::before {
+  content: '';
+  display: block;
+  inline-size: min(12rem, 100%);
+  aspect-ratio: 300 / 128;
+  margin-inline: auto;
+  background-color: var(--primary);
+  mask: url('/juno-logo.svg') center / contain no-repeat;
+}
+
+.unlock-logo > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (forced-colors: active) {
+  .unlock-logo::before { display: none; }
+  .unlock-logo > span { position: static; clip-path: none; }
+}
+
 .progress-screen {
   min-block-size: 100dvh;
   display: grid;
@@ -72,6 +95,8 @@ button.calendar-day:focus-visible {
 /* ---------- App shell ---------- */
 
 .top-app-bar { background-color: var(--surface); z-index: 10; }
+/* Fixed rem gaps push the actions off a phone screen at 200% text. */
+.top-app-bar > nav { gap: min(1rem, 2.5vw); }
 /* BeerCSS's default nav gap otherwise overflows four destinations at large text sizes. */
 .app-shell > nav.bottom { gap: 0; }
 .app-shell > nav.bottom > a:not(.button, .chip) { min-inline-size: 0; flex: 1; }
@@ -84,9 +109,16 @@ button.calendar-day:focus-visible {
   border-radius: 50%;
   display: inline-grid;
   place-content: center;
-  font-weight: 700;
   background-color: var(--primary);
-  color: var(--on-primary);
+}
+
+.app-mark::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background-color: var(--on-primary);
+  /* Embedded: the bar first shows after unlock or pairing, which must not touch the network. */
+  mask: url('../assets/juno-mark.svg?inline') center / contain no-repeat;
 }
 
 /* ---------- FAB ---------- */
@@ -172,6 +204,8 @@ button.plain.list-action {
   text-align: start;
 }
 button.plain.list-action:hover { background-color: var(--active); }
+/* BeerCSS only stretches and wraps text that sits directly in the <li>, not inside a button. */
+.list-action > .max { flex: 1; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 
 .icon-badge {
   flex: none;
@@ -205,30 +239,29 @@ dialog.modal {
 dialog.sheet {
   display: flex;
   flex-direction: column;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  inline-size: min(36rem, calc(100% - 2rem));
+  min-inline-size: 0; /* BeerCSS sets 20rem, a whole small phone */
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2rem);
+  margin: 0;
   padding: 0;
   overflow: hidden;
-  max-block-size: 85dvh;
-  border-radius: 1.75rem 1.75rem 0 0;
+  border-radius: 1.75rem;
   background-color: var(--surface-container-low);
 }
-.sheet-handle {
-  flex: none;
-  inline-size: 2rem;
-  block-size: 0.25rem;
-  margin: 1rem auto 0.25rem;
-  border-radius: 0.125rem;
-  background-color: var(--on-surface-variant);
-  opacity: 0.4;
-}
-.sheet-header { flex: none; padding: 0 0.5rem 0 1.5rem; }
+.sheet-header { flex: none; padding: 0.75rem 0.5rem 0 1.5rem; }
 .sheet-header > h6 { margin: 0; font-size: 1.125rem; }
-.sheet-content { overflow-y: auto; padding: 0.5rem 1.5rem calc(1.5rem + var(--bottom)); }
+.sheet-content { overflow-y: auto; padding: 0.5rem 1.5rem 1.5rem; }
 
-@media only screen and (min-width: 601px) {
-  dialog.sheet {
-    inline-size: 40rem;
-    inset-inline-start: calc(50% - 20rem);
-  }
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .snackbar { cursor: default; }
@@ -237,9 +270,10 @@ dialog.sheet {
 article.notice { display: flex; align-items: flex-start; gap: 0.75rem; }
 article.notice .headline { font-weight: 500; }
 article.notice p { margin: 0; }
-.install-notice { position: relative; margin-block-end: 1rem; }
-.install-notice > article.notice { padding-inline-end: 3.5rem; }
-.install-notice > button { position: absolute; inset: 0.25rem 0.25rem auto auto; margin: 0; }
+.page-notice { position: relative; margin-block-end: 1rem; }
+.page-notice > article.notice { padding-inline-end: 3.5rem; }
+.page-notice > button { position: absolute; inset: 0.25rem 0.25rem auto auto; margin: 0; }
+.release-notes > ul { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.25rem; }
 
 /* ---------- Shared flow swatches (calendar and logging) ---------- */
 

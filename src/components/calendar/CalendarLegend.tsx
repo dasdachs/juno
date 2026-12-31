@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { BottomSheet, IconButton } from '../ui';
+import { CenteredSheet, IconButton } from '../ui';
 import type { FlowIntensity } from '../../lib/types';
 
 const FLOW_SCALE: FlowIntensity[] = ['spotting', 'light', 'medium', 'heavy', 'very_heavy'];
@@ -17,7 +17,7 @@ export function CalendarLegend() {
         <span className="legend-item"><span className="dot check-in-dot" aria-hidden="true" />{t('calendar.legend.checkIn')}</span>
         <IconButton icon="help_outline" label={t('calendar.legend.about')} onClick={() => setOpen(true)} />
       </div>
-      <BottomSheet isOpen={isOpen} title={t('calendar.guide.title')} onClose={() => setOpen(false)}>
+      <CenteredSheet isOpen={isOpen} title={t('calendar.guide.title')} onClose={() => setOpen(false)}>
         <div className="stack calendar-guide">
           <p><Trans i18nKey="calendar.guide.filled" components={{ strong: <strong /> }} /></p>
           <div className="flow-guide">
@@ -33,7 +33,7 @@ export function CalendarLegend() {
           <p><Trans i18nKey="calendar.guide.ring" components={{ strong: <strong /> }} /></p>
           <p className="supporting">{t('calendar.guide.keyboard')}</p>
         </div>
-      </BottomSheet>
+      </CenteredSheet>
     </>
   );
 }

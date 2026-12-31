@@ -9,7 +9,8 @@ import {
 } from 'react';
 import { Snackbar } from '../components/ui';
 
-export type ToastVariant = 'success' | 'error';
+/** `announced` is for screen readers only: the screen already shows the result. */
+export type ToastVariant = 'success' | 'error' | 'announced';
 
 interface Toast {
   id: number;
@@ -54,7 +55,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {toast && (
+      {toast?.variant === 'announced' && (
+        <div key={toast.id} role="status" className="visually-hidden">{toast.message}</div>
+      )}
+      {toast && toast.variant !== 'announced' && (
         <Snackbar key={toast.id} message={toast.message} variant={toast.variant} onDismiss={dismiss} />
       )}
     </ToastContext.Provider>

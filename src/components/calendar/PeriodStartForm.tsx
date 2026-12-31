@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { openDatePicker } from '../../lib/dateFormat';
 import type { CycleData } from '../../lib/types';
 import { LogFormActions } from '../logging/LogFormActions';
-import { BottomSheet, TextField } from '../ui';
+import { CenteredSheet, TextField } from '../ui';
 import { usePeriodStartForm } from './usePeriodStartForm';
 
 interface PeriodStartFormProps {
@@ -19,7 +19,7 @@ export function PeriodStartForm({ start, onClose, onComplete }: PeriodStartFormP
   const form = usePeriodStartForm(start, onClose, onComplete);
 
   return (
-    <BottomSheet isOpen onClose={form.guard.requestClose} title={t('periodStart.title')}>
+    <CenteredSheet isOpen onClose={form.guard.requestClose} title={t('periodStart.title')}>
       <div className="stack">
         <p className="supporting">{t('periodStart.description')}</p>
         <TextField
@@ -38,6 +38,6 @@ export function PeriodStartForm({ start, onClose, onComplete }: PeriodStartFormP
           isSubmitting={form.isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

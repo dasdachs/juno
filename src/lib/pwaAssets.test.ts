@@ -5,9 +5,13 @@ import { pwaOptions } from '../../vite.pwa';
 
 const root = resolve(__dirname, '../..');
 
+function readPublicAsset(path: string): Buffer {
+  return readFileSync(resolve(root, 'public', path.replace(/^\//, '')));
+}
+
 /** Width and height from a PNG header; throws if the file is missing. */
 function pngSize(path: string): string {
-  const png = readFileSync(resolve(root, 'public', path.replace(/^\//, '')));
+  const png = readPublicAsset(path);
   expect(png.subarray(1, 4).toString()).toBe('PNG');
   return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
 }
@@ -31,5 +35,17 @@ describe('PWA assets', () => {
     const html = readFileSync(resolve(root, 'index.html'), 'utf8');
     const href = html.match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1];
     expect(pngSize(href!)).toBe('180x180');
+  });
+
+  it('serves the SVG and raster favicons named in index.html', () => {
+    const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+    const { head } = new DOMParser().parseFromString(html, 'text/html');
+    const favicon = (attributes: string) => head.querySelector(`link[rel="icon"]${attributes}`)?.getAttribute('href');
+
+    expect(readPublicAsset(favicon('[type="image/svg+xml"][sizes="any"]')!).toString()).toMatch(/<svg\b/);
+    for (const size of ['16x16', '32x32']) {
+      expect(pngSize(favicon(`[type="image/png"][sizes="${size}"]`)!)).toBe(size);
+    }
+    expect(readPublicAsset(favicon('[type="image/x-icon"]')!).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
   });
 });

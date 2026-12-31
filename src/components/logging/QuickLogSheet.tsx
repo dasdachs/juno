@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { BottomSheet } from '../ui';
+import { CenteredSheet } from '../ui';
 import { RecordTypeTiles } from '../calendar/RecordTypeTiles';
 import type { RecordType } from '../../lib/types';
 
@@ -21,8 +21,8 @@ export function QuickLogSheet({
 }: QuickLogSheetProps) {
   const { t } = useTranslation();
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={title ?? t('logging.logForToday')} initialFocus={initialFocus}>
+    <CenteredSheet isOpen={isOpen} onClose={onClose} title={title ?? t('logging.logForToday')} initialFocus={initialFocus}>
       <RecordTypeTiles onSelect={onSelect} />
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

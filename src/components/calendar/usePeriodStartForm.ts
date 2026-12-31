@@ -20,7 +20,7 @@ export function usePeriodStartForm(start: CycleData, onClose: () => void, onComp
     setIsSubmitting(true);
     try {
       await action();
-      showToast(doneToast);
+      showToast(doneToast, 'announced');
       onComplete(day);
     } catch (error) {
       if (!(error instanceof PeriodStartConflict)) logger.error('Failed to change period start:', error);

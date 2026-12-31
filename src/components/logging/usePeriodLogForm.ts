@@ -26,6 +26,7 @@ export function usePeriodLogForm({ date, existingRecord, onClose, onComplete }: 
   const [mode, setMode] = useState<PeriodLogMode>('single');
   const [startDate, setStartDate] = useState(isoDate);
   const [endDate, setEndDate] = useState(isoDate);
+  const [isDetailed, setIsDetailed] = useState(Boolean(existingRecord));
   const [longRange, setLongRange] = useState<{ range: string; days: number } | null>(null);
 
   // The confirmation belongs to these exact dates; changing either withdraws it.
@@ -51,15 +52,23 @@ export function usePeriodLogForm({ date, existingRecord, onClose, onComplete }: 
     type: 'period',
     existingId,
     canSave: Boolean(flowIntensity),
-    save,
+    save: () => save(),
     savedToast: t(existingRecord ? 'logging.period.updated' : 'logging.period.saved'),
     logName: 'period log',
     onClose: onComplete ?? handleClose,
   });
   const guard = useDraftGuard([flowIntensity, notes, startDate, endDate], handleClose);
 
+  // Flow is all a single day needs, so choosing it saves. If that fails, the full form keeps the choice.
+  const isQuick = !isDetailed && mode === 'single';
+  const chooseFlow = async (flow: FlowIntensity) => {
+    if (submit.isSubmitting) return;
+    setFlowIntensity(flow);
+    if (isQuick && !(await submit.saveChoice(() => save(flow)))) setIsDetailed(true);
+  };
+
   return {
-    flowIntensity, setFlowIntensity, notes, setNotes, mode, setMode,
+    isQuick, showDetails: () => setIsDetailed(true), flowIntensity, chooseFlow, notes, setNotes, mode, setMode,
     startDate, setStartDate, endDate, setEndDate, guard, longRangeDays, ...submit,
     canSave: Boolean(flowIntensity) && !(mode === 'multi' && (!startDate || !endDate)),
   };

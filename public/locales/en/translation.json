@@ -42,6 +42,34 @@
     "apply": "Update",
     "applying": "Updating..."
   },
+  "release": {
+    "whatsNew": "What's new",
+    "whatsNewIn": "What's new in {{version}}",
+    "closeWhatsNew": "Close what's new",
+    "changes": "Changes in this version",
+    "allChanges": "All changes on GitHub"
+  },
+  "about": {
+    "title": "About",
+    "feedback": "Send feedback",
+    "feedbackHint": "Ideas and problems: {{email}}",
+    "issue": "Post on GitHub",
+    "issueHint": "Needs an account. Posts are public, so leave out health details.",
+    "source": "Source code",
+    "sourceHint": "See how Juno works on GitHub"
+  },
+  "theme": {
+    "current": {
+      "light": "Theme: light.",
+      "dark": "Theme: dark.",
+      "auto": "Theme: auto."
+    },
+    "switchTo": {
+      "light": "Switch to light",
+      "dark": "Switch to dark",
+      "auto": "Switch to auto"
+    }
+  },
   "install": {
     "title": "Install Juno as an app",
     "howTo": {
@@ -169,8 +197,9 @@
     "mayStartTomorrow": "Your period may start tomorrow.",
     "nextPeriod_one": "Next period in about {{count}} day.",
     "nextPeriod_other": "Next period in about {{count}} days.",
-    "earlyEstimate": "An early estimate · Cycles can vary.",
-    "estimate": "An estimate, not a deadline · Cycles can vary.",
+    "earlyEstimate": "An early estimate",
+    "estimate": "An estimate, not a deadline",
+    "caveat": "· Cycles can vary.",
     "logPeriod": "Log period",
     "checkIn": "Check in today",
     "checkInHint": "Your flow, your mood, or anything on your mind.",
@@ -201,6 +230,8 @@
   },
   "logging": {
     "logForToday": "Log for today",
+    "quickSaveHint": "Tap one to save it.",
+    "addNote": "Add a note",
     "flowIntensity": "Flow Intensity",
     "howAreYouFeeling": "How are you feeling?",
     "symptoms": "Symptoms",
@@ -385,18 +416,7 @@
     "title": "Settings",
     "profile": "Profile",
     "profileHint": "Manage your profile settings",
-    "about": "Your data is encrypted and stored locally on this device.",
     "preferences": "Preferences",
-    "theme": {
-      "title": "Theme",
-      "hint": "Auto follows your device",
-      "light": "Light",
-      "lightLabel": "Light theme",
-      "dark": "Dark",
-      "darkLabel": "Dark theme",
-      "auto": "Auto",
-      "autoLabel": "Auto theme"
-    },
     "dateFormat": "Date Format",
     "dateFormatHint": "How dates are displayed throughout the app",
     "security": "Security",
@@ -593,6 +613,7 @@
     "footer": {
       "encrypted": "Your data is encrypted locally on this device.",
       "private": "We never see your password or data.",
+      "source": "View the source on GitHub",
       "slow": "⏱️ Creating your vault takes ~30-45 seconds. Your password is being securely encrypted."
     },
     "location": {

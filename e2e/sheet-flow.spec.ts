@@ -47,7 +47,6 @@ test('a day sheet left open shows what was just logged', async ({ page }) => {
   await day(page).click();
   await button(page, 'Log Period').click();
   await button(page, 'Medium').click();
-  await button(page, 'Save').click();
   await expect(dialog(page, /November 19, 2026/).getByText('Cycle Day 1')).toBeVisible();
 });
 

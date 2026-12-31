@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MoodPicker } from '../common/MoodPicker';
-import { BottomSheet } from '../ui';
+import { CenteredSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
 import { useDraftGuard } from './useDraftGuard';
@@ -41,7 +41,7 @@ export function MoodLogForm({ isOpen, onClose, onComplete, date, existingRecord 
   const guard = useDraftGuard([moods, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.mood.editTitle' : 'logging.mood.title')}>
+    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.mood.editTitle' : 'logging.mood.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <MoodPicker value={moods} onChange={setMoods} />
@@ -54,6 +54,6 @@ export function MoodLogForm({ isOpen, onClose, onComplete, date, existingRecord 
           isSubmitting={isSubmitting}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

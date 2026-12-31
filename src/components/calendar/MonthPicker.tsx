@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
-import { BottomSheet, Button, Select } from '../ui';
+import { CenteredSheet, Button, Select } from '../ui';
 
 interface MonthPickerProps {
   year: number;
@@ -20,7 +20,7 @@ export function MonthPicker({ year, month, onSelect, onClose }: MonthPickerProps
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
 
   return (
-    <BottomSheet isOpen title={t('calendar.goToMonth')} onClose={onClose}>
+    <CenteredSheet isOpen title={t('calendar.goToMonth')} onClose={onClose}>
       <form className="stack" onSubmit={(event) => {
         event.preventDefault();
         onSelect(selectedYear, selectedMonth);
@@ -35,6 +35,6 @@ export function MonthPicker({ year, month, onSelect, onClose }: MonthPickerProps
         </Select>
         <Button type="submit">{t('calendar.showMonth')}</Button>
       </form>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }

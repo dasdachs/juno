@@ -30,33 +30,35 @@ export function useLogSubmit(options: LogSubmitOptions) {
   const { showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const run = async (verb: 'save' | 'delete', action: () => Promise<unknown>, doneToast: string) => {
+  /** Resolves true once stored; the form is closed by then. */
+  const run = async (verb: 'save' | 'delete', action: () => Promise<unknown>, doneToast: string): Promise<boolean> => {
     setIsSubmitting(true);
     try {
-      if ((await action()) === false) return;
-      showToast(doneToast);
+      if ((await action()) === false) return false;
+      showToast(doneToast, 'announced');
       onClose();
+      return true;
     } catch (error) {
       if (error instanceof PeriodDayConflict) {
         showToast(error.message, 'error');
-        return;
+        return false;
       }
       logger.error(`Failed to ${verb} ${logName}:`, error);
       showToast(t(`logging.${verb}Failed.${noun}`), 'error');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const saveRecord = async () => {
-    const data = getData!();
+  const saveRecord = async (data: RecordData) => {
     if (existingId) await records.update(existingId, { data });
     else await records.add([{ type, data, tags: [] }]);
   };
 
   const handleSave = async () => {
     if (!canSave) return;
-    await run('save', save ?? saveRecord, savedToast);
+    await run('save', save ?? (() => saveRecord(getData!())), savedToast);
   };
 
   const handleDelete = async () => {
@@ -64,5 +66,8 @@ export function useLogSubmit(options: LogSubmitOptions) {
     await run('delete', () => records.remove(existingId), t(`logging.deleted.${noun}`));
   };
 
-  return { isSubmitting, handleSave, handleDelete: existingId ? handleDelete : undefined };
+  /** Saves a choice the moment it is made, before it reaches the form's state. */
+  const saveChoice = (action: () => Promise<unknown>) => run('save', action, savedToast);
+
+  return { isSubmitting, handleSave, saveRecord, saveChoice, handleDelete: existingId ? handleDelete : undefined };
 }

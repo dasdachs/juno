@@ -3,7 +3,7 @@ import { RECORD_TYPE_META } from '../../lib/recordTypeMeta';
 import { startOfDay } from '../../lib/predictions';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { CycleData, DayData, HealthRecord, RecordType } from '../../lib/types';
-import { BottomSheet, Chip } from '../ui';
+import { CenteredSheet, Chip } from '../ui';
 import { DayRecordList } from './DayRecordList';
 import { RecordTypeTiles } from './RecordTypeTiles';
 
@@ -29,7 +29,7 @@ export function DayDetailSheet(props: DayDetailSheetProps) {
   const periodTooEarly = day.timestamp > startOfDay(Date.now()) && !day.isPeriod;
 
   return (
-    <BottomSheet
+    <CenteredSheet
       isOpen
       onClose={onClose}
       title={formatLong(day.date, true)}
@@ -61,6 +61,6 @@ export function DayDetailSheet(props: DayDetailSheetProps) {
           onEditStart={onEditStart}
         />
       </div>
-    </BottomSheet>
+    </CenteredSheet>
   );
 }
