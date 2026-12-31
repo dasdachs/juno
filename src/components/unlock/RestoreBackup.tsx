@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BackupFilePicker } from '../settings/BackupFilePicker';
 import { BackupInfo } from '../settings/BackupInfo';
 import { PasswordRevealField } from '../settings/PasswordRevealField';
@@ -9,6 +10,7 @@ import { useRestoreBackup } from './useRestoreBackup';
 
 /** First-run form: pick a backup, then choose the password for this device. */
 export function RestoreBackup({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation();
   const form = useRestoreBackup();
   const { backup, fields } = form;
 
@@ -18,25 +20,25 @@ export function RestoreBackup({ onBack }: { onBack: () => void }) {
         <BackupFilePicker fileName={backup.file?.name ?? ''} onChange={backup.handleFileSelect} />
         {backup.manifest && <BackupInfo manifest={backup.manifest} />}
         <PasswordRevealField
-          label="Backup Password"
-          placeholder="Enter backup password"
+          label={t('data.backup.password')}
+          placeholder={t('data.backup.passwordPlaceholder')}
           value={form.backupPassword}
           onChange={form.setBackupPassword}
           show={form.showBackupPassword}
           onToggle={() => form.setShowBackupPassword(!form.showBackupPassword)}
         />
 
-        <p className="supporting">Now choose the password that unlocks Juno on this device.</p>
-        <PasswordInputs fields={fields} hasVault={false} label="New Vault Password" autoFocus={false} />
+        <p className="supporting">{t('restore.newPasswordHint')}</p>
+        <PasswordInputs fields={fields} hasVault={false} label={t('restore.newPassword')} autoFocus={false} />
         <NoRecoveryNotice />
 
         {fields.error && <Notice tone="error">{fields.error}</Notice>}
         <Button type="submit" disabled={!form.canSubmit || fields.isLoading} fullWidth>
-          {fields.isLoading ? <BusyLabel>Restoring...</BusyLabel> : 'Restore Backup'}
+          {fields.isLoading ? <BusyLabel>{t('restore.submitting')}</BusyLabel> : t('restore.submit')}
         </Button>
       </form>
       <Button variant="text" fullWidth disabled={fields.isLoading} onClick={onBack}>
-        Start without a backup
+        {t('restore.skip')}
       </Button>
     </>
   );

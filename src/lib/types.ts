@@ -249,65 +249,6 @@ export interface AppSettings {
 }
 
 // ============================================
-// LABELS & CONSTANTS
-// ============================================
-
-export const RECORD_TYPE_LABELS: Record<RecordType, string> = {
-  period: 'Period',
-  intimacy: 'Intimacy',
-  symptom: 'Symptoms',
-  mood: 'Mood',
-  note: 'Note',
-};
-
-export const FLOW_INTENSITY_LABELS: Record<FlowIntensity, string> = {
-  spotting: 'Spotting',
-  light: 'Light',
-  medium: 'Medium',
-  heavy: 'Heavy',
-  very_heavy: 'Very Heavy',
-};
-
-export const INTIMACY_TYPE_LABELS: Record<IntimacyType, string> = {
-  protected: 'Protected',
-  unprotected: 'Unprotected',
-  other: 'Other',
-};
-
-export const SYMPTOM_TYPE_LABELS: Record<SymptomType, string> = {
-  cramps: 'Cramps',
-  headache: 'Headache',
-  backache: 'Backache',
-  breast_tenderness: 'Breast Tenderness',
-  bloating: 'Bloating',
-  nausea: 'Nausea',
-  fatigue: 'Fatigue',
-  acne: 'Acne',
-  cravings: 'Cravings',
-  insomnia: 'Insomnia',
-  dizziness: 'Dizziness',
-  joint_pain: 'Joint Pain',
-};
-
-export const MOOD_TYPE_LABELS: Record<MoodType, string> = {
-  happy: 'Happy',
-  calm: 'Calm',
-  energetic: 'Energetic',
-  focused: 'Focused',
-  sensitive: 'Sensitive',
-  anxious: 'Anxious',
-  sad: 'Sad',
-  irritable: 'Irritable',
-  mood_swings: 'Mood Swings',
-};
-
-export const SEVERITY_LABELS: Record<SymptomSeverity, string> = {
-  1: 'Mild',
-  2: 'Moderate',
-  3: 'Severe',
-};
-
-// ============================================
 // CALENDAR DATA TYPES
 // ============================================
 

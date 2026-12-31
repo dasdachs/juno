@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 
 /** Device/sync status shared by the push and pull actions. */
@@ -11,7 +12,7 @@ export function useSyncStatus() {
 
   useEffect(() => {
     settings.get().then((s) => {
-      setDeviceId(s.deviceId || 'Not set');
+      setDeviceId(s.deviceId || t('sync.noDeviceId'));
       setLastSyncAt(s.lastSyncAt);
     });
   }, [settings]);

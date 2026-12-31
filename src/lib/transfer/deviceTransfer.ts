@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { openBytesWithPassword, sealBytesWithPassword, verifyPassword } from '../../vault';
 import { readVault } from '../exportImport';
 import { checkPasswordStrength } from '../passwordPolicy';
@@ -19,12 +20,12 @@ export async function prepareTransfer(
   password: string
 ): Promise<{ sender: TransferSender; unreadable: number }> {
   if (!(await verifyPassword(password))) {
-    throw new Error('Incorrect password');
+    throw new Error(t('password.incorrect'));
   }
   // Someone could film the codes and guess at leisure. Vaults made before the
   // current password rule may still have a weak one.
   if (checkPasswordStrength(password)) {
-    throw new Error('Your password is too easy to guess for this. Change it under Security, then try again.');
+    throw new Error(t('errors.transfer.weakPassword'));
   }
 
   const { unreadable, ...payload } = await readVault();
@@ -56,7 +57,7 @@ export async function openTransfer(data: Uint8Array, password: string): Promise<
       password
     );
   } catch {
-    throw new Error('Incorrect password. Use the one from your other device.');
+    throw new Error(t('errors.transfer.password'));
   }
 
   try {
@@ -67,7 +68,7 @@ export async function openTransfer(data: Uint8Array, password: string): Promise<
     if ((payload as { purpose?: unknown }).purpose !== PURPOSE) throw new Error('Wrong purpose');
     return { records: payload.records, cycles: payload.cycles, profile: payload.profile };
   } catch {
-    throw new Error('The data from your other device could not be read. Update Juno on both devices and try again.');
+    throw new Error(t('errors.transfer.unreadable'));
   } finally {
     message.fill(0);
   }

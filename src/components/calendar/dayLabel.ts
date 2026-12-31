@@ -1,35 +1,35 @@
+import type { TFunction } from 'i18next';
 import type { DayData } from '../../lib/types';
-import { FLOW_INTENSITY_LABELS } from '../../lib/types';
 
 type FormatLong = (date: Date, withWeekday?: boolean) => string;
 
 /** Everything a screen reader needs to know about this day, as one sentence. */
-export function buildDayLabel(day: DayData, formatLong: FormatLong): string {
+export function buildDayLabel(day: DayData, formatLong: FormatLong, t: TFunction): string {
   const parts: string[] = [formatLong(day.date, true)];
 
-  if (day.isToday) parts.push('today');
+  if (day.isToday) parts.push(t('calendar.dayLabel.today'));
 
   if (day.isPeriod) {
     parts.push(
       day.flowIntensity
-        ? `period logged, ${FLOW_INTENSITY_LABELS[day.flowIntensity]} flow`
-        : 'period logged'
+        ? t('calendar.dayLabel.periodLoggedWithFlow', { flow: t(`flow.${day.flowIntensity}`) })
+        : t('calendar.dayLabel.periodLogged')
     );
   } else if (day.isPredictedPeriod) {
-    parts.push('predicted period');
+    parts.push(t('calendar.dayLabel.predictedPeriod'));
   }
 
-  if (day.suppliedStart) parts.push('period start');
-  if (day.cycleDay) parts.push(`cycle day ${day.cycleDay}`);
+  if (day.suppliedStart) parts.push(t('calendar.dayLabel.periodStart'));
+  if (day.cycleDay) parts.push(t('calendar.dayLabel.cycleDay', { day: day.cycleDay }));
 
   const logged = [
-    day.hasSymptoms && 'symptoms',
-    day.hasMood && 'mood',
-    day.hasIntimacy && 'intimacy',
-    day.hasNote && 'note',
+    day.hasSymptoms && t('calendar.dayLabel.symptoms'),
+    day.hasMood && t('calendar.dayLabel.mood'),
+    day.hasIntimacy && t('calendar.dayLabel.intimacy'),
+    day.hasNote && t('calendar.dayLabel.note'),
   ].filter(Boolean) as string[];
 
-  if (logged.length > 0) parts.push(`${logged.join(', ')} logged`);
+  if (logged.length > 0) parts.push(t('calendar.dayLabel.logged', { entries: logged.join(', ') }));
 
   return parts.join(', ');
 }

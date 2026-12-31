@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { DayCountActions } from './DayCountActions';
 import { DayCountPicker } from './DayCountPicker';
 import { StepLayout } from './StepLayout';
@@ -10,10 +11,11 @@ interface PeriodLengthStepProps {
 }
 
 export function PeriodLengthStep({ value, onChange, onNext, onBack }: PeriodLengthStepProps) {
+  const { t } = useTranslation();
   return (
     <StepLayout
-      title="How long does your period usually last?"
-      description="Most periods last between 3 and 7 days."
+      title={t('setup.periodLength.title')}
+      description={t('setup.periodLength.description')}
       onBack={onBack}
     >
       <DayCountPicker

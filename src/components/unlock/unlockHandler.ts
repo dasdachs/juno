@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { t } from 'i18next';
 import type { Lockout } from './useLockout';
 import type { PasswordFields } from './usePasswordFields';
 
@@ -15,7 +16,7 @@ export function createUnlockHandler(
 
     // Check lockout
     if (lockout.isLockedOut()) {
-      setError(`Too many attempts. Try again in ${lockout.lockoutRemaining}s`);
+      setError(t('unlock.tooManyAttempts', { seconds: lockout.lockoutRemaining }));
       return;
     }
 
@@ -29,10 +30,10 @@ export function createUnlockHandler(
         lockout.recordSuccess();
       } else {
         lockout.recordFailure();
-        setError('Incorrect password');
+        setError(t('password.incorrect'));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to unlock');
+      setError(err instanceof Error ? err.message : t('unlock.unlockFailed'));
     } finally {
       setIsLoading(false);
     }

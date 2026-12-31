@@ -1,5 +1,5 @@
+import { useTranslation } from 'react-i18next';
 import type { MoodType } from '../../lib/types';
-import { MOOD_TYPE_LABELS } from '../../lib/types';
 
 interface MoodPickerProps {
   value: MoodType[];
@@ -31,6 +31,7 @@ const MOOD_EMOJI: Record<MoodType, string> = {
 };
 
 export function MoodPicker({ value, onChange }: MoodPickerProps) {
+  const { t } = useTranslation();
   const toggleMood = (mood: MoodType) => {
     if (value.includes(mood)) {
       onChange(value.filter((m) => m !== mood));
@@ -41,7 +42,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
 
   return (
     <div className="stack tight">
-      <p className="picker-label">How are you feeling?</p>
+      <p className="picker-label">{t('logging.howAreYouFeeling')}</p>
       <div className="tile-grid">
         {MOOD_OPTIONS.map((mood) => (
           <button
@@ -52,7 +53,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
             onClick={() => toggleMood(mood)}
           >
             <span className="emoji">{MOOD_EMOJI[mood]}</span>
-            <span>{MOOD_TYPE_LABELS[mood]}</span>
+            <span>{t(`mood.${mood}`)}</span>
           </button>
         ))}
       </div>

@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { fileToAvatarDataUrl } from '../../lib/avatarImage';
 import { Button, Icon } from '../ui';
 
@@ -9,6 +10,7 @@ interface AvatarFieldProps {
 
 /** Picks a picture from this device and hands back an embedded data URL. */
 export function AvatarField({ avatarUrl, onChange }: AvatarFieldProps) {
+  const { t } = useTranslation();
   const [error, setError] = useState('');
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -20,7 +22,7 @@ export function AvatarField({ avatarUrl, onChange }: AvatarFieldProps) {
     try {
       onChange(await fileToAvatarDataUrl(file));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not use that image');
+      setError(err instanceof Error ? err.message : t('errors.avatar.failed'));
     }
   };
 
@@ -29,19 +31,18 @@ export function AvatarField({ avatarUrl, onChange }: AvatarFieldProps) {
       <div className="avatar-actions">
         <label htmlFor="avatar-file" className="button border file-button">
           <Icon name="add_a_photo" />
-          <span>Avatar</span>
+          <span>{t('profile.avatar')}</span>
           <input id="avatar-file" type="file" accept="image/*" onChange={handleFile} />
         </label>
         {avatarUrl && (
           <Button variant="text" onClick={() => onChange('')}>
-            Remove
+            {t('profile.avatarRemove')}
           </Button>
         )}
       </div>
       {error && <p className="error-text small-text">{error}</p>}
       <p className="supporting">
-        Choose a picture from this device. It is shrunk and stored encrypted with your
-        profile; nothing is uploaded.
+        {t('profile.avatarHint')}
       </p>
     </div>
   );

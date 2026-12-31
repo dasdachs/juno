@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { IconButton } from './ui';
 
@@ -5,6 +6,7 @@ const ICONS = { light: 'light_mode', dark: 'dark_mode', auto: 'brightness_auto' 
 
 /** One button that cycles through the themes; the icon shows the current one. */
 export function ThemeToggle() {
+  const { t } = useTranslation();
   const { theme, systemTheme, setTheme } = useTheme();
   const opposite = systemTheme === 'dark' ? 'light' : 'dark';
 
@@ -13,5 +15,7 @@ export function ThemeToggle() {
   if (theme === 'auto') next = opposite;
   else if (theme === opposite) next = systemTheme;
 
-  return <IconButton icon={ICONS[theme]} label={`Theme: ${theme}. Switch to ${next}`} onClick={() => setTheme(next)} />;
+  const label = `${t(`theme.current.${theme}`)} ${t(`theme.switchTo.${next}`)}`;
+
+  return <IconButton icon={ICONS[theme]} label={label} onClick={() => setTheme(next)} />;
 }

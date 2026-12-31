@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '../ui';
 
 interface BackupFilePickerProps {
@@ -8,6 +9,7 @@ interface BackupFilePickerProps {
 
 /** BeerCSS file field: the real file input sits invisibly over a read-only text box. */
 export function BackupFilePicker({ fileName, onChange }: BackupFilePickerProps) {
+  const { t } = useTranslation();
   const id = useId();
 
   return (
@@ -15,7 +17,7 @@ export function BackupFilePicker({ fileName, onChange }: BackupFilePickerProps) 
       <input type="text" className="active" value={fileName} placeholder=" " readOnly tabIndex={-1} aria-hidden="true" />
       <input id={id} type="file" accept=".juno" onChange={onChange} />
       <label htmlFor={id} className="active">
-        Backup File
+        {t('data.backup.file')}
       </label>
       <Icon name="attach_file" />
     </div>

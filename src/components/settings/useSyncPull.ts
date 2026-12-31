@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import type { SyncStatus } from './useSyncStatus';
 
@@ -22,9 +23,9 @@ export function useSyncPull({ setIsSyncing, setSyncMessage }: SyncStatus) {
 
         // For now, we'll just show a message
         // Full pull/merge functionality would be implemented here
-        setSyncMessage('Sync file loaded. Pull functionality coming soon.');
+        setSyncMessage(t('sync.pulled'));
       } catch (err) {
-        setSyncMessage(`Error: ${err instanceof Error ? err.message : 'Pull failed'}`);
+        setSyncMessage(t('sync.error', { message: err instanceof Error ? err.message : t('sync.pullFailed') }));
       } finally {
         setIsSyncing(false);
       }

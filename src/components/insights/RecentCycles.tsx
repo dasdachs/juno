@@ -1,27 +1,30 @@
+import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { CycleData } from '../../lib/types';
 import { Card, List, ListItem } from '../ui';
 import { InsightsSection } from './InsightsSection';
 
 function CycleLengths({ cycle }: { cycle: CycleData }) {
+  const { t } = useTranslation();
   return (
     <div className="right-align">
       {cycle.cycleLength ? (
-        <div>{cycle.cycleLength} days</div>
+        <div>{t('common.days', { count: cycle.cycleLength })}</div>
       ) : (
-        <div className="primary-text">Current</div>
+        <div className="primary-text">{t('insights.currentCycle')}</div>
       )}
-      {cycle.periodLength && <div className="supporting">{cycle.periodLength} day period</div>}
+      {cycle.periodLength && <div className="supporting">{t('insights.periodDays', { count: cycle.periodLength })}</div>}
     </div>
   );
 }
 
 /** The six most recent cycles, newest first. */
 export function RecentCycles({ cycles }: { cycles: CycleData[] }) {
+  const { t } = useTranslation();
   const { formatShort } = useDateFormat();
 
   return (
-    <InsightsSection title="Recent Cycles" icon="monitoring">
+    <InsightsSection title={t('insights.recentCycles')} icon="monitoring">
       <Card variant="outlined" className="list-card">
         <List>
           {cycles
@@ -30,8 +33,8 @@ export function RecentCycles({ cycles }: { cycles: CycleData[] }) {
             .map((cycle) => (
               <ListItem
                 key={cycle.id}
-                headline={`Cycle ${cycle.cycleNumber}`}
-                supporting={`Started ${formatShort(cycle.startDate)}`}
+                headline={t('insights.cycleNumber', { number: cycle.cycleNumber })}
+                supporting={t('insights.cycleStarted', { date: formatShort(cycle.startDate) })}
                 trailing={<CycleLengths cycle={cycle} />}
               />
             ))}

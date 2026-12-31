@@ -1,5 +1,5 @@
+import { useTranslation } from 'react-i18next';
 import type { SymptomType, SymptomSeverity, SymptomEntry } from '../../lib/types';
-import { SYMPTOM_TYPE_LABELS } from '../../lib/types';
 import { Chip } from '../ui';
 import { SymptomSeverityList } from './SymptomSeverityList';
 
@@ -24,6 +24,7 @@ const SYMPTOM_OPTIONS: SymptomType[] = [
 ];
 
 export function SymptomPicker({ value, onChange }: SymptomPickerProps) {
+  const { t } = useTranslation();
   const selectedSymptoms = new Map(value.map((s) => [s.type, s.severity]));
 
   const toggleSymptom = (type: SymptomType) => {
@@ -42,11 +43,11 @@ export function SymptomPicker({ value, onChange }: SymptomPickerProps) {
 
   return (
     <div className="stack tight">
-      <p className="picker-label">Symptoms</p>
+      <p className="picker-label">{t('logging.symptoms')}</p>
       <div className="chip-set">
         {SYMPTOM_OPTIONS.map((symptom) => (
           <Chip key={symptom} selected={selectedSymptoms.has(symptom)} onClick={() => toggleSymptom(symptom)}>
-            {SYMPTOM_TYPE_LABELS[symptom]}
+            {t(`symptom.${symptom}`)}
           </Chip>
         ))}
       </div>

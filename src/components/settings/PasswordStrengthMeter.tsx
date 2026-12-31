@@ -1,13 +1,16 @@
 import zxcvbn from 'zxcvbn';
+import { useTranslation } from 'react-i18next';
 import { MIN_PASSWORD_SCORE } from '../../lib/passwordPolicy';
-
-const STRENGTH_LABELS = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+import { describePasswordWarning } from '../../lib/passwordWarning';
 
 /** zxcvbn score for a backup password as a bar, a label and an optional warning. */
 export function PasswordStrengthMeter({ password }: { password: string }) {
+  const { t } = useTranslation();
   const passwordStrength = password ? zxcvbn(password) : null;
 
   if (!password || !passwordStrength) return null;
+
+  const strength = t(`password.strength.${passwordStrength.score}`);
 
   return (
     <div className="stack tight">
@@ -22,12 +25,11 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
           />
         </div>
         <span className="small-text muted">
-          {STRENGTH_LABELS[passwordStrength.score]}
-          {passwordStrength.score < MIN_PASSWORD_SCORE ? ' - Too weak' : ''}
+          {passwordStrength.score < MIN_PASSWORD_SCORE ? t('password.tooWeak', { strength }) : strength}
         </span>
       </div>
       {passwordStrength.feedback.warning && (
-        <p className="small-text tertiary-text">{passwordStrength.feedback.warning}</p>
+        <p className="small-text tertiary-text">{describePasswordWarning(passwordStrength.feedback.warning, t)}</p>
       )}
     </div>
   );

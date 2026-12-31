@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog, TextField } from '../ui';
 import { PasswordRevealField } from './PasswordRevealField';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
@@ -9,6 +10,7 @@ interface ExportDataModalProps {
 }
 
 export function ExportDataModal({ isOpen, onClose }: ExportDataModalProps) {
+  const { t } = useTranslation();
   const form = useExportData(onClose);
   const { password, confirmPassword, showPassword, error, isExporting } = form;
 
@@ -17,27 +19,27 @@ export function ExportDataModal({ isOpen, onClose }: ExportDataModalProps) {
   const actions = (
     <>
       <Button variant="text" onClick={onClose} disabled={isExporting}>
-        Cancel
+        {t('common.cancel')}
       </Button>
       <Button
         icon={isExporting ? undefined : 'download'}
         onClick={form.handleExport}
         disabled={isExporting || !password || !confirmPassword}
       >
-        {isExporting ? 'Exporting...' : 'Export'}
+        {isExporting ? t('data.export.submitting') : t('data.export.submit')}
       </Button>
     </>
   );
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Export Data" actions={actions}>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t('data.export.title')} actions={actions}>
       <div className="stack">
         <p className="supporting">
-          Create an encrypted backup of your data. Choose a strong password to protect your backup file.
+          {t('data.export.description')}
         </p>
         <PasswordRevealField
-          label="Backup Password"
-          placeholder="Enter strong backup password"
+          label={t('data.backup.password')}
+          placeholder={t('data.export.passwordPlaceholder')}
           value={password}
           onChange={form.setPassword}
           show={showPassword}
@@ -46,10 +48,10 @@ export function ExportDataModal({ isOpen, onClose }: ExportDataModalProps) {
         <PasswordStrengthMeter password={password} />
         <TextField
           type={showPassword ? 'text' : 'password'}
-          label="Confirm Password"
+          label={t('password.confirm')}
           value={confirmPassword}
           onChange={form.setConfirmPassword}
-          placeholder="Re-enter backup password"
+          placeholder={t('data.export.confirmPlaceholder')}
         />
         {error && <p className="small-text error-text">{error}</p>}
       </div>

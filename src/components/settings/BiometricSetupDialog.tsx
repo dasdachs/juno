@@ -1,15 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Notice } from '../ui';
 import { ConfirmPasswordForm } from './ConfirmPasswordForm';
 import type { BiometricSettingState } from './useBiometricSetting';
 
 export function BiometricSetupDialog({ setting }: { setting: BiometricSettingState }) {
+  const { t } = useTranslation();
   const { step, close, isBusy, error } = setting;
 
   return (
-    <Dialog isOpen={step !== 'closed'} onClose={close} title="Unlock with fingerprint or face">
+    <Dialog isOpen={step !== 'closed'} onClose={close} title={t('settings.biometrics.title')}>
       {step === 'password' ? (
         <ConfirmPasswordForm
-          warning="Anyone who can unlock this device, including with its PIN, will be able to open Juno."
+          warning={t('settings.biometrics.warning')}
           password={setting.password}
           onPassword={setting.setPassword}
           error={error}
@@ -19,12 +21,12 @@ export function BiometricSetupDialog({ setting }: { setting: BiometricSettingSta
         />
       ) : (
         <div className="stack">
-          <p>Your device will ask to save a passkey for Juno. It holds the key to your vault.</p>
+          <p>{t('settings.biometrics.passkey')}</p>
           {error && <Notice tone="error">{error}</Notice>}
           <div className="button-row">
-            <Button variant="text" onClick={close}>Cancel</Button>
+            <Button variant="text" onClick={close}>{t('common.cancel')}</Button>
             <Button icon="fingerprint" disabled={isBusy} onClick={setting.handleConfirm}>
-              Turn on
+              {t('settings.biometrics.turnOn')}
             </Button>
           </div>
         </div>

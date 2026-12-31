@@ -1,8 +1,6 @@
 import type { RecordType, DayData } from './types';
 
 interface RecordTypeMeta {
-  /** Label used on buttons and headings. */
-  label: string;
   /** Material Symbols name. */
   icon: string;
   /** Accent class (see theme.css) for badges and tiles of this type. */
@@ -13,31 +11,26 @@ interface RecordTypeMeta {
 
 export const RECORD_TYPE_META: Record<RecordType, RecordTypeMeta> = {
   period: {
-    label: 'Period',
     icon: 'water_drop',
     tone: 'tone-period',
     isLogged: (day) => day.isPeriod,
   },
   symptom: {
-    label: 'Symptoms',
     icon: 'sick',
     tone: 'tone-symptom',
     isLogged: (day) => day.hasSymptoms,
   },
   mood: {
-    label: 'Mood',
     icon: 'mood',
     tone: 'tone-mood',
     isLogged: (day) => day.hasMood,
   },
   intimacy: {
-    label: 'Intimacy',
     icon: 'favorite',
     tone: 'tone-intimacy',
     isLogged: (day) => day.hasIntimacy,
   },
   note: {
-    label: 'Note',
     icon: 'description',
     tone: 'tone-note',
     isLogged: (day) => day.hasNote,

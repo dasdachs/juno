@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { IconButton, TextField } from '../ui';
 import { PasswordStrength } from './PasswordStrength';
 import type { PasswordFields } from './usePasswordFields';
@@ -10,24 +11,25 @@ interface PasswordInputsProps {
 }
 
 /** Password field with reveal toggle; adds strength meter and confirmation when creating. */
-export function PasswordInputs({ fields, hasVault, label = 'Password', autoFocus = true }: PasswordInputsProps) {
+export function PasswordInputs({ fields, hasVault, label, autoFocus = true }: PasswordInputsProps) {
+  const { t } = useTranslation();
   const { password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword } = fields;
 
   return (
     <>
       <TextField
         id="password"
-        label={label}
+        label={label ?? t('password.label')}
         type={showPassword ? 'text' : 'password'}
         value={password}
         onChange={setPassword}
-        placeholder={hasVault ? 'Enter password' : 'Create a strong password'}
+        placeholder={t(hasVault ? 'password.placeholder' : 'password.createPlaceholder')}
         autoFocus={autoFocus}
         required
         trailing={
           <IconButton
             icon={showPassword ? 'visibility_off' : 'visibility'}
-            label={showPassword ? 'Hide password' : 'Show password'}
+            label={showPassword ? t('password.hide') : t('password.show')}
             onClick={() => setShowPassword(!showPassword)}
           />
         }
@@ -38,11 +40,11 @@ export function PasswordInputs({ fields, hasVault, label = 'Password', autoFocus
           <PasswordStrength password={password} />
           <TextField
             id="confirm"
-            label="Confirm Password"
+            label={t('password.confirm')}
             type={showPassword ? 'text' : 'password'}
             value={confirmPassword}
             onChange={setConfirmPassword}
-            placeholder="Confirm your password"
+            placeholder={t('password.confirmPlaceholder')}
             required
           />
         </>

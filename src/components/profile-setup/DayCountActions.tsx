@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '../ui';
 
 interface DayCountActionsProps {
@@ -7,6 +8,7 @@ interface DayCountActionsProps {
 
 /** "I don't know" (clears the answer and moves on) above the primary Continue button. */
 export function DayCountActions({ onChange, onNext }: DayCountActionsProps) {
+  const { t } = useTranslation();
   return (
     <div className="stack tight">
       <Button
@@ -17,10 +19,10 @@ export function DayCountActions({ onChange, onNext }: DayCountActionsProps) {
           onNext();
         }}
       >
-        I don't know
+        {t('setup.dontKnow')}
       </Button>
       <Button onClick={onNext} fullWidth>
-        Continue
+        {t('common.continue')}
       </Button>
     </div>
   );

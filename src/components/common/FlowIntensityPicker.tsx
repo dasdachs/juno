@@ -1,5 +1,5 @@
+import { useTranslation } from 'react-i18next';
 import type { FlowIntensity } from '../../lib/types';
-import { FLOW_INTENSITY_LABELS } from '../../lib/types';
 import { cx } from '../ui';
 
 interface FlowIntensityPickerProps {
@@ -16,9 +16,10 @@ const FLOW_OPTIONS: FlowIntensity[] = [
 ];
 
 export function FlowIntensityPicker({ value, onChange }: FlowIntensityPickerProps) {
+  const { t } = useTranslation();
   return (
     <div className="stack tight">
-      <p className="picker-label">Flow Intensity</p>
+      <p className="picker-label">{t('logging.flowIntensity')}</p>
       <div className="tile-grid cols-5">
         {FLOW_OPTIONS.map((intensity) => (
           <button
@@ -29,7 +30,7 @@ export function FlowIntensityPicker({ value, onChange }: FlowIntensityPickerProp
             onClick={() => onChange(intensity)}
           >
             <span className={cx('flow-swatch', `flow-${intensity}`)} />
-            <span>{FLOW_INTENSITY_LABELS[intensity]}</span>
+            <span>{t(`flow.${intensity}`)}</span>
           </button>
         ))}
       </div>

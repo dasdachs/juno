@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   CycleDefaultsCard,
   PersonalInfoCard,
@@ -8,6 +9,7 @@ import {
 import { Button, IconButton, Progress } from '../components/ui';
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { values, setField, save, isLoading, isSaving, showSuccess } = useProfileForm();
 
@@ -24,8 +26,8 @@ export function ProfilePage() {
   return (
     <div className="page-container stack">
       <div className="page-header">
-        <IconButton icon="arrow_back" label="Back" onClick={() => navigate(-1)} />
-        <h1 className="page-title">Profile</h1>
+        <IconButton icon="arrow_back" label={t('common.back')} onClick={() => navigate(-1)} />
+        <h1 className="page-title">{t('profile.title')}</h1>
       </div>
 
       <PersonalInfoCard values={values} setField={setField} />
@@ -36,7 +38,7 @@ export function ProfilePage() {
       />
 
       <Button fullWidth icon={idle ? 'save' : undefined} onClick={save} disabled={isSaving}>
-        {isSaving ? 'Saving...' : showSuccess ? 'Saved!' : 'Save Changes'}
+        {isSaving ? t('common.saving') : t(showSuccess ? 'profile.saved' : 'profile.saveChanges')}
       </Button>
     </div>
   );

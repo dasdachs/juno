@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import {
   db,
   getSettings,
@@ -74,7 +75,7 @@ export class SyncEngine {
    */
   async push(passphrase: string): Promise<{ unreadable: number }> {
     if (!passphrase) {
-      throw new Error('A sync passphrase is required');
+      throw new Error(t('errors.sync.passphraseRequired'));
     }
 
     await initCrypto();
@@ -122,7 +123,7 @@ export class SyncEngine {
     }
 
     if (result.metadata.version !== SYNC_FORMAT_VERSION) {
-      throw new Error('Unsupported sync file format');
+      throw new Error(t('errors.sync.unsupported'));
     }
 
     // Decrypt payload
@@ -131,15 +132,15 @@ export class SyncEngine {
       const sealed = JSON.parse(fromUtf8(result.data)) as PasswordSealed;
       payload = JSON.parse(await openWithPassword(sealed, passphrase)) as SyncPayload;
     } catch {
-      throw new Error('Incorrect sync passphrase or corrupted sync file');
+      throw new Error(t('errors.sync.passphrase'));
     }
     if (!(await isVaultKeyCurrent())) {
-      throw new Error('Vault is locked');
+      throw new Error(t('errors.vaultLocked'));
     }
     try {
       assertValidPayload(payload);
     } catch {
-      throw new Error('Sync file contents are invalid');
+      throw new Error(t('errors.sync.invalid'));
     }
 
     let recordsAdded = 0;

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useVault } from '../../contexts/VaultContext';
 import { useServices } from '../../services/ServicesContext';
 import { Button, Notice } from '../ui';
 
 /** Shown above the password form once biometric unlock is turned on. */
 export function BiometricUnlock() {
+  const { t } = useTranslation();
   const { biometrics } = useServices();
   const { unlockWith } = useVault();
   const [isEnabled, setIsEnabled] = useState(false);
@@ -28,9 +30,9 @@ export function BiometricUnlock() {
   return (
     <div className="stack">
       <Button icon="fingerprint" fullWidth disabled={isAsking} onClick={handleUnlock}>
-        Unlock with fingerprint or face
+        {t('settings.biometrics.title')}
       </Button>
-      {failed && <Notice tone="error">That did not work. Try again or use your password.</Notice>}
+      {failed && <Notice tone="error">{t('unlock.biometricFailed')}</Notice>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import type { TransferService } from '../../services/types';
 
@@ -23,7 +24,7 @@ export function useAddDevice() {
       setPassword('');
       setStep('send');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Your data could not be prepared');
+      setError(err instanceof Error ? err.message : t('devices.prepareFailed'));
     } finally {
       setIsPreparing(false);
     }

@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { openDatePicker } from '../../lib/dateFormat';
 import type { CycleData } from '../../lib/types';
 import { LogFormActions } from '../logging/LogFormActions';
@@ -14,14 +15,15 @@ interface PeriodStartFormProps {
 
 /** Corrects a period start that has no daily entry, such as the one from setup. */
 export function PeriodStartForm({ start, onClose, onComplete }: PeriodStartFormProps) {
+  const { t } = useTranslation();
   const form = usePeriodStartForm(start, onClose, onComplete);
 
   return (
-    <CenteredSheet isOpen onClose={form.guard.requestClose} title="Edit period start">
+    <CenteredSheet isOpen onClose={form.guard.requestClose} title={t('periodStart.title')}>
       <div className="stack">
-        <p className="supporting">Your cycle days and estimates are counted from this date.</p>
+        <p className="supporting">{t('periodStart.description')}</p>
         <TextField
-          label="Start date"
+          label={t('periodStart.date')}
           type="date"
           value={form.date}
           max={format(new Date(), 'yyyy-MM-dd')}

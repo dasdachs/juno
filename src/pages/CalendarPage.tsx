@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRecords } from '../hooks/useRecords';
 import { usePredictions } from '../hooks/usePredictions';
 import { Calendar, DayDetailSheet } from '../components/calendar';
@@ -6,6 +7,7 @@ import { PeriodStartForm } from '../components/calendar/PeriodStartForm';
 import { QuickLogSheet } from '../components/logging';
 
 export function CalendarPage() {
+  const { t } = useTranslation();
   const { records, getRecordsByDate, isLoading } = useRecords();
   const predictions = usePredictions();
   const flow = useCalendarFlow(getRecordsByDate);
@@ -29,7 +31,7 @@ export function CalendarPage() {
       />
 
       <QuickLogSheet
-        title="Check in today"
+        title={t('cycleStatus.checkIn')}
         isOpen={flow.isPickerOpen}
         onClose={flow.closePicker}
         onSelect={(type) => flow.log(type, Date.now())}

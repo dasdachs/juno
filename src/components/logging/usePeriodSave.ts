@@ -1,4 +1,5 @@
 import { parse, eachDayOfInterval } from 'date-fns';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { useToast } from '../../contexts/ToastContext';
 import { startOfDay } from '../../lib/predictions';
@@ -18,7 +19,6 @@ export interface PeriodDraft {
 
 /** Longest range saved without a second look; matches the setup wizard's maximum. */
 const LONG_RANGE_DAYS = 14;
-const FUTURE_MESSAGE = "Periods can't be logged for future dates.";
 
 /** Persists a period entry: an update, a single day, or one record per day of a range. */
 export function usePeriodSave(draft: PeriodDraft) {
@@ -37,7 +37,7 @@ export function usePeriodSave(draft: PeriodDraft) {
       await records.update(existingId, { data: dataFor(normalizedDate) });
     } else if (mode === 'single') {
       if (normalizedDate > today) {
-        showToast(FUTURE_MESSAGE, 'error');
+        showToast(t('logging.period.future'), 'error');
         return false;
       }
       await records.add([{ type: 'period', data: dataFor(normalizedDate), tags: [] }]);
@@ -46,11 +46,11 @@ export function usePeriodSave(draft: PeriodDraft) {
       const start = parse(draft.startDate, 'yyyy-MM-dd', new Date());
       const end = parse(draft.endDate, 'yyyy-MM-dd', new Date());
       if (start > end) {
-        showToast('The start date must be on or before the end date.', 'error');
+        showToast(t('logging.period.startAfterEnd'), 'error');
         return false;
       }
       if (end.getTime() > today) {
-        showToast(FUTURE_MESSAGE, 'error');
+        showToast(t('logging.period.future'), 'error');
         return false;
       }
       const days = eachDayOfInterval({ start, end });

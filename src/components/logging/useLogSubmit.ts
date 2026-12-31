@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
@@ -43,7 +44,7 @@ export function useLogSubmit(options: LogSubmitOptions) {
         return false;
       }
       logger.error(`Failed to ${verb} ${logName}:`, error);
-      showToast(`Couldn't ${verb} your ${noun}. Please try again.`, 'error');
+      showToast(t(`logging.${verb}Failed.${noun}`), 'error');
       return false;
     } finally {
       setIsSubmitting(false);
@@ -62,7 +63,7 @@ export function useLogSubmit(options: LogSubmitOptions) {
 
   const handleDelete = async () => {
     if (!existingId) return;
-    await run('delete', () => records.remove(existingId), noun === 'note' ? 'Note deleted' : 'Entry deleted');
+    await run('delete', () => records.remove(existingId), t(`logging.deleted.${noun}`));
   };
 
   /** Saves a choice the moment it is made, before it reaches the form's state. */

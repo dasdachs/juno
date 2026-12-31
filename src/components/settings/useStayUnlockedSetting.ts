@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 
 /** Turning "Stay unlocked" on (asks for the password) and off. */
@@ -21,7 +22,7 @@ export function useStayUnlockedSetting() {
     try {
       await action();
     } catch {
-      setError('This could not be changed. Please try again.');
+      setError(t('settings.stayUnlocked.failed'));
     } finally {
       setIsBusy(false);
     }
@@ -46,7 +47,7 @@ export function useStayUnlockedSetting() {
     void run(async () => {
       const isCorrect = await stayUnlocked.enable(password);
       setPassword('');
-      if (!isCorrect) return setError('Incorrect password');
+      if (!isCorrect) return setError(t('password.incorrect'));
       setIsActive(true);
       close();
     });

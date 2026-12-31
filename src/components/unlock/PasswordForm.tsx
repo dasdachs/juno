@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Notice } from '../ui';
 import { BusyLabel } from './BusyLabel';
 import { NoRecoveryNotice } from './NoRecoveryNotice';
@@ -6,6 +7,7 @@ import { useUnlockForm } from './useUnlockForm';
 
 /** Unlocks the vault, or creates one when there is none yet. */
 export function PasswordForm() {
+  const { t } = useTranslation();
   const { hasVault, fields, onSubmit } = useUnlockForm();
   const { error, isLoading } = fields;
 
@@ -18,11 +20,11 @@ export function PasswordForm() {
 
       {isLoading ? (
         <Button type="submit" disabled fullWidth>
-          <BusyLabel>{hasVault ? 'Unlocking...' : 'Creating vault...'}</BusyLabel>
+          <BusyLabel>{t(hasVault ? 'unlock.unlocking' : 'unlock.creating')}</BusyLabel>
         </Button>
       ) : (
         <Button type="submit" icon={hasVault ? 'lock' : 'add'} fullWidth>
-          {hasVault ? 'Unlock Vault' : 'Create Vault'}
+          {t(hasVault ? 'unlock.unlock' : 'unlock.create')}
         </Button>
       )}
     </form>

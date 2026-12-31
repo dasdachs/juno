@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cx } from './cx';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
@@ -10,6 +11,7 @@ export interface SnackbarProps {
 
 /** MD3 snackbar. Errors are announced assertively, everything else politely. */
 export function Snackbar({ message, variant = 'success', onDismiss }: SnackbarProps) {
+  const { t } = useTranslation();
   const isError = variant === 'error';
 
   return (
@@ -20,7 +22,7 @@ export function Snackbar({ message, variant = 'success', onDismiss }: SnackbarPr
     >
       <Icon name={isError ? 'error' : 'check_circle'} />
       <div className="max">{message}</div>
-      <IconButton icon="close" label="Dismiss notification" onClick={onDismiss} />
+      <IconButton icon="close" label={t('common.dismissNotification')} onClick={onDismiss} />
     </div>
   );
 }

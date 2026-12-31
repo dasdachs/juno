@@ -76,6 +76,16 @@ Each record stores encrypted JSON containing typed data (`PeriodData`, `Intimacy
 - App-specific CSS lives in `src/styles/*.css`, imported from `main.tsx`
 - Components, pages, hooks and contexts stay at 80 lines or fewer (ESLint `max-lines`); split into small, semantically named pieces. Tests and CSS may be longer
 
+### Texts and Languages (`src/i18n/`)
+
+- i18next with react-i18next. All user-visible text is in `public/locales/en/translation.json`, never in code; its keys are typed, so an unknown key fails `tsc`
+- `loadTranslations()` fetches the file before the first render (same origin, precached by the service worker). English is the default, the fallback and for now the only language
+- Components use `useTranslation()`. Hooks' event handlers, `src/lib` and services use `import { t } from 'i18next'`, called when the text is needed and never at module level, where nothing is loaded yet
+- Write whole sentences per case instead of joining translated words; use `count` for plurals and `<Trans>` for markup inside a sentence
+- The vault stays free of i18n: its errors are internal and in English, as are log messages
+- To add a language: add `public/locales/<code>/translation.json` and its date-fns locale (from `date-fns/locale/<code>`; the `date-fns/locale` index loads all of them) in `src/i18n/index.ts`. There is no language setting yet
+- Tests load the real English file in `src/test/setup.ts`
+
 ### PWA Configuration
 
 Options live in `vite.pwa.ts` (`vite-plugin-pwa`):
@@ -83,7 +93,7 @@ Options live in `vite.pwa.ts` (`vite-plugin-pwa`):
 - `registerType: 'prompt'`: a new version waits until the user accepts it in `UpdateNotification`. Do not add `skipWaiting`; the reload drops drafts and may lock the vault
 - `src/hooks/usePWAUpdate.ts` is the only place that registers the service worker; it also checks for updates hourly and when the app returns to the foreground
 - `src/services/installService.ts` knows how Juno can be installed from this browser; `InstallNotice` shows it. It is created at startup because browsers announce their dialog early. Browser and OS checks live in `src/lib/platform.ts` and take the window, for tests
-- The precache holds the whole app; no runtime caching
+- The precache holds the whole app, including `locales/**/*.json`; no runtime caching
 
 ### Device Onboarding by QR (`src/lib/transfer/`)
 

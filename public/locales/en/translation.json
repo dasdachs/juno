@@ -1,0 +1,696 @@
+{
+  "common": {
+    "appName": "Juno",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "closeNamed": "Close {{title}}",
+    "continue": "Continue",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "daysUnit": "days",
+    "dismissNotification": "Dismiss notification",
+    "done": "Done",
+    "loading": "Loading...",
+    "lockApp": "Lock App",
+    "minutesShort": "{{minutes}} min",
+    "next": "Next",
+    "reload": "Reload",
+    "save": "Save",
+    "saving": "Saving...",
+    "secondsShort": "{{seconds}}s",
+    "tryAgain": "Try again"
+  },
+  "nav": {
+    "main": "Main",
+    "calendar": "Calendar",
+    "insights": "Insights",
+    "history": "History",
+    "settings": "Settings",
+    "lockApp": "Lock app"
+  },
+  "errorFallback": {
+    "title": "Something went wrong",
+    "description": "We encountered an unexpected error. Your data is safe.",
+    "tryAgain": "Try Again",
+    "reload": "Reload App"
+  },
+  "update": {
+    "title": "Update ready",
+    "description": "Save anything you are writing first. Juno reloads and may ask for your password.",
+    "later": "Later",
+    "apply": "Update",
+    "applying": "Updating..."
+  },
+  "release": {
+    "whatsNew": "What's new",
+    "whatsNewIn": "What's new in {{version}}",
+    "closeWhatsNew": "Close what's new",
+    "changes": "Changes in this version",
+    "allChanges": "All changes on GitHub"
+  },
+  "about": {
+    "title": "About",
+    "feedback": "Send feedback",
+    "feedbackHint": "Ideas and problems: {{email}}",
+    "issue": "Post on GitHub",
+    "issueHint": "Needs an account. Posts are public, so leave out health details.",
+    "source": "Source code",
+    "sourceHint": "See how Juno works on GitHub"
+  },
+  "theme": {
+    "current": {
+      "light": "Theme: light.",
+      "dark": "Theme: dark.",
+      "auto": "Theme: auto."
+    },
+    "switchTo": {
+      "light": "Switch to light",
+      "dark": "Switch to dark",
+      "auto": "Switch to auto"
+    }
+  },
+  "install": {
+    "title": "Install Juno as an app",
+    "howTo": {
+      "dialog": "It opens from your Home Screen and can stay unlocked.",
+      "browser-menu": "Open the browser menu and choose Install or Add to Home screen. Juno can then stay unlocked.",
+      "ios-share": "The app cannot see data saved in this browser. In Settings, export your data first. Then tap Share, Add to Home Screen, and choose \"Restore a backup\" in the app."
+    },
+    "install": "Install",
+    "dismiss": "Close install suggestion"
+  },
+  "recordType": {
+    "period": { "label": "Period", "log": "Log Period", "editEntry": "Edit Period entry" },
+    "symptom": { "label": "Symptoms", "log": "Log Symptoms", "editEntry": "Edit Symptoms entry" },
+    "mood": { "label": "Mood", "log": "Log Mood", "editEntry": "Edit Mood entry" },
+    "intimacy": { "label": "Intimacy", "log": "Log Intimacy", "editEntry": "Edit Intimacy entry" },
+    "note": { "label": "Note", "log": "Log Note", "editEntry": "Edit Note entry" }
+  },
+  "flow": {
+    "spotting": "Spotting",
+    "light": "Light",
+    "medium": "Medium",
+    "heavy": "Heavy",
+    "very_heavy": "Very Heavy"
+  },
+  "flowSummary": "{{flow}} flow",
+  "intimacyType": {
+    "protected": "Protected",
+    "unprotected": "Unprotected",
+    "other": "Other"
+  },
+  "symptom": {
+    "cramps": "Cramps",
+    "headache": "Headache",
+    "backache": "Backache",
+    "breast_tenderness": "Breast Tenderness",
+    "bloating": "Bloating",
+    "nausea": "Nausea",
+    "fatigue": "Fatigue",
+    "acne": "Acne",
+    "cravings": "Cravings",
+    "insomnia": "Insomnia",
+    "dizziness": "Dizziness",
+    "joint_pain": "Joint Pain"
+  },
+  "mood": {
+    "happy": "Happy",
+    "calm": "Calm",
+    "energetic": "Energetic",
+    "focused": "Focused",
+    "sensitive": "Sensitive",
+    "anxious": "Anxious",
+    "sad": "Sad",
+    "irritable": "Irritable",
+    "mood_swings": "Mood Swings"
+  },
+  "severity": {
+    "1": "Mild",
+    "2": "Moderate",
+    "3": "Severe"
+  },
+  "dateFormat": {
+    "us": "US",
+    "international": "International",
+    "iso": "ISO"
+  },
+  "weekStart": {
+    "sunday": "Sunday",
+    "monday": "Monday"
+  },
+  "calendar": {
+    "title": "Your cycle, your pace",
+    "subtitle": "A little space to notice how you feel.",
+    "yourDays": "Your days",
+    "yourDaysHint": "Tap a day to look back or add a little detail.",
+    "daysOfMonth": "Days of the month",
+    "chooseMonth": "Choose month, {{month}}",
+    "today": "Today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "goToMonth": "Go to a month",
+    "month": "Month",
+    "year": "Year",
+    "showMonth": "Show month",
+    "legend": {
+      "label": "Calendar key",
+      "period": "Period",
+      "estimate": "Estimate",
+      "checkIn": "Check-in",
+      "about": "About the calendar markers"
+    },
+    "guide": {
+      "title": "A guide to your days",
+      "filled": "<strong>Filled circles</strong> are periods you have logged. The shade reflects your flow.",
+      "dashed": "<strong>Dashed circles</strong> are estimated period days, not confirmed dates. Cycles can vary.",
+      "dot": "<strong>A small dot</strong> means you logged a mood, symptom, intimacy or note, or that a cycle start was entered there. Open the day to see it.",
+      "ring": "<strong>An outer ring</strong> marks today. It stays visible alongside a period or estimate.",
+      "keyboard": "Using a keyboard? Tab to the days, then use the arrow keys to move and Enter to open a day."
+    },
+    "dayLabel": {
+      "today": "today",
+      "periodLogged": "period logged",
+      "periodLoggedWithFlow": "period logged, {{flow}} flow",
+      "predictedPeriod": "predicted period",
+      "periodStart": "period start",
+      "cycleDay": "cycle day {{day}}",
+      "symptoms": "symptoms",
+      "mood": "mood",
+      "intimacy": "intimacy",
+      "note": "note",
+      "logged": "{{entries}} logged"
+    }
+  },
+  "cycleStatus": {
+    "label": "Your cycle today",
+    "eyebrow": "A moment for you",
+    "loading": "Getting your cycle ready…",
+    "periodToday": "Period logged today",
+    "cycleDay": "Day {{day}} of your cycle",
+    "noCycle": "Let's get to know your cycle",
+    "periodTodayDetail": "Keep track of your flow, or simply note how you feel.",
+    "noCycleDetail": "Log a period when you're ready to start seeing cycle estimates.",
+    "late_one": "Your period is {{count}} day later than estimated. If it has started, log it here.",
+    "late_other": "Your period is {{count}} days later than estimated. If it has started, log it here.",
+    "mayStartToday": "Your period may start today.",
+    "mayStartTomorrow": "Your period may start tomorrow.",
+    "nextPeriod_one": "Next period in about {{count}} day.",
+    "nextPeriod_other": "Next period in about {{count}} days.",
+    "earlyEstimate": "An early estimate",
+    "estimate": "An estimate, not a deadline",
+    "caveat": "· Cycles can vary.",
+    "logPeriod": "Log period",
+    "checkIn": "Check in today",
+    "checkInHint": "Your flow, your mood, or anything on your mind.",
+    "entriesToday_one": "{{count}} entry today",
+    "entriesToday_other": "{{count}} entries today",
+    "noEntriesToday": "Take it one day at a time.",
+    "viewToday": "View today"
+  },
+  "day": {
+    "closeDetails": "Close day details",
+    "periodTooEarly": "You can log a period once this day arrives.",
+    "cycleDay": "Cycle Day {{day}}",
+    "periodPredicted": "Period predicted for this day",
+    "loggedData": "Logged Data",
+    "loggedDataHint": "Tap an entry to edit or delete it.",
+    "periodStart": "Period start",
+    "periodStartSource": "From setup or older data",
+    "editPeriodStart": "Edit period start",
+    "editEntry": "Edit {{entry}}"
+  },
+  "periodStart": {
+    "title": "Edit period start",
+    "description": "Your cycle days and estimates are counted from this date.",
+    "date": "Start date",
+    "updated": "Period start updated",
+    "deleted": "Period start deleted",
+    "failed": "Couldn't change the period start. Please try again."
+  },
+  "logging": {
+    "logForToday": "Log for today",
+    "quickSaveHint": "Tap one to save it.",
+    "addNote": "Add a note",
+    "flowIntensity": "Flow Intensity",
+    "howAreYouFeeling": "How are you feeling?",
+    "symptoms": "Symptoms",
+    "severity": "Severity",
+    "type": "Type",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "Any additional notes...",
+    "period": {
+      "title": "Log Period",
+      "editTitle": "Edit Period",
+      "saved": "Period logged",
+      "updated": "Period updated",
+      "daysToLog": "Days to log",
+      "singleDay": "Single Day",
+      "multipleDays": "Multiple Days",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "rangeLength_one": "Will log period for {{count}} day",
+      "rangeLength_other": "Will log period for {{count}} days",
+      "longRange_one": "That is {{count}} day of period. Check the dates, or tap Save again to log them all.",
+      "longRange_other": "That is {{count}} days of period. Check the dates, or tap Save again to log them all.",
+      "future": "Periods can't be logged for future dates.",
+      "startAfterEnd": "The start date must be on or before the end date."
+    },
+    "symptom": {
+      "title": "Log Symptoms",
+      "editTitle": "Edit Symptoms",
+      "saved": "Symptoms saved",
+      "updated": "Symptoms updated"
+    },
+    "mood": {
+      "title": "Log Mood",
+      "editTitle": "Edit Mood",
+      "saved": "Mood saved",
+      "updated": "Mood updated"
+    },
+    "intimacy": {
+      "title": "Log Intimacy",
+      "editTitle": "Edit Intimacy",
+      "saved": "Intimacy saved",
+      "updated": "Intimacy updated"
+    },
+    "note": {
+      "title": "Add Note",
+      "editTitle": "Edit Note",
+      "saved": "Note saved",
+      "updated": "Note updated",
+      "titleLabel": "Title (optional)",
+      "titlePlaceholder": "Note title...",
+      "contentLabel": "Content",
+      "contentPlaceholder": "Write your note..."
+    },
+    "deleted": {
+      "entry": "Entry deleted",
+      "note": "Note deleted"
+    },
+    "saveFailed": {
+      "entry": "Couldn't save your entry. Please try again.",
+      "note": "Couldn't save your note. Please try again."
+    },
+    "deleteFailed": {
+      "entry": "Couldn't delete your entry. Please try again.",
+      "note": "Couldn't delete your note. Please try again."
+    },
+    "delete": "Delete",
+    "confirmDelete": "Confirm Delete",
+    "deleteWarning": "This can't be undone. Tap Delete again to confirm.",
+    "discardQuestion": "Discard your changes? They haven't been saved.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
+  },
+  "history": {
+    "title": "History",
+    "filter": "Filter",
+    "all": "All",
+    "empty": "No records found.",
+    "emptyHint": "Start logging to see your history here."
+  },
+  "insights": {
+    "title": "Insights",
+    "empty": "Start logging your period to see insights and predictions.",
+    "currentStatus": "Current Status",
+    "cycleDay": "Cycle Day",
+    "daysUntilPeriod": "Days Until Period",
+    "estimatedStart": "Estimated Period Start",
+    "estimatePassed": "Passed",
+    "estimateToday": "Today",
+    "statistics": "Cycle Statistics",
+    "averageCycle": "Average Cycle",
+    "averagePeriod": "Average Period",
+    "shortestCycle": "Shortest Cycle",
+    "longestCycle": "Longest Cycle",
+    "variation": "Variation",
+    "variationDays": "±{{days}} days",
+    "cyclesTracked": "Cycles Tracked",
+    "prediction": "Prediction",
+    "confidence": "Confidence",
+    "confidenceLevel": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "basedOn": "Based on",
+    "cycles_one": "{{count}} cycle",
+    "cycles_other": "{{count}} cycles",
+    "predictedCycleLength": "Predicted cycle length",
+    "predictedPeriodLength": "Predicted period length",
+    "recentCycles": "Recent Cycles",
+    "cycleNumber": "Cycle {{number}}",
+    "cycleStarted": "Started {{date}}",
+    "currentCycle": "Current",
+    "periodDays_one": "{{count}} day period",
+    "periodDays_other": "{{count}} day period"
+  },
+  "setup": {
+    "progress": "Setup progress",
+    "profileUnreadable": "Your profile could not be read",
+    "profileUnreadableHint": "Nothing has been changed. Close other Juno tabs, then reload and unlock again.",
+    "welcome": {
+      "title": "Welcome to Juno",
+      "description": "Your private period tracker. All your data stays on your device, encrypted and secure.",
+      "hint": "Let's set up a few things to give you the best experience.",
+      "start": "Get Started"
+    },
+    "birthYear": {
+      "title": "What year were you born?",
+      "description": "This helps us provide age-appropriate insights. You can skip this if you prefer.",
+      "skip": "Prefer not to say"
+    },
+    "cycleLength": {
+      "title": "What's your average cycle length?",
+      "description": "A cycle is counted from the first day of one period to the first day of the next. The average is 28 days."
+    },
+    "periodLength": {
+      "title": "How long does your period usually last?",
+      "description": "Most periods last between 3 and 7 days."
+    },
+    "dontKnow": "I don't know",
+    "customValue": "Or enter a custom value:",
+    "calendar": {
+      "title": "Calendar preferences",
+      "weekStart": "Which day should the week start on?",
+      "dateFormat": "Date format"
+    },
+    "lastPeriod": {
+      "title": "When did your last period start?",
+      "description": "This helps us make accurate predictions right away. You can skip this and log it later.",
+      "date": "Start date",
+      "selected": "Selected: <strong>{{date}}</strong>",
+      "skip": "Skip for now"
+    },
+    "complete": "Complete Setup",
+    "completing": "Setting up...",
+    "failed": "We couldn't save your setup. Please try again."
+  },
+  "profile": {
+    "title": "Profile",
+    "saveChanges": "Save Changes",
+    "saved": "Saved!",
+    "personalInformation": "Personal Information",
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "e.g., Jani",
+    "avatar": "Avatar",
+    "avatarOf": "{{name}}'s avatar",
+    "avatarRemove": "Remove",
+    "avatarHint": "Choose a picture from this device. It is shrunk and stored encrypted with your profile; nothing is uploaded.",
+    "birthYear": "Birth Year",
+    "birthYearPlaceholder": "e.g., 1990",
+    "birthYearHint": "Used for age-related insights (optional)",
+    "height": "Height (cm)",
+    "heightPlaceholder": "e.g., 165",
+    "weight": "Weight (kg)",
+    "weightPlaceholder": "e.g., 60",
+    "cycleDefaults": "Cycle Defaults",
+    "cycleDefaultsHint": "These are used for predictions when you don't have enough cycle history.",
+    "averageCycleLength": "Average Cycle Length",
+    "averagePeriodLength": "Average Period Length",
+    "preferences": "Preferences",
+    "weekStartsOn": "Week Starts On"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "profileHint": "Manage your profile settings",
+    "preferences": "Preferences",
+    "dateFormat": "Date Format",
+    "dateFormatHint": "How dates are displayed throughout the app",
+    "security": "Security",
+    "sessionTimeout": "Session Timeout",
+    "sessionTimeoutHint": "Auto-lock after inactivity",
+    "lockWhenHidden": "Lock When Hidden",
+    "lockWhenHiddenHint": "Lock when tab is hidden or app is backgrounded",
+    "gracePeriod": "Grace period before locking",
+    "stayUnlocked": {
+      "title": "Stay unlocked",
+      "hint": "Open Juno without a password until you lock it",
+      "warning": "Anyone who can open this device can open Juno. You still need your password after locking, so keep it safe.",
+      "failed": "This could not be changed. Please try again."
+    },
+    "biometrics": {
+      "title": "Unlock with fingerprint or face",
+      "hint": "Your password still works. Changing it turns this off.",
+      "warning": "Anyone who can unlock this device, including with its PIN, will be able to open Juno.",
+      "passkey": "Your device will ask to save a passkey for Juno. It holds the key to your vault.",
+      "turnOn": "Turn on",
+      "cancelled": "That was cancelled. Try again when ready.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "junoPassword": "Juno password",
+    "checking": "Checking..."
+  },
+  "data": {
+    "title": "Data",
+    "addDevice": "Add a device",
+    "addDeviceHint": "Copy your data to a new phone or computer",
+    "export": {
+      "title": "Export Data",
+      "hint": "Create encrypted backup",
+      "description": "Create an encrypted backup of your data. Choose a strong password to protect your backup file.",
+      "passwordPlaceholder": "Enter strong backup password",
+      "confirmPlaceholder": "Re-enter backup password",
+      "submit": "Export",
+      "submitting": "Exporting...",
+      "unreadable_one": "Backup created, but {{count}} damaged entry could not be read and was left out.",
+      "unreadable_other": "Backup created, but {{count}} damaged entries could not be read and were left out.",
+      "failed": "Export failed"
+    },
+    "import": {
+      "title": "Import Data",
+      "hint": "Restore from backup",
+      "description": "Restore data from an encrypted backup file.",
+      "submit": "Import",
+      "submitting": "Importing...",
+      "goBack": "Go Back",
+      "replaceAll": "Replace All Data",
+      "replacing": "Replacing...",
+      "replaceWarningTitle": "Warning: Data will be deleted",
+      "replaceWarning": "This will permanently delete all your existing data and replace it with the backup. This action cannot be undone.",
+      "strategy": "Import Strategy",
+      "merge": "Merge with existing",
+      "mergeHint": "Keep existing data, add new records from backup",
+      "replace": "Replace all data",
+      "replaceHint": "Delete existing data, restore from backup",
+      "success": "Import successful!\n\nRecords imported: {{records}}\nCycles imported: {{cycles}}\nProfile imported: {{profile}}",
+      "yes": "Yes",
+      "no": "No",
+      "failed": "Import failed"
+    },
+    "backup": {
+      "file": "Backup File",
+      "password": "Backup Password",
+      "passwordPlaceholder": "Enter backup password",
+      "info": "Backup Info",
+      "exported": "Exported: {{date}}",
+      "records": "Records: {{number}}",
+      "cycles": "Cycles: {{number}}",
+      "invalid": "Invalid backup file"
+    },
+    "delete": {
+      "title": "Delete All Data",
+      "confirm": "Delete",
+      "warning": "This will permanently delete all your data. Type {{word}} to confirm.",
+      "typeWord": "Type {{word}}",
+      "typeWordLabel": "Type {{word}} to confirm",
+      "failed": "Your data could not be deleted. Close other Juno tabs and try again."
+    }
+  },
+  "sync": {
+    "title": "File-based Sync",
+    "hint": "Manual sync via file transfer",
+    "deviceId": "Device ID:",
+    "noDeviceId": "Not set",
+    "lastSynced": "Last synced:",
+    "passphrase": "Sync passphrase",
+    "passphrasePlaceholder": "At least 12 characters",
+    "confirmPassphrase": "Confirm passphrase",
+    "confirmPassphraseLabel": "Confirm sync passphrase",
+    "push": "Push (Export)",
+    "pull": "Pull (Import)",
+    "description": "Push exports your data to a sync file encrypted with the passphrase above. You will need the same passphrase to pull it on another device.",
+    "error": "Error: {{message}}",
+    "passphraseMismatch": "Passphrases do not match",
+    "pushed": "Encrypted sync file downloaded successfully",
+    "pushedUnreadable_one": "Encrypted sync file downloaded. {{count}} damaged entry could not be read and was left out.",
+    "pushedUnreadable_other": "Encrypted sync file downloaded. {{count}} damaged entries could not be read and were left out.",
+    "pushFailed": "Push failed",
+    "pulled": "Sync file loaded. Pull functionality coming soon.",
+    "pullFailed": "Pull failed"
+  },
+  "devices": {
+    "scanToOpen": "Scan this with your new device's camera app to open Juno there, or go to <address>{{address}}</address>",
+    "addressCode": "Code with Juno's web address",
+    "iosHint": "On an iPhone or iPad, add Juno to the Home Screen and open it from there.",
+    "chooseSetup": "Choose \"Set up from another device\".",
+    "confirmPassword": "Enter your Juno password. It encrypts the copy, and you will need it on the new device.",
+    "preparing": "Preparing...",
+    "showCodes": "Show codes",
+    "pointCamera": "Point the new device's camera at this flickering code until it says \"Data received\".",
+    "movingCode": "Moving code with your encrypted data",
+    "unreadable_one": "{{count}} damaged entry could not be read and is left out.",
+    "unreadable_other": "{{count}} damaged entries could not be read and are left out.",
+    "oneTimeCopy": "This is a one-time copy. Later changes stay on the device where you make them.",
+    "prepareFailed": "Your data could not be prepared"
+  },
+  "password": {
+    "label": "Password",
+    "placeholder": "Enter password",
+    "createPlaceholder": "Create a strong password",
+    "confirm": "Confirm Password",
+    "confirmPlaceholder": "Confirm your password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "incorrect": "Incorrect password",
+    "mismatch": "Passwords do not match",
+    "tooShort": "Password must be at least {{min}} characters",
+    "tooEasy": "Password is too easy to guess. Try a longer phrase of unrelated words.",
+    "strengthLabel": "Password strength",
+    "strength": {
+      "0": "Very Weak",
+      "1": "Weak",
+      "2": "Fair",
+      "3": "Strong",
+      "4": "Very Strong"
+    },
+    "tooWeak": "{{strength}} - Too weak",
+    "warning": {
+      "straightRow": "Straight rows of keys are easy to guess",
+      "keyboardPattern": "Short keyboard patterns are easy to guess",
+      "repeatedCharacter": "Repeats like \"aaa\" are easy to guess",
+      "repeatedPattern": "Repeats like \"abcabcabc\" are only slightly harder to guess than \"abc\"",
+      "sequence": "Sequences like abc or 6543 are easy to guess",
+      "recentYear": "Recent years are easy to guess",
+      "date": "Dates are often easy to guess",
+      "top10": "This is a top-10 common password",
+      "top100": "This is a top-100 common password",
+      "common": "This is a very common password",
+      "similarToCommon": "This is similar to a commonly used password",
+      "singleWord": "A word by itself is easy to guess",
+      "singleName": "Names and surnames by themselves are easy to guess",
+      "commonName": "Common names and surnames are easy to guess"
+    },
+    "change": {
+      "title": "Change Password",
+      "current": "Current password",
+      "new": "New password (min {{min}} characters)",
+      "confirm": "Confirm new password",
+      "success": "Password changed successfully",
+      "failed": "Could not change the password. Nothing was changed; please try again.",
+      "incorrect": "Current password is incorrect"
+    }
+  },
+  "unlock": {
+    "instruction": {
+      "unlock": "Enter your password to unlock your vault",
+      "create": "Create a password to secure your health data",
+      "restore": "Bring your data back from a backup file",
+      "pair": "Copy your data from another device"
+    },
+    "unlock": "Unlock Vault",
+    "unlocking": "Unlocking...",
+    "create": "Create Vault",
+    "creating": "Creating vault...",
+    "tooManyAttempts": "Too many attempts. Try again in {{seconds}}s",
+    "unlockFailed": "Failed to unlock",
+    "createFailed": "Failed to create vault",
+    "lockIncomplete": "Juno is locked, but may open without a password next time. Unlock and lock it again.",
+    "biometricFailed": "That did not work. Try again or use your password.",
+    "cantUnlock": {
+      "title": "Can't unlock?",
+      "confirm": "Erase and start over",
+      "noReset": "Your password can't be reset, and nobody can open your data without it. If you might still remember it, cancel and keep trying.",
+      "startOver": "Otherwise you can erase Juno on this device and start over. If you saved a backup and know its password, you can restore it afterwards.",
+      "warning": "Erasing permanently deletes everything in this vault. Type {{word}} to confirm."
+    },
+    "noRecovery": {
+      "title": "Keep this password safe",
+      "description": "Juno can't reset a forgotten password, and your data can't be opened without it. A password manager is a good place for it."
+    },
+    "footer": {
+      "encrypted": "Your data is encrypted locally on this device.",
+      "private": "We never see your password or data.",
+      "source": "View the source on GitHub",
+      "slow": "⏱️ Creating your vault takes ~30-45 seconds. Your password is being securely encrypted."
+    },
+    "location": {
+      "usedBrowserTitle": "Used Juno in your browser before?",
+      "usedBrowser": "That vault is still there, but this app cannot see it. Open Juno in the browser, go to Settings, then Export Data, and choose \"Restore a backup\" here.",
+      "staysInBrowserTitle": "This vault stays in this browser",
+      "staysInBrowser": "The Home Screen app cannot see it. To move it, unlock, go to Settings, then Export Data, and restore that file in the Home Screen app.",
+      "homeScreenFirstTitle": "Add Juno to your Home Screen first",
+      "homeScreenFirst": "Tap Share, then Add to Home Screen, and continue from there. The Home Screen app cannot see data saved in this browser."
+    }
+  },
+  "restore": {
+    "choose": "Restore a backup",
+    "newPasswordHint": "Now choose the password that unlocks Juno on this device.",
+    "newPassword": "New Vault Password",
+    "submit": "Restore Backup",
+    "submitting": "Restoring...",
+    "skip": "Start without a backup",
+    "success": "Backup restored",
+    "failed": "The backup could not be restored"
+  },
+  "pair": {
+    "choose": "Set up from another device",
+    "scanHint": "On the device you already use, open Juno and go to Settings, then Add a device. Point this camera at the moving code.",
+    "cameraView": "Camera view",
+    "dataReceived": "Data received",
+    "looking": "Looking for a code...",
+    "received": "Received {{percent}}%. Keep the code in view.",
+    "passwordHint": "Enter the password you use on your other device. It will unlock Juno here too.",
+    "passwordPlaceholder": "Password from your other device",
+    "submit": "Set up this device",
+    "submitting": "Setting up...",
+    "skip": "Start without another device",
+    "success": "This device is ready",
+    "failed": "This device could not be set up"
+  },
+  "errors": {
+    "vaultLocked": "Vault is locked",
+    "vaultExists": "This device already has a vault. Reload the page to unlock it.",
+    "dataUnreadable": "Your data could not be read. Lock the app, unlock it again and retry.",
+    "periodDayConflict": "A period is already logged on one of these days. Edit that entry or choose different dates.",
+    "periodStartInFuture": "A period can't start in the future.",
+    "periodStartConflict": "There is another period start on or beyond that date. Choose a different date.",
+    "biometricsUnsupported": "This device or browser cannot unlock Juno this way. Keep using your password.",
+    "backup": {
+      "unsupported": "Invalid or unsupported backup file format",
+      "tooLarge": "Backup file is too large",
+      "password": "Incorrect backup password",
+      "invalid": "Backup file contents are invalid"
+    },
+    "sync": {
+      "passphraseRequired": "A sync passphrase is required",
+      "unsupported": "Unsupported sync file format",
+      "passphrase": "Incorrect sync passphrase or corrupted sync file",
+      "invalid": "Sync file contents are invalid"
+    },
+    "avatar": {
+      "notAnImage": "Please choose an image file",
+      "tooLarge": "Image is too large",
+      "unreadable": "Could not read that image",
+      "notProcessed": "Could not process that image",
+      "failed": "Could not use that image"
+    },
+    "camera": {
+      "unavailable": "This browser cannot use the camera here. Use Restore a backup instead.",
+      "NotAllowedError": "Juno may not use the camera. Allow it in your browser or system settings, then try again.",
+      "NotFoundError": "No camera was found. Use Restore a backup instead.",
+      "NotReadableError": "Another app is using the camera. Close it, then try again.",
+      "failed": "The camera could not be started. Try again.",
+      "notStarted": "The camera could not be started",
+      "reader": "The code reader could not be loaded. Close Juno, open it again and retry."
+    },
+    "transfer": {
+      "tooLarge": "There is too much data to send with codes. Use Export Data instead.",
+      "weakPassword": "Your password is too easy to guess for this. Change it under Security, then try again.",
+      "password": "Incorrect password. Use the one from your other device.",
+      "unreadable": "The data from your other device could not be read. Update Juno on both devices and try again."
+    }
+  }
+}

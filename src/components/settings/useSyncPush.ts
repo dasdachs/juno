@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 import type { SyncStatus } from './useSyncStatus';
@@ -16,12 +17,12 @@ export function useSyncPush({ setIsSyncing, setSyncMessage, setLastSyncAt }: Syn
     // held to the same bar as a backup password.
     const strengthError = checkPasswordStrength(passphrase);
     if (strengthError) {
-      setSyncMessage(`Error: ${strengthError}`);
+      setSyncMessage(t('sync.error', { message: strengthError }));
       return;
     }
     // A mistyped passphrase would make the file unreadable for good
     if (passphrase !== confirmPassphrase) {
-      setSyncMessage('Error: Passphrases do not match');
+      setSyncMessage(t('sync.error', { message: t('sync.passphraseMismatch') }));
       return;
     }
 
@@ -34,15 +35,15 @@ export function useSyncPush({ setIsSyncing, setSyncMessage, setLastSyncAt }: Syn
       const { unreadable } = await sync.push(passphraseValue);
       setSyncMessage(
         unreadable > 0
-          ? `Encrypted sync file downloaded. ${unreadable} damaged entries could not be read and were left out.`
-          : 'Encrypted sync file downloaded successfully'
+          ? t('sync.pushedUnreadable', { count: unreadable })
+          : t('sync.pushed')
       );
 
       // Reload settings to get updated lastSyncAt
       const { lastSyncAt } = await settings.get();
       setLastSyncAt(lastSyncAt);
     } catch (err) {
-      setSyncMessage(`Error: ${err instanceof Error ? err.message : 'Push failed'}`);
+      setSyncMessage(t('sync.error', { message: err instanceof Error ? err.message : t('sync.pushFailed') }));
     } finally {
       setIsSyncing(false);
     }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CenteredSheet, TextField } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { useDraftGuard } from './useDraftGuard';
@@ -20,6 +21,7 @@ interface NoteLogFormProps {
 }
 
 export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord }: NoteLogFormProps) {
+  const { t } = useTranslation();
   const { formatLong } = useDateFormat();
   const [title, setTitle] = useState(existingRecord?.data.title ?? '');
   const [content, setContent] = useState(existingRecord?.data.content ?? '');
@@ -34,7 +36,7 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
       title: title.trim() || undefined,
       content: content.trim(),
     }),
-    savedToast: existingRecord ? 'Note updated' : 'Note saved',
+    savedToast: t(existingRecord ? 'logging.note.updated' : 'logging.note.saved'),
     logName: 'note',
     noun: 'note',
     onClose: onComplete ?? onClose,
@@ -42,15 +44,16 @@ export function NoteLogForm({ isOpen, onClose, onComplete, date, existingRecord 
   const guard = useDraftGuard([title, content], onClose);
 
   return (
-    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Note' : 'Add Note'}>
+    <CenteredSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.note.editTitle' : 'logging.note.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
-        <TextField type="text" label="Title (optional)" placeholder="Note title..." value={title} onChange={setTitle} />
+        <TextField type="text" label={t('logging.note.titleLabel')}
+          placeholder={t('logging.note.titlePlaceholder')} value={title} onChange={setTitle} />
         <TextField
           multiline
           rows={5}
-          label="Content"
-          placeholder="Write your note..."
+          label={t('logging.note.contentLabel')}
+          placeholder={t('logging.note.contentPlaceholder')}
           value={content}
           onChange={setContent}
         />

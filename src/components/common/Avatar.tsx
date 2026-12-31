@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AVATAR_DATA_URL_PATTERN } from '../../lib/payloadValidation';
 import { Icon, cx } from '../ui';
 
@@ -24,6 +25,7 @@ function getInitials(name: string): string {
 }
 
 export function Avatar({ avatarUrl, name, size = 'md' }: AvatarProps) {
+  const { t } = useTranslation();
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function Avatar({ avatarUrl, name, size = 'md' }: AvatarProps) {
       <div className={cx('avatar', size)}>
         <img
           src={avatarUrl}
-          alt={name ? `${name}'s avatar` : 'Avatar'}
+          alt={name ? t('profile.avatarOf', { name }) : t('profile.avatar')}
           onError={() => setImageFailed(true)}
         />
       </div>

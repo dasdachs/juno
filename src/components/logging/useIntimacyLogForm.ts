@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { startOfDay } from '../../lib/predictions';
 import type { IntimacyData, IntimacyType } from '../../lib/types';
 import { useDraftGuard } from './useDraftGuard';
@@ -13,6 +14,7 @@ interface IntimacyLogFormOptions {
 
 /** State and save/delete handlers behind `IntimacyLogForm`. */
 export function useIntimacyLogForm({ date, existingRecord, onClose, onComplete }: IntimacyLogFormOptions) {
+  const { t } = useTranslation();
   const [type, setType] = useState<IntimacyType | null>(existingRecord?.data.type ?? null);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
   const [isDetailed, setIsDetailed] = useState(Boolean(existingRecord));
@@ -24,7 +26,7 @@ export function useIntimacyLogForm({ date, existingRecord, onClose, onComplete }
     existingId: existingRecord?.id,
     canSave: Boolean(type),
     getData: () => dataFor(type!),
-    savedToast: existingRecord ? 'Intimacy updated' : 'Intimacy saved',
+    savedToast: t(existingRecord ? 'logging.intimacy.updated' : 'logging.intimacy.saved'),
     logName: 'intimacy log',
     onClose: onComplete ?? onClose,
   });

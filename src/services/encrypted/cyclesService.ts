@@ -1,4 +1,5 @@
 import { differenceInCalendarDays } from 'date-fns';
+import { t } from 'i18next';
 import { db, decryptCycleData, encryptCycleData, toCycleTombstone } from '../../vault';
 import { PeriodStartConflict } from '../../lib/errors';
 import { reconcilePeriodHistory } from '../../lib/periodHistory';
@@ -50,13 +51,13 @@ async function findWithNeighbours(id: string) {
 async function movePeriodStart(id: string, date: number): Promise<void> {
   const startDate = startOfDay(date);
   if (startDate > startOfDay(Date.now())) {
-    throw new PeriodStartConflict("A period can't start in the future.");
+    throw new PeriodStartConflict(t('errors.periodStartInFuture'));
   }
   await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     const { cycle, previous, next, joined } = await findWithNeighbours(id);
     const limit = cycle.derived?.end ? next?.startDate : cycle.endDate ?? next?.startDate;
     if ((previous && startDate <= startOfDay(previous.startDate)) || (limit != null && startDate >= startOfDay(limit))) {
-      throw new PeriodStartConflict('There is another period start on or beyond that date. Choose a different date.');
+      throw new PeriodStartConflict(t('errors.periodStartConflict'));
     }
 
     const moved: CycleData = { ...cycle, startDate };

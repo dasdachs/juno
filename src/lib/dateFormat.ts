@@ -27,12 +27,6 @@ export const DATE_FORMAT_STYLES: Record<DateFormatStyle, DateFormatPatterns> = {
   },
 };
 
-export const DATE_FORMAT_LABELS: Record<DateFormatStyle, string> = {
-  us: 'US',
-  international: 'International',
-  iso: 'ISO',
-};
-
 /** Infers a date format style from the runtime's locale, using the order Intl puts date parts in. */
 export function inferDateFormatStyle(): DateFormatStyle {
   const parts = new Intl.DateTimeFormat().formatToParts(new Date());

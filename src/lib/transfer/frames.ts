@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { fromBase45, toBase45 } from './base45';
 import { encodeBlock, FountainDecoder } from './fountain';
 
@@ -16,7 +17,7 @@ export class TransferSender {
 
   constructor(private data: Uint8Array) {
     if (data.length === 0 || data.length > MAX_TRANSFER_SIZE) {
-      throw new Error('There is too much data to send with codes. Use Export Data instead.');
+      throw new Error(t('errors.transfer.tooLarge'));
     }
   }
 

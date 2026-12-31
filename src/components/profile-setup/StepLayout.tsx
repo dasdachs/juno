@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '../ui';
 
 interface StepLayoutProps {
@@ -13,11 +14,12 @@ interface StepLayoutProps {
 
 /** Shared frame for a wizard step: back button, question, explanation, then the controls. */
 export function StepLayout({ title, description, icon, onBack, backDisabled, children }: StepLayoutProps) {
+  const { t } = useTranslation();
   return (
     <div className="stack">
       <div>
         <Button variant="text" icon="chevron_left" onClick={onBack} disabled={backDisabled}>
-          Back
+          {t('common.back')}
         </Button>
       </div>
       <div className="row">

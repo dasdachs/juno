@@ -24,7 +24,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   },
   workbox: {
     // The precache holds the whole app, so no runtime caching is needed
-    globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff2}'],
+    // The texts are fetched at startup, so without them it would not open offline
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff2}', 'locales/**/*.json'],
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     maximumFileSizeToCacheInBytes: 3000000, // 3MB to accommodate libsodium

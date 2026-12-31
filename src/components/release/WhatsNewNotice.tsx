@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { logger } from '../../lib/logger';
 import { useServices } from '../../services/ServicesContext';
 import { IconButton, Notice } from '../ui';
@@ -10,6 +11,7 @@ const MAX_NOTES = 3;
 
 /** Shows what changed after an update, until it is closed. A first visit has nothing to compare with. */
 export function WhatsNewNotice({ release = CURRENT_RELEASE }) {
+  const { t } = useTranslation();
   const { settings } = useServices();
   const [isNew, setIsNew] = useState(Boolean(release.isExample));
   const { label, notes, isExample } = release;
@@ -35,10 +37,10 @@ export function WhatsNewNotice({ release = CURRENT_RELEASE }) {
 
   return (
     <div className="page-notice">
-      <Notice icon="new_releases" title={`What's new in ${label.replace('Version ', '')}`}>
+      <Notice icon="new_releases" title={t('release.whatsNewIn', { version: label.replace('Version ', '') })}>
         <ReleaseNotes notes={notes.slice(0, MAX_NOTES)} />
       </Notice>
-      <IconButton icon="close" label="Close what's new" onClick={close} />
+      <IconButton icon="close" label={t('release.closeWhatsNew')} onClick={close} />
     </div>
   );
 }

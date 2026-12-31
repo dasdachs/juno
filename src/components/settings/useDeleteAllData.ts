@@ -1,6 +1,10 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useVault } from '../../contexts/VaultContext';
 import { useServices } from '../../services/ServicesContext';
+
+/** What to type before erasing. The same in every language, so no translation can break it. */
+export const CONFIRM_WORD = 'DELETE';
 
 /** State and logic for the type-DELETE-to-confirm wipe of the whole vault. */
 export function useDeleteAllData() {
@@ -11,14 +15,14 @@ export function useDeleteAllData() {
   const [deleteError, setDeleteError] = useState('');
 
   const handleDeleteAllData = async () => {
-    if (deleteConfirmText !== 'DELETE') return;
+    if (deleteConfirmText !== CONFIRM_WORD) return;
 
     // Erasing takes the kept key too, so a failure here changes nothing
     await lock().catch(() => {});
     try {
       await vault.erase();
     } catch {
-      setDeleteError('Your data could not be deleted. Close other Juno tabs and try again.');
+      setDeleteError(t('data.delete.failed'));
       return;
     }
     try {

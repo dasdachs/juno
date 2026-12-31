@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
 export interface NavigationItem {
@@ -18,8 +19,9 @@ export interface NavigationBarProps {
 
 /** MD3 navigation bar (phones) or expanded navigation rail (wider screens). */
 export function NavigationBar({ items, variant, children }: NavigationBarProps) {
+  const { t } = useTranslation();
   return (
-    <nav aria-label="Main" className={variant === 'bar' ? 'bottom s' : 'left max m l'}>
+    <nav aria-label={t('nav.main')} className={variant === 'bar' ? 'bottom s' : 'left max m l'}>
       {items.map((item) => (
         <NavLink
           key={item.to}

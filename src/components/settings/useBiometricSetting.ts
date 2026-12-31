@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 
 /** Turning biometric unlock on (password, then the device's prompt) and off. */
@@ -22,7 +23,7 @@ export function useBiometricSetting() {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : t('settings.biometrics.failed'));
     } finally {
       setIsBusy(false);
     }
@@ -48,7 +49,7 @@ export function useBiometricSetting() {
       const correct = await biometrics.checkPassword(password);
       setPassword('');
       if (correct) setStep('confirm');
-      else setError('Incorrect password');
+      else setError(t('password.incorrect'));
     });
   };
 
@@ -56,7 +57,7 @@ export function useBiometricSetting() {
   // the password takes too long to count
   const handleConfirm = () =>
     run(async () => {
-      if (!(await biometrics.enable())) return setError('That was cancelled. Try again when ready.');
+      if (!(await biometrics.enable())) return setError(t('settings.biometrics.cancelled'));
       setIsEnabled(true);
       close();
     });
