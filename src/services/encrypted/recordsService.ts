@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { db, decryptRecord, encryptRecord, generateId, isUnlocked, toTombstone } from '../../vault';
 import { reconcilePeriodHistory } from '../../lib/periodHistory';
 import { isSameDay } from '../../lib/predictions';
@@ -14,7 +15,7 @@ async function readRecords(): Promise<HealthRecord[]> {
 }
 
 async function addRecords(inputs: NewRecord[]): Promise<HealthRecord[]> {
-  if (!isUnlocked()) throw new Error('Vault is locked');
+  if (!isUnlocked()) throw new Error(t('errors.vaultLocked'));
   const now = Date.now();
   const records = inputs.map(input => ({ id: generateId(), createdAt: now, updatedAt: now, ...input }));
   const periods = records.filter(record => record.type === 'period');
@@ -26,7 +27,7 @@ async function addRecords(inputs: NewRecord[]): Promise<HealthRecord[]> {
 }
 
 async function changeRecord(id: string, change: (record: HealthRecord) => HealthRecord) {
-  if (!isUnlocked()) throw new Error('Vault is locked');
+  if (!isUnlocked()) throw new Error(t('errors.vaultLocked'));
   await db.transaction('rw', db.records, db.cycles, db.keyStore, async () => {
     const row = await db.records.get(id);
     const previous = row && decryptRecord(row);

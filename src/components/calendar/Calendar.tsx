@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useProfile } from '../../hooks/useProfile';
 import type { usePredictions } from '../../hooks/usePredictions';
 import { useDateFormat } from '../../contexts/DateFormatContext';
@@ -16,6 +17,7 @@ interface CalendarProps {
 }
 
 export function Calendar(props: CalendarProps) {
+  const { t } = useTranslation();
   const { predictions, records, recordsLoading, getRecordsByDate, onDaySelect, onCheckIn, onLogPeriod } = props;
   const { profile } = useProfile();
   const { today: todayTimestamp, getMonthData, currentCycleDay, daysUntilPeriod, prediction, isLoading } = predictions;
@@ -27,8 +29,8 @@ export function Calendar(props: CalendarProps) {
     <div className="cycle-home">
       <header className="cycle-home-heading">
         <p className="supporting">{formatLong(now, true)}</p>
-        <h1>Your cycle, your pace</h1>
-        <p>A little space to notice how you feel.</p>
+        <h1>{t('calendar.title')}</h1>
+        <p>{t('calendar.subtitle')}</p>
       </header>
       <div className="cycle-home-content">
         <CycleStatus

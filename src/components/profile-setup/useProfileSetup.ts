@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import { useProfile } from '../../hooks/useProfile';
 import type { DateFormatStyle } from '../../lib/dateFormat';
@@ -52,7 +53,7 @@ export function useProfileSetup(onComplete: () => void) {
       }, lastPeriodStart);
     } catch (error) {
       logger.error('Failed to complete setup:', error);
-      setError("We couldn't save your setup. Please try again.");
+      setError(t('setup.failed'));
       return;
     } finally {
       setIsSubmitting(false);

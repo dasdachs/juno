@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 
@@ -21,7 +22,7 @@ export function useExportData(onClose: () => void) {
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('password.mismatch'));
       return;
     }
 
@@ -39,9 +40,7 @@ export function useExportData(onClose: () => void) {
       URL.revokeObjectURL(url);
 
       if (unreadable > 0) {
-        alert(
-          `Backup created, but ${unreadable} damaged entries could not be read and were left out.`
-        );
+        alert(t('data.export.unreadable', { count: unreadable }));
       }
 
       // Reset and close
@@ -49,7 +48,7 @@ export function useExportData(onClose: () => void) {
       setConfirmPassword('');
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Export failed');
+      setError(err instanceof Error ? err.message : t('data.export.failed'));
     } finally {
       setIsExporting(false);
     }

@@ -16,6 +16,7 @@ A secure, privacy-focused period tracking application built with React, TypeScri
 - **Build Tool**: Vite with HMR support
 - **Styling**: BeerCSS (Material Design 3)
 - **PWA**: Vite PWA Plugin with Workbox
+- **Translations**: i18next, with texts in `public/locales/`
 - **Encryption**: libsodium for secure data encryption
 - **Testing**: Vitest with jsdom
 

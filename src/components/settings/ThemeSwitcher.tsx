@@ -1,14 +1,22 @@
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SegmentedButton } from '../ui';
 
 const OPTIONS = [
-  { value: 'light' as const, icon: 'light_mode', label: 'Light', ariaLabel: 'Light theme' },
-  { value: 'dark' as const, icon: 'dark_mode', label: 'Dark', ariaLabel: 'Dark theme' },
-  { value: 'auto' as const, icon: 'computer', label: 'Auto', ariaLabel: 'Auto theme' },
-];
+  { value: 'light', icon: 'light_mode' },
+  { value: 'dark', icon: 'dark_mode' },
+  { value: 'auto', icon: 'computer' },
+] as const;
 
 export default function ThemeSwitcher() {
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
 
-  return <SegmentedButton label="Theme" segments={OPTIONS} value={theme} onChange={setTheme} />;
+  const segments = OPTIONS.map((option) => ({
+    ...option,
+    label: t(`settings.theme.${option.value}`),
+    ariaLabel: t(`settings.theme.${option.value}Label`),
+  }));
+
+  return <SegmentedButton label={t('settings.theme.title')} segments={segments} value={theme} onChange={setTheme} />;
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
 import { usePeriodSave } from './usePeriodSave';
@@ -16,6 +17,7 @@ interface PeriodLogFormOptions {
 
 /** State and save/delete handlers behind `PeriodLogForm`. */
 export function usePeriodLogForm({ date, existingRecord, onClose, onComplete }: PeriodLogFormOptions) {
+  const { t } = useTranslation();
   const isoDate = format(new Date(date), 'yyyy-MM-dd');
   const [flowIntensity, setFlowIntensity] = useState<FlowIntensity | null>(
     existingRecord?.data.flowIntensity ?? null
@@ -50,7 +52,7 @@ export function usePeriodLogForm({ date, existingRecord, onClose, onComplete }: 
     existingId,
     canSave: Boolean(flowIntensity),
     save,
-    savedToast: existingRecord ? 'Period updated' : 'Period logged',
+    savedToast: t(existingRecord ? 'logging.period.updated' : 'logging.period.saved'),
     logName: 'period log',
     onClose: onComplete ?? handleClose,
   });

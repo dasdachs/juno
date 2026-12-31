@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
 import { NotesField } from './NotesField';
@@ -6,7 +7,6 @@ import { useDraftGuard } from './useDraftGuard';
 import { useLogSubmit } from './useLogSubmit';
 import { useDateFormat } from '../../contexts/DateFormatContext';
 import type { IntimacyType, IntimacyData } from '../../lib/types';
-import { INTIMACY_TYPE_LABELS } from '../../lib/types';
 import { startOfDay } from '../../lib/predictions';
 
 interface IntimacyLogFormProps {
@@ -24,6 +24,7 @@ interface IntimacyLogFormProps {
 const INTIMACY_OPTIONS: IntimacyType[] = ['protected', 'unprotected', 'other'];
 
 export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRecord }: IntimacyLogFormProps) {
+  const { t } = useTranslation();
   const { formatLong } = useDateFormat();
   const [type, setType] = useState<IntimacyType | null>(existingRecord?.data.type ?? null);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
@@ -33,18 +34,18 @@ export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRec
     existingId: existingRecord?.id,
     canSave: Boolean(type),
     getData: (): IntimacyData => ({ date: startOfDay(date), type: type!, notes: notes.trim() || undefined }),
-    savedToast: existingRecord ? 'Intimacy updated' : 'Intimacy saved',
+    savedToast: t(existingRecord ? 'logging.intimacy.updated' : 'logging.intimacy.saved'),
     logName: 'intimacy log',
     onClose: onComplete ?? onClose,
   });
   const guard = useDraftGuard([type, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Intimacy' : 'Log Intimacy'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.intimacy.editTitle' : 'logging.intimacy.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <div className="stack tight">
-          <p className="picker-label">Type</p>
+          <p className="picker-label">{t('logging.type')}</p>
           <div className="tile-grid">
             {INTIMACY_OPTIONS.map((option) => (
               <button
@@ -54,7 +55,7 @@ export function IntimacyLogForm({ isOpen, onClose, onComplete, date, existingRec
                 aria-pressed={type === option}
                 onClick={() => setType(option)}
               >
-                {INTIMACY_TYPE_LABELS[option]}
+                {t(`intimacyType.${option}`)}
               </button>
             ))}
           </div>

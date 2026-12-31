@@ -1,5 +1,5 @@
-import type { FlowIntensity, HealthRecord } from '../../lib/types';
-import { FLOW_INTENSITY_LABELS, MOOD_TYPE_LABELS, SYMPTOM_TYPE_LABELS } from '../../lib/types';
+import { useTranslation } from 'react-i18next';
+import type { HealthRecord, IntimacyData, MoodData, PeriodData, SymptomData } from '../../lib/types';
 import { RECORD_TYPE_META } from '../../lib/recordTypeMeta';
 import { Chip } from '../ui';
 
@@ -17,29 +17,28 @@ function Tags({ labels, tone }: { labels: string[]; tone: string }) {
 
 /** The main line of a history entry: what was logged. */
 export function RecordHeadline({ record }: { record: HealthRecord }) {
+  const { t } = useTranslation();
   const tone = RECORD_TYPE_META[record.type].tone;
 
   switch (record.type) {
     case 'period': {
-      const data = record.data as { flowIntensity: FlowIntensity };
-      return <>{FLOW_INTENSITY_LABELS[data.flowIntensity]} flow</>;
+      const data = record.data as PeriodData;
+      return <>{t('flowSummary', { flow: t(`flow.${data.flowIntensity}`) })}</>;
     }
     case 'symptom': {
-      const data = record.data as { symptoms: Array<{ type: string }> };
-      const labels = data.symptoms.map(
-        (s) => SYMPTOM_TYPE_LABELS[s.type as keyof typeof SYMPTOM_TYPE_LABELS] || s.type
-      );
+      const data = record.data as SymptomData;
+      const labels = data.symptoms.map((s) => t(`symptom.${s.type}`, { defaultValue: s.type }));
       return <Tags labels={labels} tone={tone} />;
     }
     case 'mood': {
-      const data = record.data as { moods: string[] };
-      const labels = data.moods.map(
-        (m) => MOOD_TYPE_LABELS[m as keyof typeof MOOD_TYPE_LABELS] || m
-      );
+      const data = record.data as MoodData;
+      const labels = data.moods.map((m) => t(`mood.${m}`, { defaultValue: m }));
       return <Tags labels={labels} tone={tone} />;
     }
-    case 'intimacy':
-      return <span className="capitalize">{(record.data as { type: string }).type}</span>;
+    case 'intimacy': {
+      const { type } = record.data as IntimacyData;
+      return <>{t(`intimacyType.${type}`, { defaultValue: type })}</>;
+    }
     case 'note': {
       const data = record.data as { title?: string; content: string };
       return <>{data.title || data.content}</>;

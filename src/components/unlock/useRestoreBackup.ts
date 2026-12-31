@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { t } from 'i18next';
 import { useVault } from '../../contexts/VaultContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useServices } from '../../services/ServicesContext';
@@ -21,7 +22,7 @@ export function useRestoreBackup() {
     e.preventDefault();
     if (!backup.fileContent) return;
     const problem = checkPasswordStrength(password)
-      ?? (password !== confirmPassword ? 'Passwords do not match' : null);
+      ?? (password !== confirmPassword ? t('password.mismatch') : null);
     setError(problem ?? '');
     if (problem) return;
 
@@ -30,9 +31,9 @@ export function useRestoreBackup() {
       // Open the backup first: a wrong password must not leave an empty vault.
       const payload = await backups.open(backup.fileContent, backupPassword);
       await createNewVault(password, () => backups.restore(payload, 'replace'));
-      showToast('Backup restored');
+      showToast(t('restore.success'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The backup could not be restored');
+      setError(err instanceof Error ? err.message : t('restore.failed'));
     } finally {
       setIsLoading(false);
     }

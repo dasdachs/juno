@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { IconButton, TextField } from '../ui';
 
 interface PasswordRevealFieldProps {
@@ -12,6 +13,7 @@ interface PasswordRevealFieldProps {
 
 /** Password field with a trailing button that shows or hides what was typed. */
 export function PasswordRevealField({ label, placeholder, value, onChange, show, onToggle, autoFocus }: PasswordRevealFieldProps) {
+  const { t } = useTranslation();
   return (
     <TextField
       type={show ? 'text' : 'password'}
@@ -24,7 +26,7 @@ export function PasswordRevealField({ label, placeholder, value, onChange, show,
         <IconButton
           className="field-action"
           icon={show ? 'visibility_off' : 'visibility'}
-          label={show ? 'Hide password' : 'Show password'}
+          label={show ? t('password.hide') : t('password.show')}
           onClick={onToggle}
         />
       }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
+import { t } from 'i18next';
 import { useToast } from '../../contexts/ToastContext';
 import { logger } from '../../lib/logger';
 import { PeriodStartConflict } from '../../lib/errors';
@@ -24,7 +25,7 @@ export function usePeriodStartForm(start: CycleData, onClose: () => void, onComp
     } catch (error) {
       if (!(error instanceof PeriodStartConflict)) logger.error('Failed to change period start:', error);
       showToast(
-        error instanceof PeriodStartConflict ? error.message : "Couldn't change the period start. Please try again.",
+        error instanceof PeriodStartConflict ? error.message : t('periodStart.failed'),
         'error'
       );
     } finally {
@@ -34,9 +35,9 @@ export function usePeriodStartForm(start: CycleData, onClose: () => void, onComp
 
   const handleSave = () => {
     const day = parseISO(date).getTime();
-    return run(() => cycles.moveStart(start.id, day), 'Period start updated', day);
+    return run(() => cycles.moveStart(start.id, day), t('periodStart.updated'), day);
   };
-  const handleDelete = () => run(() => cycles.removeStart(start.id), 'Period start deleted', start.startDate);
+  const handleDelete = () => run(() => cycles.removeStart(start.id), t('periodStart.deleted'), start.startDate);
 
   return { date, setDate, isSubmitting, guard, handleSave, handleDelete };
 }

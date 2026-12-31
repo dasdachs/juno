@@ -1,27 +1,27 @@
+import { useTranslation } from 'react-i18next';
 import { EraseDialog } from '../settings/EraseDialog';
-import { useDeleteAllData } from '../settings/useDeleteAllData';
+import { CONFIRM_WORD, useDeleteAllData } from '../settings/useDeleteAllData';
 import { Button } from '../ui';
 
 /** The way out for someone who no longer knows their password. */
 export function CantUnlock() {
+  const { t } = useTranslation();
   const erase = useDeleteAllData();
 
   return (
     <>
       <Button variant="text" fullWidth onClick={() => erase.setShowDeleteConfirm(true)}>
-        Can't unlock?
+        {t('unlock.cantUnlock.title')}
       </Button>
-      <EraseDialog erase={erase} title="Can't unlock?" confirmLabel="Erase and start over">
+      <EraseDialog erase={erase} title={t('unlock.cantUnlock.title')} confirmLabel={t('unlock.cantUnlock.confirm')}>
         <p>
-          Your password can't be reset, and nobody can open your data without it. If you might
-          still remember it, cancel and keep trying.
+          {t('unlock.cantUnlock.noReset')}
         </p>
         <p>
-          Otherwise you can erase Juno on this device and start over. If you saved a backup and
-          know its password, you can restore it afterwards.
+          {t('unlock.cantUnlock.startOver')}
         </p>
         <p className="error-text">
-          Erasing permanently deletes everything in this vault. Type DELETE to confirm.
+          {t('unlock.cantUnlock.warning', { word: CONFIRM_WORD })}
         </p>
       </EraseDialog>
     </>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog } from '../ui';
-import type { useDeleteAllData } from './useDeleteAllData';
+import { CONFIRM_WORD, type useDeleteAllData } from './useDeleteAllData';
 
 interface EraseDialogProps {
   erase: ReturnType<typeof useDeleteAllData>;
@@ -12,6 +13,7 @@ interface EraseDialogProps {
 
 /** Type-DELETE-to-confirm dialog for wiping the vault. */
 export function EraseDialog({ erase, title, confirmLabel, children }: EraseDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       isOpen={erase.showDeleteConfirm}
@@ -20,12 +22,12 @@ export function EraseDialog({ erase, title, confirmLabel, children }: EraseDialo
       actions={
         <>
           <Button variant="text" onClick={erase.handleCancel}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             variant="danger"
             onClick={erase.handleDeleteAllData}
-            disabled={erase.deleteConfirmText !== 'DELETE'}
+            disabled={erase.deleteConfirmText !== CONFIRM_WORD}
           >
             {confirmLabel}
           </Button>
@@ -39,8 +41,8 @@ export function EraseDialog({ erase, title, confirmLabel, children }: EraseDialo
             type="text"
             value={erase.deleteConfirmText}
             onChange={(e) => erase.setDeleteConfirmText(e.target.value)}
-            placeholder="Type DELETE"
-            aria-label="Type DELETE to confirm"
+            placeholder={t('data.delete.typeWord', { word: CONFIRM_WORD })}
+            aria-label={t('data.delete.typeWordLabel', { word: CONFIRM_WORD })}
           />
         </div>
         {erase.deleteError && <p className="small-text error-text">{erase.deleteError}</p>}

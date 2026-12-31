@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import type { ExportManifest } from '../../lib/exportImport';
 import { useServices } from '../../services/ServicesContext';
 
@@ -23,7 +24,7 @@ export function useBackupFile(setError: (message: string) => void) {
       const parsedManifest = backup.readManifest(content);
       setManifest(parsedManifest);
     } catch {
-      setError('Invalid backup file');
+      setError(t('data.backup.invalid'));
       setFile(null);
       setFileContent(null);
     }

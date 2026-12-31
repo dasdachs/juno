@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from 'i18next';
 import { openCamera } from '../../lib/transfer/camera';
 import { prepareReader, readCode } from '../../lib/transfer/readCode';
 
@@ -19,7 +20,7 @@ export function useCodeScanner(onText: (text: string) => void) {
 
     const fail = (err: unknown) => {
       stop();
-      if (!isStopped) setError(err instanceof Error ? err.message : 'The camera could not be started');
+      if (!isStopped) setError(err instanceof Error ? err.message : t('errors.camera.notStarted'));
     };
 
     const scan = async () => {

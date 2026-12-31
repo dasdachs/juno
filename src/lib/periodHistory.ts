@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { addDays, differenceInCalendarDays } from 'date-fns';
 import {
   db,
@@ -119,7 +120,7 @@ function provenDays(cycle: CycleData): number[] {
 export async function reconcilePeriodHistory(newEntries: Set<string> = new Set(), removedDays: number[] = []) {
   // With a replaced key every older row looks damaged. Checked here, inside the
   // transaction, so that a password change cannot slip in between.
-  if (!(await isVaultKeyCurrent())) throw new Error('Vault is locked');
+  if (!(await isVaultKeyCurrent())) throw new Error(t('errors.vaultLocked'));
 
   const byDay = new Map<number, string>();
   const records = readRows(await db.records.toArray(), decryptRecord);

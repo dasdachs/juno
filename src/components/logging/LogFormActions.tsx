@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../ui';
 import { DiscardPrompt } from './DiscardPrompt';
 import type { DraftGuard } from './useDraftGuard';
@@ -17,6 +18,7 @@ interface LogFormActionsProps {
  * Shared footer for every log form: Delete (two-step, when editing), Cancel, Save.
  */
 export function LogFormActions({ onSave, guard, onDelete, canSave, isSubmitting }: LogFormActionsProps) {
+  const { t } = useTranslation();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const handleDeleteClick = () => {
@@ -34,7 +36,7 @@ export function LogFormActions({ onSave, guard, onDelete, canSave, isSubmitting 
     <div className="stack tight log-actions">
       {confirmingDelete && (
         <p role="alert" className="small-text error-text center-align">
-          This can't be undone. Tap Delete again to confirm.
+          {t('logging.deleteWarning')}
         </p>
       )}
 
@@ -45,15 +47,15 @@ export function LogFormActions({ onSave, guard, onDelete, canSave, isSubmitting 
             onClick={handleDeleteClick}
             disabled={isSubmitting}
           >
-            {confirmingDelete ? 'Confirm Delete' : 'Delete'}
+            {confirmingDelete ? t('logging.confirmDelete') : t('logging.delete')}
           </Button>
         )}
         <span className="log-actions-spacer" />
         <Button variant="text" onClick={guard.requestClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button onClick={onSave} disabled={!canSave || isSubmitting}>
-          {isSubmitting ? 'Saving...' : 'Save'}
+          {isSubmitting ? t('common.saving') : t('common.save')}
         </Button>
       </div>
     </div>

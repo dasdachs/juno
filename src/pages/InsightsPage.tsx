@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { usePredictions } from '../hooks/usePredictions';
 import { useCycles } from '../hooks/useCycles';
 import {
@@ -9,6 +10,7 @@ import {
 import { Card, Icon } from '../components/ui';
 
 export function InsightsPage() {
+  const { t } = useTranslation();
   const { prediction, currentCycleDay, daysUntilPeriod, statistics } = usePredictions();
   const { cycles } = useCycles();
 
@@ -16,12 +18,12 @@ export function InsightsPage() {
 
   return (
     <div className="page-container stack">
-      <h1 className="page-title">Insights</h1>
+      <h1 className="page-title">{t('insights.title')}</h1>
 
       {!hasData ? (
         <Card className="empty-state">
           <Icon name="calendar_month" size="extra" />
-          <p>Start logging your period to see insights and predictions.</p>
+          <p>{t('insights.empty')}</p>
         </Card>
       ) : (
         <>

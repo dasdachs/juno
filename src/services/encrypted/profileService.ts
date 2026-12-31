@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { db, decryptUserProfile, encryptUserProfile, isUnlocked } from '../../vault';
 import { insertIndependentCycle } from '../../lib/periodHistory';
 import type { ProfileService } from '../types';
@@ -11,7 +12,7 @@ export const profileService: ProfileService = {
   },
 
   async save(profile, lastPeriodStart) {
-    if (!isUnlocked()) throw new Error('Vault is locked');
+    if (!isUnlocked()) throw new Error(t('errors.vaultLocked'));
     const encrypted = encryptUserProfile(profile);
     if (lastPeriodStart === undefined) {
       await db.userProfile.put(encrypted);

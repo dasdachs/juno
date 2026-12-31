@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { TextField } from '../ui';
 
 interface NotesFieldProps {
@@ -7,12 +8,13 @@ interface NotesFieldProps {
 
 /** Optional free-text notes shared by the log forms. */
 export function NotesField({ value, onChange }: NotesFieldProps) {
+  const { t } = useTranslation();
   return (
     <TextField
       multiline
       rows={3}
-      label="Notes (optional)"
-      placeholder="Any additional notes..."
+      label={t('logging.notes')}
+      placeholder={t('logging.notesPlaceholder')}
       value={value}
       onChange={onChange}
     />

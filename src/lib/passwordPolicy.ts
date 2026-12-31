@@ -1,4 +1,5 @@
 import zxcvbn from 'zxcvbn';
+import { t } from 'i18next';
 
 export const MIN_PASSWORD_LENGTH = 12;
 
@@ -10,10 +11,10 @@ export const MIN_PASSWORD_SCORE = 3;
 /** Returns an error message, or null if the password is acceptable. */
 export function checkPasswordStrength(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+    return t('password.tooShort', { min: MIN_PASSWORD_LENGTH });
   }
   if (zxcvbn(password).score < MIN_PASSWORD_SCORE) {
-    return 'Password is too easy to guess. Try a longer phrase of unrelated words.';
+    return t('password.tooEasy');
   }
   return null;
 }

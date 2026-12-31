@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import type { VaultService } from '../services/types';
 
 /** Creates a vault and runs `fill`; if that fails, no vault is left behind. */
@@ -9,7 +10,7 @@ export async function createFilledVault(
   // Another tab may have made one since this screen opened. Replacing its
   // key would make everything saved there unreadable.
   if (await vault.exists()) {
-    throw new Error('This device already has a vault. Reload the page to unlock it.');
+    throw new Error(t('errors.vaultExists'));
   }
   await vault.create(password);
   try {

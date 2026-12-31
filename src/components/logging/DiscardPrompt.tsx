@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../ui';
 import type { DraftGuard } from './useDraftGuard';
 
 /** Replaces the form's action row until the user decides about their changes. */
 export function DiscardPrompt({ guard }: { guard: DraftGuard }) {
+  const { t } = useTranslation();
   const row = useRef<HTMLDivElement>(null);
 
   // Focusing the safe choice also scrolls the question into view on long forms.
@@ -14,15 +16,15 @@ export function DiscardPrompt({ guard }: { guard: DraftGuard }) {
   return (
     <div className="stack tight log-actions">
       <p role="alert" className="small-text error-text center-align">
-        Discard your changes? They haven't been saved.
+        {t('logging.discardQuestion')}
       </p>
       <div className="log-actions-row" ref={row}>
         <Button variant="text" onClick={guard.keepEditing}>
-          Keep editing
+          {t('logging.keepEditing')}
         </Button>
         <span className="log-actions-spacer" />
         <Button variant="danger" onClick={guard.discard}>
-          Discard
+          {t('logging.discard')}
         </Button>
       </div>
     </div>

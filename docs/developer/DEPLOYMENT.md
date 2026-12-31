@@ -413,7 +413,7 @@ When deploying updates:
 
 ### Cache Configuration
 
-The service worker precaches the whole app: JS, CSS, HTML, icons and fonts. There are no runtime caches. Old precaches are removed when a new version activates.
+The service worker precaches the whole app: JS, CSS, HTML, icons, fonts and translations. There are no runtime caches. Old precaches are removed when a new version activates.
 
 Hosts with an SPA fallback answer a missing file with `index.html` and status 200, so a wrong icon path fails silently. `src/lib/pwaAssets.test.ts` checks that every icon exists.
 

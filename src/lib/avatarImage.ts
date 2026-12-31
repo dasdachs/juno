@@ -1,3 +1,5 @@
+import { t } from 'i18next';
+
 // The avatar is stored inside the encrypted profile as a small embedded
 // image. It is never a remote URL: loading one would tell a third-party
 // server the user's IP address and every time they open the app.
@@ -8,10 +10,10 @@ const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
 /** Downscale a picked image file to a square JPEG data URL. */
 export async function fileToAvatarDataUrl(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Please choose an image file');
+    throw new Error(t('errors.avatar.notAnImage'));
   }
   if (file.size > MAX_SOURCE_BYTES) {
-    throw new Error('Image is too large');
+    throw new Error(t('errors.avatar.tooLarge'));
   }
 
   const objectUrl = URL.createObjectURL(file);
@@ -19,7 +21,7 @@ export async function fileToAvatarDataUrl(file: File): Promise<string> {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Could not read that image'));
+      img.onerror = () => reject(new Error(t('errors.avatar.unreadable')));
       img.src = objectUrl;
     });
 
@@ -27,7 +29,7 @@ export async function fileToAvatarDataUrl(file: File): Promise<string> {
     canvas.width = AVATAR_SIZE;
     canvas.height = AVATAR_SIZE;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Could not process that image');
+    if (!context) throw new Error(t('errors.avatar.notProcessed'));
 
     // Centre-crop to a square, then scale down
     const side = Math.min(image.naturalWidth, image.naturalHeight);

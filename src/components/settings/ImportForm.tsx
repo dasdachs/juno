@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '../ui';
 import { BackupFilePicker } from './BackupFilePicker';
 import { BackupInfo } from './BackupInfo';
@@ -6,11 +7,12 @@ import { PasswordRevealField } from './PasswordRevealField';
 import type { ImportDataState } from './useImportData';
 
 export function ImportForm({ form }: { form: ImportDataState }) {
+  const { t } = useTranslation();
   const { manifest, error } = form;
 
   return (
     <div className="stack">
-      <p className="supporting">Restore data from an encrypted backup file.</p>
+      <p className="supporting">{t('data.import.description')}</p>
 
       <BackupFilePicker fileName={form.fileName} onChange={form.handleFileSelect} />
 
@@ -18,8 +20,8 @@ export function ImportForm({ form }: { form: ImportDataState }) {
 
       {manifest && (
         <PasswordRevealField
-          label="Backup Password"
-          placeholder="Enter backup password"
+          label={t('data.backup.password')}
+          placeholder={t('data.backup.passwordPlaceholder')}
           value={form.password}
           onChange={form.setPassword}
           show={form.showPassword}

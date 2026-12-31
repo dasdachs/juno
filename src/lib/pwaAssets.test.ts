@@ -23,6 +23,10 @@ describe('PWA assets', () => {
     expect(plain).toEqual(expect.arrayContaining(['192x192', '512x512']));
   });
 
+  it('precaches the texts, which are fetched at startup, also when offline', () => {
+    expect(pwaOptions.workbox?.globPatterns).toContain('locales/**/*.json');
+  });
+
   it('has the Home Screen icon that index.html names', () => {
     const html = readFileSync(resolve(root, 'index.html'), 'utf8');
     const href = html.match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1];

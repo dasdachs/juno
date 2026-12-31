@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Card, Icon } from './ui';
 
 interface ErrorFallbackProps {
@@ -7,6 +8,7 @@ interface ErrorFallbackProps {
 
 /** Full-screen message shown by `ErrorBoundary` when rendering fails. */
 export function ErrorFallback({ onReset, onReload }: ErrorFallbackProps) {
+  const { t } = useTranslation();
   return (
     <main className="centered-screen">
       <Card variant="elevated" className="onboarding-card center-align stack">
@@ -15,13 +17,13 @@ export function ErrorFallback({ onReset, onReload }: ErrorFallbackProps) {
             <Icon name="warning" size="large" />
           </span>
         </div>
-        <h2 className="h5">Something went wrong</h2>
-        <p className="muted">We encountered an unexpected error. Your data is safe.</p>
+        <h2 className="h5">{t('errorFallback.title')}</h2>
+        <p className="muted">{t('errorFallback.description')}</p>
         <div className="button-row onboarding-actions">
           <Button variant="outlined" onClick={onReset}>
-            Try Again
+            {t('errorFallback.tryAgain')}
           </Button>
-          <Button onClick={onReload}>Reload App</Button>
+          <Button onClick={onReload}>{t('errorFallback.reload')}</Button>
         </div>
       </Card>
     </main>

@@ -1,4 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react';
+import { t } from 'i18next';
 import { useVault } from '../../contexts/VaultContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useServices } from '../../services/ServicesContext';
@@ -32,9 +33,9 @@ export function usePairDevice() {
       // Open first: a wrong password must not leave an empty vault.
       const payload = await transfer.open(data, password);
       await createNewVault(password, () => backup.restore(payload, 'replace'));
-      showToast('This device is ready');
+      showToast(t('pair.success'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'This device could not be set up');
+      setError(err instanceof Error ? err.message : t('pair.failed'));
     } finally {
       setIsLoading(false);
     }

@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { t } from 'i18next';
 import { logger } from '../../lib/logger';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 import type { PasswordFields } from './usePasswordFields';
@@ -20,7 +21,7 @@ export function createVaultHandler(
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('password.mismatch'));
       return;
     }
 
@@ -35,7 +36,7 @@ export function createVaultHandler(
       logger.debug('Vault created successfully');
     } catch (err) {
       logger.error('Vault creation error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to create vault');
+      setError(err instanceof Error ? err.message : t('unlock.createFailed'));
     } finally {
       setIsLoading(false);
     }

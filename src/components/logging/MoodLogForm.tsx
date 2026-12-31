@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MoodPicker } from '../common/MoodPicker';
 import { BottomSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
@@ -22,6 +23,7 @@ interface MoodLogFormProps {
 }
 
 export function MoodLogForm({ isOpen, onClose, onComplete, date, existingRecord }: MoodLogFormProps) {
+  const { t } = useTranslation();
   const { formatLong } = useDateFormat();
   const [moods, setMoods] = useState<MoodType[]>(existingRecord?.data.moods ?? []);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
@@ -32,14 +34,14 @@ export function MoodLogForm({ isOpen, onClose, onComplete, date, existingRecord 
     existingId: existingRecord?.id,
     canSave,
     getData: (): MoodData => ({ date: startOfDay(date), moods, notes: notes.trim() || undefined }),
-    savedToast: existingRecord ? 'Mood updated' : 'Mood saved',
+    savedToast: t(existingRecord ? 'logging.mood.updated' : 'logging.mood.saved'),
     logName: 'mood log',
     onClose: onComplete ?? onClose,
   });
   const guard = useDraftGuard([moods, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Mood' : 'Log Mood'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.mood.editTitle' : 'logging.mood.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <MoodPicker value={moods} onChange={setMoods} />

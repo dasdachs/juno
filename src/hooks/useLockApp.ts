@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { t } from 'i18next';
 import { useToast } from '../contexts/ToastContext';
 import { useVault } from '../contexts/VaultContext';
 
@@ -9,7 +10,7 @@ export function useLockApp() {
 
   return useCallback(() => {
     lock().catch(() =>
-      showToast('Juno is locked, but may open without a password next time. Unlock and lock it again.', 'error')
+      showToast(t('unlock.lockIncomplete'), 'error')
     );
   }, [lock, showToast]);
 }

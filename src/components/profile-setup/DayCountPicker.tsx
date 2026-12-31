@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Chip, TextField } from '../ui';
 
 interface DayCountPickerProps {
@@ -13,6 +14,7 @@ interface DayCountPickerProps {
 
 /** Preset chips plus a free number field for a length measured in days. */
 export function DayCountPicker({ value, onChange, presets, presetLabel, fallback, min, max }: DayCountPickerProps) {
+  const { t } = useTranslation();
   const [customValue, setCustomValue] = useState<string>(value?.toString() || fallback);
 
   return (
@@ -35,7 +37,7 @@ export function DayCountPicker({ value, onChange, presets, presetLabel, fallback
       <div className="row">
         <div className="max">
           <TextField
-            label="Or enter a custom value:"
+            label={t('setup.customValue')}
             type="number"
             value={customValue}
             onChange={(next) => {
@@ -46,7 +48,7 @@ export function DayCountPicker({ value, onChange, presets, presetLabel, fallback
             max={max}
           />
         </div>
-        <span className="muted">days</span>
+        <span className="muted">{t('common.daysUnit')}</span>
       </div>
     </>
   );

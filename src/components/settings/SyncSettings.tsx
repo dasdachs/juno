@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Icon, TextField } from '../ui';
 import { useSyncPull } from './useSyncPull';
 import { useSyncPush } from './useSyncPush';
 import { useSyncStatus } from './useSyncStatus';
 
 export function SyncSettings() {
+  const { t } = useTranslation();
   const status = useSyncStatus();
   const { deviceId, lastSyncAt, isSyncing, syncMessage } = status;
   const push = useSyncPush(status);
@@ -14,21 +16,21 @@ export function SyncSettings() {
       <div className="row">
         <Icon name="cloud" />
         <div className="max">
-          <div className="headline">File-based Sync</div>
-          <div className="supporting">Manual sync via file transfer</div>
+          <div className="headline">{t('sync.title')}</div>
+          <div className="supporting">{t('sync.hint')}</div>
         </div>
       </div>
 
       {/* Device ID */}
       <div className="supporting">
-        <span className="bold">Device ID:</span>{' '}
+        <span className="bold">{t('sync.deviceId')}</span>{' '}
         <code>{deviceId.slice(0, 8)}...</code>
       </div>
 
       {/* Last Sync */}
       {lastSyncAt && (
         <div className="supporting">
-          <span className="bold">Last synced:</span>{' '}
+          <span className="bold">{t('sync.lastSynced')}</span>{' '}
           {new Date(lastSyncAt).toLocaleString()}
         </div>
       )}
@@ -38,17 +40,17 @@ export function SyncSettings() {
         id="sync-passphrase"
         type="password"
         autoComplete="off"
-        label="Sync passphrase"
+        label={t('sync.passphrase')}
         value={push.passphrase}
         onChange={push.setPassphrase}
-        placeholder="At least 12 characters"
+        placeholder={t('sync.passphrasePlaceholder')}
       />
       <TextField
         id="sync-passphrase-confirm"
         type="password"
         autoComplete="off"
-        label="Confirm passphrase"
-        aria-label="Confirm sync passphrase"
+        label={t('sync.confirmPassphrase')}
+        aria-label={t('sync.confirmPassphraseLabel')}
         value={push.confirmPassphrase}
         onChange={push.setConfirmPassphrase}
       />
@@ -56,18 +58,17 @@ export function SyncSettings() {
       {/* Sync Buttons */}
       <div className="button-row stretch">
         <Button variant="tonal" icon="upload" onClick={push.handlePush} disabled={isSyncing}>
-          Push (Export)
+          {t('sync.push')}
         </Button>
         <Button variant="tonal" icon="download" onClick={handlePull} disabled={isSyncing}>
-          Pull (Import)
+          {t('sync.pull')}
         </Button>
       </div>
 
       {syncMessage && <p className="supporting center-align">{syncMessage}</p>}
 
       <p className="supporting">
-        Push exports your data to a sync file encrypted with the passphrase above.
-        You will need the same passphrase to pull it on another device.
+        {t('sync.description')}
       </p>
     </div>
   );

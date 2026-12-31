@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Select } from '../ui';
 import { StepLayout } from './StepLayout';
 
@@ -9,22 +10,23 @@ interface BirthYearStepProps {
 }
 
 export function BirthYearStep({ value, onChange, onNext, onBack }: BirthYearStepProps) {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 80 }, (_, i) => currentYear - 10 - i);
 
   return (
     <StepLayout
-      title="What year were you born?"
-      description="This helps us provide age-appropriate insights. You can skip this if you prefer."
+      title={t('setup.birthYear.title')}
+      description={t('setup.birthYear.description')}
       onBack={onBack}
     >
       <Select
-        label="What year were you born?"
+        label={t('setup.birthYear.title')}
         hideLabel
         value={value || ''}
         onChange={(year) => onChange(year ? parseInt(year) : undefined)}
       >
-        <option value="">Prefer not to say</option>
+        <option value="">{t('setup.birthYear.skip')}</option>
         {years.map((year) => (
           <option key={year} value={year}>
             {year}
@@ -33,7 +35,7 @@ export function BirthYearStep({ value, onChange, onNext, onBack }: BirthYearStep
       </Select>
 
       <Button onClick={onNext} fullWidth>
-        Continue
+        {t('common.continue')}
       </Button>
     </StepLayout>
   );

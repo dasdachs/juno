@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { PasswordRevealField } from '../settings/PasswordRevealField';
 import { Button, Notice } from '../ui';
 import { BusyLabel } from './BusyLabel';
@@ -5,16 +6,17 @@ import type { Pairing } from './usePairDevice';
 
 /** Everything has arrived; the other device's password opens it. */
 export function PairPasswordForm({ pairing }: { pairing: Pairing }) {
+  const { t } = useTranslation();
   const { password, isLoading, error } = pairing;
 
   return (
     <form onSubmit={pairing.onSubmit} className="stack">
-      <Notice tone="success" title="Data received">
-        Enter the password you use on your other device. It will unlock Juno here too.
+      <Notice tone="success" title={t('pair.dataReceived')}>
+        {t('pair.passwordHint')}
       </Notice>
       <PasswordRevealField
-        label="Password"
-        placeholder="Password from your other device"
+        label={t('password.label')}
+        placeholder={t('pair.passwordPlaceholder')}
         value={password}
         onChange={pairing.setPassword}
         show={pairing.showPassword}
@@ -23,7 +25,7 @@ export function PairPasswordForm({ pairing }: { pairing: Pairing }) {
       />
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" disabled={!password || isLoading} fullWidth>
-        {isLoading ? <BusyLabel>Setting up...</BusyLabel> : 'Set up this device'}
+        {isLoading ? <BusyLabel>{t('pair.submitting')}</BusyLabel> : t('pair.submit')}
       </Button>
     </form>
   );

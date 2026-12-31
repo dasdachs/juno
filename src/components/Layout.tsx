@@ -1,19 +1,23 @@
 import { Outlet, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useLockApp } from '../hooks/useLockApp';
 import { InstallNotice } from './install/InstallNotice';
 import ThemeSwitcher from './settings/ThemeSwitcher';
 import { Button, IconButton, NavigationBar, TopAppBar } from './ui';
 
-const NAV_ITEMS = [
-  { to: '/', icon: 'calendar_month', label: 'Calendar' },
-  { to: '/insights', icon: 'trending_up', label: 'Insights' },
-  { to: '/history', icon: 'history', label: 'History' },
-  { to: '/settings', icon: 'settings', label: 'Settings' },
-];
+const DESTINATIONS = [
+  { to: '/', icon: 'calendar_month', label: 'nav.calendar' },
+  { to: '/insights', icon: 'trending_up', label: 'nav.insights' },
+  { to: '/history', icon: 'history', label: 'nav.history' },
+  { to: '/settings', icon: 'settings', label: 'nav.settings' },
+] as const;
 
 export function Layout() {
+  const { t } = useTranslation();
   const lockApp = useLockApp();
   const navigate = useNavigate();
+
+  const navItems = DESTINATIONS.map((item) => ({ ...item, label: t(item.label) }));
 
   const handleLock = () => {
     lockApp();
@@ -22,18 +26,18 @@ export function Layout() {
 
   return (
     <div className="app-shell">
-      <NavigationBar variant="drawer" items={NAV_ITEMS}>
+      <NavigationBar variant="drawer" items={navItems}>
         <div className="max" />
         <ThemeSwitcher />
         <Button variant="text" icon="lock" onClick={handleLock}>
-          Lock App
+          {t('common.lockApp')}
         </Button>
       </NavigationBar>
 
       <TopAppBar
-        title="Juno"
+        title={t('common.appName')}
         leading={<span className="app-mark" aria-hidden="true">J</span>}
-        actions={<IconButton icon="lock" label="Lock app" onClick={handleLock} />}
+        actions={<IconButton icon="lock" label={t('nav.lockApp')} onClick={handleLock} />}
       />
 
       <main className="responsive">
@@ -41,7 +45,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <NavigationBar variant="bar" items={NAV_ITEMS} />
+      <NavigationBar variant="bar" items={navItems} />
     </div>
   );
 }

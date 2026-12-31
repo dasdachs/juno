@@ -1,5 +1,6 @@
 import { prepareZXingModule, readBarcodes, type ReaderOptions } from 'zxing-wasm/reader';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+import { t } from 'i18next';
 
 /** Full HD. More pixels cost time and add nothing at this code size. */
 const MAX_SIZE = 1080;
@@ -10,7 +11,7 @@ export async function prepareReader(): Promise<void> {
   try {
     await prepareZXingModule({ overrides: { locateFile: () => wasmUrl }, fireImmediately: true });
   } catch {
-    throw new Error('The code reader could not be loaded. Close Juno, open it again and retry.');
+    throw new Error(t('errors.camera.reader'));
   }
 }
 

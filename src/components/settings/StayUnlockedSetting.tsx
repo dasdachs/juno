@@ -1,11 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Dialog, Icon, Notice, Switch } from '../ui';
 import { ConfirmPasswordForm } from './ConfirmPasswordForm';
 import type { StayUnlockedSettingState } from './useStayUnlockedSetting';
 
-const WARNING =
-  'Anyone who can open this device can open Juno. You still need your password after locking, so keep it safe.';
-
 export function StayUnlockedSetting({ setting }: { setting: StayUnlockedSettingState }) {
+  const { t } = useTranslation();
   const { isActive, isAsking, isBusy, error, close } = setting;
 
   return (
@@ -14,8 +13,8 @@ export function StayUnlockedSetting({ setting }: { setting: StayUnlockedSettingS
         <Icon name="lock_open" />
         <div className="max">
           <Switch
-            label="Stay unlocked"
-            supporting={isActive ? WARNING : 'Open Juno without a password until you lock it'}
+            label={t('settings.stayUnlocked.title')}
+            supporting={t(isActive ? 'settings.stayUnlocked.warning' : 'settings.stayUnlocked.hint')}
             checked={isActive === true}
             disabled={isActive === null || isBusy}
             onChange={setting.handleToggle}
@@ -23,9 +22,9 @@ export function StayUnlockedSetting({ setting }: { setting: StayUnlockedSettingS
         </div>
       </div>
       {!isAsking && error && <Notice tone="error">{error}</Notice>}
-      <Dialog isOpen={isAsking} onClose={close} title="Stay unlocked">
+      <Dialog isOpen={isAsking} onClose={close} title={t('settings.stayUnlocked.title')}>
         <ConfirmPasswordForm
-          warning={WARNING}
+          warning={t('settings.stayUnlocked.warning')}
           password={setting.password}
           onPassword={setting.setPassword}
           error={error}

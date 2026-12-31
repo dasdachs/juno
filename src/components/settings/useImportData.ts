@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { useBackupFile } from './useBackupFile';
 
@@ -25,12 +26,11 @@ export function useImportData(onSuccess: () => void) {
       const result = await backups.restore(payload, strategy);
 
       // Success
-      alert(
-        `Import successful!\n\n` +
-        `Records imported: ${result.recordsImported}\n` +
-        `Cycles imported: ${result.cyclesImported}\n` +
-        `Profile imported: ${result.profileImported ? 'Yes' : 'No'}`
-      );
+      alert(t('data.import.success', {
+        records: result.recordsImported,
+        cycles: result.cyclesImported,
+        profile: t(result.profileImported ? 'data.import.yes' : 'data.import.no'),
+      }));
 
       setFile(null);
       setFileContent(null);
@@ -43,7 +43,7 @@ export function useImportData(onSuccess: () => void) {
     } catch (err) {
       // Back to the form: the error and the password to correct are both there
       setShowConfirm(false);
-      setError(err instanceof Error ? err.message : 'Import failed');
+      setError(err instanceof Error ? err.message : t('data.import.failed'));
     } finally {
       setIsImporting(false);
     }

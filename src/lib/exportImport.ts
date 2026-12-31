@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import {
   db,
   initCrypto,
@@ -61,7 +62,7 @@ interface ExportPayload {
  */
 export async function readVault(): Promise<VaultPayload & { unreadable: number }> {
   if (!(await isVaultKeyCurrent())) {
-    throw new Error('Vault is locked');
+    throw new Error(t('errors.vaultLocked'));
   }
 
   let unreadable = 0;
@@ -81,7 +82,7 @@ export async function readVault(): Promise<VaultPayload & { unreadable: number }
   // Everything unreadable means the key is wrong, not that rows are damaged.
   // An empty backup that looks successful would be worse than an error.
   if (unreadable > 0 && records.length === 0 && cycles.length === 0 && !profile) {
-    throw new Error('Your data could not be read. Lock the app, unlock it again and retry.');
+    throw new Error(t('errors.dataUnreadable'));
   }
 
   return { records, cycles, profile, unreadable };
@@ -132,7 +133,7 @@ export async function exportData(
 export function parseManifest(fileContent: string): ExportManifest {
   const parsed = JSON.parse(fileContent) as ExportFile;
   if (!parsed.manifest || parsed.manifest.version !== 1) {
-    throw new Error('Invalid or unsupported backup file format');
+    throw new Error(t('errors.backup.unsupported'));
   }
   return parsed.manifest;
 }
@@ -142,12 +143,12 @@ export async function openBackup(fileContent: string, backupPassword: string): P
   await initCrypto();
 
   if (fileContent.length > MAX_IMPORT_FILE_SIZE) {
-    throw new Error('Backup file is too large');
+    throw new Error(t('errors.backup.tooLarge'));
   }
 
   const exportFile = JSON.parse(fileContent) as ExportFile;
   if (!exportFile.manifest || exportFile.manifest.version !== 1) {
-    throw new Error('Invalid or unsupported backup file format');
+    throw new Error(t('errors.backup.unsupported'));
   }
 
   // Decrypt payload
@@ -155,7 +156,7 @@ export async function openBackup(fileContent: string, backupPassword: string): P
   try {
     payload = JSON.parse(await openWithPassword(exportFile, backupPassword));
   } catch {
-    throw new Error('Incorrect backup password');
+    throw new Error(t('errors.backup.password'));
   }
 
   // Validate before touching the database, so a malformed backup cannot
@@ -163,7 +164,7 @@ export async function openBackup(fileContent: string, backupPassword: string): P
   try {
     assertValidPayload(payload);
   } catch {
-    throw new Error('Backup file contents are invalid');
+    throw new Error(t('errors.backup.invalid'));
   }
   return payload;
 }
@@ -178,7 +179,7 @@ export async function importPayload(
   strategy: 'replace' | 'merge'
 ): Promise<{ recordsImported: number; cyclesImported: number; profileImported: boolean }> {
   if (!(await isVaultKeyCurrent())) {
-    throw new Error('Vault is locked');
+    throw new Error(t('errors.vaultLocked'));
   }
 
   let recordsImported = 0;

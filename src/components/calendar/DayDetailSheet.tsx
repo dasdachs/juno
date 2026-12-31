@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { RECORD_TYPE_META } from '../../lib/recordTypeMeta';
 import { startOfDay } from '../../lib/predictions';
 import { useDateFormat } from '../../contexts/DateFormatContext';
@@ -17,6 +18,7 @@ interface DayDetailSheetProps {
 }
 
 export function DayDetailSheet(props: DayDetailSheetProps) {
+  const { t } = useTranslation();
   const { day, records, onClose, onLog, onEditRecord, onEditStart, initialFocus } = props;
   const { formatLong } = useDateFormat();
 
@@ -31,24 +33,24 @@ export function DayDetailSheet(props: DayDetailSheetProps) {
       isOpen
       onClose={onClose}
       title={formatLong(day.date, true)}
-      closeLabel="Close"
-      scrimLabel="Close day details"
+      closeLabel={t('common.close')}
+      scrimLabel={t('day.closeDetails')}
       initialFocus={initialFocus}
     >
       <div className="stack">
         <RecordTypeTiles
           columns={5}
-          labelPrefix="Log"
+          namesAction
           isLogged={(type) => RECORD_TYPE_META[type].isLogged(day)}
           isDisabled={(type) => type === 'period' && periodTooEarly}
           onSelect={(type) => onLog(type, day.timestamp)}
         />
-        {periodTooEarly && <p className="supporting">You can log a period once this day arrives.</p>}
+        {periodTooEarly && <p className="supporting">{t('day.periodTooEarly')}</p>}
 
         <div className="chip-set">
-          {day.cycleDay && <Chip icon="cycle">Cycle Day {day.cycleDay}</Chip>}
+          {day.cycleDay && <Chip icon="cycle">{t('day.cycleDay', { day: day.cycleDay })}</Chip>}
           {day.isPredictedPeriod && !day.isPeriod && (
-            <Chip icon="water_drop">Period predicted for this day</Chip>
+            <Chip icon="water_drop">{t('day.periodPredicted')}</Chip>
           )}
         </div>
 

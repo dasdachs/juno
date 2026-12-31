@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '../ui';
 import { EraseDialog } from './EraseDialog';
-import { useDeleteAllData } from './useDeleteAllData';
+import { CONFIRM_WORD, useDeleteAllData } from './useDeleteAllData';
 
 export function DeleteAllData() {
+  const { t } = useTranslation();
   const erase = useDeleteAllData();
 
   return (
     <div className="settings-block">
       <Button variant="danger-text" icon="delete" fullWidth onClick={() => erase.setShowDeleteConfirm(true)}>
-        Delete All Data
+        {t('data.delete.title')}
       </Button>
-      <EraseDialog erase={erase} title="Delete All Data" confirmLabel="Delete">
+      <EraseDialog erase={erase} title={t('data.delete.title')} confirmLabel={t('data.delete.confirm')}>
         <p className="error-text">
-          This will permanently delete all your data. Type DELETE to confirm.
+          {t('data.delete.warning', { word: CONFIRM_WORD })}
         </p>
       </EraseDialog>
     </div>

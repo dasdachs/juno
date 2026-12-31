@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import type { HealthRecord } from '../../lib/types';
-import { RECORD_TYPE_LABELS } from '../../lib/types';
 import { RECORD_TYPE_META } from '../../lib/recordTypeMeta';
 import { Icon, ListItem } from '../ui';
 import { RecordHeadline } from './RecordHeadline';
@@ -21,8 +21,8 @@ interface HistoryEntryProps {
 
 /** One logged entry; tapping it opens the entry for editing. */
 export function HistoryEntry({ record, onEdit }: HistoryEntryProps) {
+  const { t } = useTranslation();
   const meta = RECORD_TYPE_META[record.type];
-  const label = RECORD_TYPE_LABELS[record.type];
 
   return (
     <ListItem
@@ -30,19 +30,19 @@ export function HistoryEntry({ record, onEdit }: HistoryEntryProps) {
       iconTone={meta.tone}
       headline={
         <>
-          <div className="entry-kind">{label}</div>
+          <div className="entry-kind">{t(`recordType.${record.type}.label`)}</div>
           <RecordHeadline record={record} />
         </>
       }
       supporting={supportingText(record)}
       trailing={
         <span className="entry-trailing">
-          <span className="small-text">{format(new Date(record.createdAt), 'h:mm a')}</span>
+          <span className="small-text">{format(new Date(record.createdAt), 'p')}</span>
           <Icon name="edit" size="small" />
         </span>
       }
       onClick={onEdit}
-      ariaLabel={`Edit ${label} entry`}
+      ariaLabel={t(`recordType.${record.type}.editEntry`)}
     />
   );
 }

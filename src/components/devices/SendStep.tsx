@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { Button, Notice } from '../ui';
 import { QrCode } from './QrCode';
@@ -9,6 +10,7 @@ const REDUCED_MOTION_FRAME_TIME = 400;
 
 /** Step 3: an endless stream of codes. This side cannot know when it is done. */
 export function SendStep({ transfer, onDone }: { transfer: Transfer; onDone: () => void }) {
+  const { t } = useTranslation();
   const { sender, unreadable } = transfer;
   const [seq, setSeq] = useState(0);
   useWakeLock();
@@ -22,19 +24,19 @@ export function SendStep({ transfer, onDone }: { transfer: Transfer; onDone: () 
   return (
     <div className="stack">
       <p className="supporting">
-        Point the new device's camera at this flickering code until it says "Data received".
+        {t('devices.pointCamera')}
       </p>
-      <QrCode text={sender.frame(seq)} label="Moving code with your encrypted data" />
+      <QrCode text={sender.frame(seq)} label={t('devices.movingCode')} />
       {unreadable > 0 && (
         <Notice tone="warning">
-          {unreadable} damaged entries could not be read and are left out.
+          {t('devices.unreadable', { count: unreadable })}
         </Notice>
       )}
       <p className="supporting">
-        This is a one-time copy. Later changes stay on the device where you make them.
+        {t('devices.oneTimeCopy')}
       </p>
       <div className="button-row">
-        <Button onClick={onDone}>Done</Button>
+        <Button onClick={onDone}>{t('common.done')}</Button>
       </div>
     </div>
   );

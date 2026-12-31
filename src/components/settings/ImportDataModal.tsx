@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Notice } from '../ui';
 import { ImportForm } from './ImportForm';
 import { useImportData } from './useImportData';
@@ -9,6 +10,7 @@ interface ImportDataModalProps {
 }
 
 export function ImportDataModal({ isOpen, onClose, onSuccess }: ImportDataModalProps) {
+  const { t } = useTranslation();
   const form = useImportData(onSuccess);
   const { isImporting, showConfirm } = form;
 
@@ -17,14 +19,14 @@ export function ImportDataModal({ isOpen, onClose, onSuccess }: ImportDataModalP
   const formActions = (
     <>
       <Button variant="text" onClick={onClose} disabled={isImporting}>
-        Cancel
+        {t('common.cancel')}
       </Button>
       <Button
         icon={isImporting ? undefined : 'upload'}
         onClick={form.handleProceed}
         disabled={isImporting || !form.manifest || !form.password}
       >
-        {isImporting ? 'Importing...' : 'Import'}
+        {isImporting ? t('data.import.submitting') : t('data.import.submit')}
       </Button>
     </>
   );
@@ -32,10 +34,10 @@ export function ImportDataModal({ isOpen, onClose, onSuccess }: ImportDataModalP
   const confirmActions = (
     <>
       <Button variant="text" onClick={() => form.setShowConfirm(false)}>
-        Go Back
+        {t('data.import.goBack')}
       </Button>
       <Button variant="danger" onClick={form.handleImport} disabled={isImporting}>
-        {isImporting ? 'Replacing...' : 'Replace All Data'}
+        {isImporting ? t('data.import.replacing') : t('data.import.replaceAll')}
       </Button>
     </>
   );
@@ -44,15 +46,14 @@ export function ImportDataModal({ isOpen, onClose, onSuccess }: ImportDataModalP
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title="Import Data"
+      title={t('data.import.title')}
       actions={showConfirm ? confirmActions : formActions}
     >
       {!showConfirm ? (
         <ImportForm form={form} />
       ) : (
-        <Notice tone="error" title="Warning: Data will be deleted">
-          This will permanently delete all your existing data and replace
-          it with the backup. This action cannot be undone.
+        <Notice tone="error" title={t('data.import.replaceWarningTitle')}>
+          {t('data.import.replaceWarning')}
         </Notice>
       )}
     </Dialog>

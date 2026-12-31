@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 export interface ProgressProps {
   /** Text shown under the indicator and announced to screen readers. */
   label?: string;
@@ -6,11 +7,12 @@ export interface ProgressProps {
 }
 
 /** MD3 indeterminate circular progress indicator. */
-export function Progress({ label = 'Loading...', fullScreen }: ProgressProps) {
+export function Progress({ label, fullScreen }: ProgressProps) {
+  const { t } = useTranslation();
   return (
     <div role="status" className={fullScreen ? 'progress-screen' : 'center-align'}>
       <progress className="circle" />
-      <p>{label}</p>
+      <p>{label ?? t('common.loading')}</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Radio } from '../ui';
 
 interface ImportStrategyPickerProps {
@@ -6,28 +7,29 @@ interface ImportStrategyPickerProps {
 }
 
 export function ImportStrategyPicker({ strategy, onChange }: ImportStrategyPickerProps) {
+  const { t } = useTranslation();
   return (
     <div className="stack tight">
-      <p className="supporting bold">Import Strategy</p>
+      <p className="supporting bold">{t('data.import.strategy')}</p>
       <div>
         <Radio
           name="import-strategy"
           value="merge"
-          label="Merge with existing"
+          label={t('data.import.merge')}
           checked={strategy === 'merge'}
           onChange={() => onChange('merge')}
         />
-        <p className="supporting radio-supporting">Keep existing data, add new records from backup</p>
+        <p className="supporting radio-supporting">{t('data.import.mergeHint')}</p>
       </div>
       <div>
         <Radio
           name="import-strategy"
           value="replace"
-          label="Replace all data"
+          label={t('data.import.replace')}
           checked={strategy === 'replace'}
           onChange={() => onChange('replace')}
         />
-        <p className="supporting radio-supporting">Delete existing data, restore from backup</p>
+        <p className="supporting radio-supporting">{t('data.import.replaceHint')}</p>
       </div>
     </div>
   );

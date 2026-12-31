@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Avatar } from '../common';
 import { Card, TextField } from '../ui';
 import { AvatarField } from './AvatarField';
@@ -9,48 +10,49 @@ interface ProfileCardProps {
 }
 
 export function PersonalInfoCard({ values, setField }: ProfileCardProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="outlined" className="stack">
-      <h2 className="card-title">Personal Information</h2>
+      <h2 className="card-title">{t('profile.personalInformation')}</h2>
 
       <div className="profile-identity">
         <Avatar avatarUrl={values.avatarUrl || undefined} name={values.name || undefined} size="lg" />
         <TextField
-          label="Display Name"
+          label={t('profile.displayName')}
           type="text"
           value={values.name}
           onChange={(v) => setField('name', v)}
-          placeholder="e.g., Jani"
+          placeholder={t('profile.displayNamePlaceholder')}
         />
       </div>
 
       <AvatarField avatarUrl={values.avatarUrl} onChange={(v) => setField('avatarUrl', v)} />
 
       <TextField
-        label="Birth Year"
+        label={t('profile.birthYear')}
         type="number"
         value={values.birthYear}
         onChange={(v) => setField('birthYear', v)}
-        placeholder="e.g., 1990"
+        placeholder={t('profile.birthYearPlaceholder')}
         min="1900"
         max={new Date().getFullYear()}
-        helper="Used for age-related insights (optional)"
+        helper={t('profile.birthYearHint')}
       />
 
       <div className="field-grid">
         <TextField
-          label="Height (cm)"
+          label={t('profile.height')}
           type="number"
           value={values.height}
           onChange={(v) => setField('height', v)}
-          placeholder="e.g., 165"
+          placeholder={t('profile.heightPlaceholder')}
         />
         <TextField
-          label="Weight (kg)"
+          label={t('profile.weight')}
           type="number"
           value={values.weight}
           onChange={(v) => setField('weight', v)}
-          placeholder="e.g., 60"
+          placeholder={t('profile.weightPlaceholder')}
         />
       </div>
     </Card>

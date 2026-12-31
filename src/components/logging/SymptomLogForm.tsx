@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SymptomPicker } from '../common/SymptomPicker';
 import { BottomSheet } from '../ui';
 import { LogFormActions } from './LogFormActions';
@@ -22,6 +23,7 @@ interface SymptomLogFormProps {
 }
 
 export function SymptomLogForm({ isOpen, onClose, onComplete, date, existingRecord }: SymptomLogFormProps) {
+  const { t } = useTranslation();
   const { formatLong } = useDateFormat();
   const [symptoms, setSymptoms] = useState<SymptomEntry[]>(existingRecord?.data.symptoms ?? []);
   const [notes, setNotes] = useState(existingRecord?.data.notes ?? '');
@@ -32,14 +34,14 @@ export function SymptomLogForm({ isOpen, onClose, onComplete, date, existingReco
     existingId: existingRecord?.id,
     canSave,
     getData: (): SymptomData => ({ date: startOfDay(date), symptoms, notes: notes.trim() || undefined }),
-    savedToast: existingRecord ? 'Symptoms updated' : 'Symptoms saved',
+    savedToast: t(existingRecord ? 'logging.symptom.updated' : 'logging.symptom.saved'),
     logName: 'symptom log',
     onClose: onComplete ?? onClose,
   });
   const guard = useDraftGuard([symptoms, notes], onClose);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={existingRecord ? 'Edit Symptoms' : 'Log Symptoms'}>
+    <BottomSheet isOpen={isOpen} onClose={guard.requestClose} title={t(existingRecord ? 'logging.symptom.editTitle' : 'logging.symptom.title')}>
       <div className="stack">
         <p className="supporting">{formatLong(date)}</p>
         <SymptomPicker value={symptoms} onChange={setSymptoms} />

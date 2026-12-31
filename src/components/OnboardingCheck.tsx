@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useProfile } from "../hooks/useProfile";
 import { ProfileSetup } from "./ProfileSetup";
 import { Button, Card, Progress } from "./ui";
 
 export function OnboardingCheck({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   const { hasCompletedSetup, isLoading, error, refresh } = useProfile();
   const [showSetup, setShowSetup] = useState(false);
 
@@ -23,12 +25,12 @@ export function OnboardingCheck({ children }: { children: React.ReactNode }) {
     return (
       <main className="centered-screen">
         <Card variant="elevated" className="onboarding-card center-align stack">
-          <p className="headline bold">Your profile could not be read</p>
+          <p className="headline bold">{t("setup.profileUnreadable")}</p>
           <p className="supporting">
-            Nothing has been changed. Close other Juno tabs, then reload and unlock again.
+            {t("setup.profileUnreadableHint")}
           </p>
           <div>
-            <Button onClick={() => window.location.reload()}>Reload</Button>
+            <Button onClick={() => window.location.reload()}>{t("common.reload")}</Button>
           </div>
         </Card>
       </main>

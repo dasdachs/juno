@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from 'i18next';
 import { useServices } from '../../services/ServicesContext';
 import { checkPasswordStrength } from '../../lib/passwordPolicy';
 
@@ -17,7 +18,7 @@ export function useChangePassword() {
     setPasswordSuccess(false);
 
     if (newPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match');
+      setPasswordError(t('password.mismatch'));
       return;
     }
 
@@ -32,7 +33,7 @@ export function useChangePassword() {
     try {
       success = await vault.changePassword(currentPassword, newPassword);
     } catch {
-      setPasswordError('Could not change the password. Nothing was changed; please try again.');
+      setPasswordError(t('password.change.failed'));
       return;
     }
     if (success) {
@@ -42,7 +43,7 @@ export function useChangePassword() {
       setConfirmPassword('');
       setIsChangingPassword(false);
     } else {
-      setPasswordError('Current password is incorrect');
+      setPasswordError(t('password.change.incorrect'));
     }
   };
 

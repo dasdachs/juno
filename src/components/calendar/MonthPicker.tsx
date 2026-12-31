@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, Button, Select } from '../ui';
 
 interface MonthPickerProps {
@@ -10,6 +11,7 @@ interface MonthPickerProps {
 }
 
 export function MonthPicker({ year, month, onSelect, onClose }: MonthPickerProps) {
+  const { t } = useTranslation();
   const [selectedYear, setYear] = useState(year);
   const [selectedMonth, setMonth] = useState(month);
   const currentYear = new Date().getFullYear();
@@ -18,20 +20,20 @@ export function MonthPicker({ year, month, onSelect, onClose }: MonthPickerProps
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
 
   return (
-    <BottomSheet isOpen title="Go to a month" onClose={onClose}>
+    <BottomSheet isOpen title={t('calendar.goToMonth')} onClose={onClose}>
       <form className="stack" onSubmit={(event) => {
         event.preventDefault();
         onSelect(selectedYear, selectedMonth);
       }}>
-        <Select label="Month" value={selectedMonth} onChange={value => setMonth(Number(value))}>
+        <Select label={t('calendar.month')} value={selectedMonth} onChange={value => setMonth(Number(value))}>
           {Array.from({ length: 12 }, (_, i) => (
-            <option key={i} value={i}>{format(new Date(year, i, 1), 'MMMM')}</option>
+            <option key={i} value={i}>{format(new Date(year, i, 1), 'LLLL')}</option>
           ))}
         </Select>
-        <Select label="Year" value={selectedYear} onChange={value => setYear(Number(value))}>
+        <Select label={t('calendar.year')} value={selectedYear} onChange={value => setYear(Number(value))}>
           {years.map(value => <option key={value} value={value}>{value}</option>)}
         </Select>
-        <Button type="submit">Show month</Button>
+        <Button type="submit">{t('calendar.showMonth')}</Button>
       </form>
     </BottomSheet>
   );

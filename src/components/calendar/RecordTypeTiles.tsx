@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { RECORD_TYPE_META, RECORD_TYPE_ORDER } from '../../lib/recordTypeMeta';
 import type { RecordType } from '../../lib/types';
 import { cx, Icon } from '../ui';
@@ -8,13 +9,14 @@ interface RecordTypeTilesProps {
   isLogged?: (type: RecordType) => boolean;
   /** Types that cannot be logged here. */
   isDisabled?: (type: RecordType) => boolean;
-  /** Prefix for each tile's accessible name, e.g. `Log` gives "Log Period". */
-  labelPrefix?: string;
+  /** Tiles are announced as an action: "Log Period" instead of "Period". */
+  namesAction?: boolean;
   columns?: 3 | 5;
 }
 
 /** One tile per record type, used wherever the user picks what to log. */
-export function RecordTypeTiles({ onSelect, isLogged, isDisabled, labelPrefix, columns = 3 }: RecordTypeTilesProps) {
+export function RecordTypeTiles({ onSelect, isLogged, isDisabled, namesAction, columns = 3 }: RecordTypeTilesProps) {
+  const { t } = useTranslation();
   return (
     <div className={cx('tile-grid record-type-tiles', columns === 5 && 'cols-5')}>
       {RECORD_TYPE_ORDER.map((type) => {
@@ -27,10 +29,10 @@ export function RecordTypeTiles({ onSelect, isLogged, isDisabled, labelPrefix, c
             className={cx('tile', isLogged?.(type) && meta.tone)}
             disabled={isDisabled?.(type)}
             onClick={() => onSelect(type)}
-            aria-label={labelPrefix ? `${labelPrefix} ${meta.label}` : undefined}
+            aria-label={namesAction ? t(`recordType.${type}.log`) : undefined}
           >
             <Icon name={meta.icon} />
-            <span>{meta.label}</span>
+            <span>{t(`recordType.${type}.label`)}</span>
           </button>
         );
       })}
